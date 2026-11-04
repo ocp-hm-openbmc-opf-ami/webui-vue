@@ -63,7 +63,7 @@
                           : $t('global.action.na')
                       }}
                     </dd>
-                    <dt>{{ $t('fru.boardManufacturerDate') }}:</dt>
+                    <dt>{{ $t('fru.boardManufacturerDate') }}(UTC):</dt>
                     <dd class="mb-2">
                       {{
                         formatFruDate(item['Board Mfg Date']) ||
