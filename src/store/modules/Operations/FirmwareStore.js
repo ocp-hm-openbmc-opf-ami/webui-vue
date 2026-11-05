@@ -3,12 +3,7 @@ import i18n from '@/i18n';
 import store from '@/store/';
 import { isFeatureEnabled } from '@/components/Mixins/FeatureMixin';
 
-const isHardwareFirmwareTarget = (data) =>
-  data?.Updateable === true &&
-  data?.Status?.State === 'Enabled' &&
-  data?.RelatedItem?.some(({ '@odata.id': uri } = {}) =>
-    /^\/redfish\/v1\/(Chassis|Managers|Systems)(\/|$)/.test(uri || ''),
-  );
+const isHardwareFirmwareTarget = (data) => data?.Status?.State === 'Enabled';
 
 const FirmwareStore = {
   namespaced: true,
