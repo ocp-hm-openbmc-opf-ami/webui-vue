@@ -187,6 +187,7 @@ export default {
       convasRef: null,
       resizeKvmWindow: null,
       powerDropdownStatus: false,
+      powerStatusPollInterval: null,
       powerDropdownOptions: [
         this.$t('pageKvm.powerOperation.powerOn'),
         this.$t('pageKvm.powerOperation.gracefulShutdown'),
@@ -330,6 +331,7 @@ export default {
     if (this.checkConsoleWindowInterval) {
       clearInterval(this.checkConsoleWindowInterval);
     }
+    clearInterval(this.powerStatusPollInterval);
     this.handleSoftKeyboardSyncedClose();
     window.removeEventListener('resize', this.resizeKvmWindow);
     window.removeEventListener(
@@ -562,8 +564,28 @@ export default {
           this.updatePowerActionDropDown(dropdownValue);
           this.successToast(message);
           window.events.fire('powerActionServerStatus');
+          this.startPowerStatusPolling(
+            action.endsWith('PowerOff') ? 'off' : 'on',
+          );
         })
         .catch(({ message }) => this.errorToast(message));
+    },
+
+    // Host may reach the target state long after the action's 10s status wait.
+    startPowerStatusPolling(expectedStatus) {
+      clearInterval(this.powerStatusPollInterval);
+      const startTime = Date.now();
+      const intervalId = setInterval(async () => {
+        await this.$store.dispatch('kvm1Control/getLastPowerOperationTime');
+        if (
+          this.powerStatus === expectedStatus ||
+          Date.now() - startTime > 15 * 60 * 1000
+        ) {
+          this.updatePowerActionDropDown(this.powerStatus);
+          clearInterval(intervalId);
+        }
+      }, 10000);
+      this.powerStatusPollInterval = intervalId;
     },
 
     updatePowerActionDropDown(value) {
