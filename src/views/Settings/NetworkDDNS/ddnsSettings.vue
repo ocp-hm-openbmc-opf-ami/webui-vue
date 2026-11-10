@@ -75,8 +75,18 @@
               v-model="StaticHostName"
               data-test-id="host-name-input"
               type="text"
+              :state="getValidationState($v.StaticHostName)"
               :disabled="hostNameSetting === 'Auto' || isButtonDisable"
+              @input="$v.StaticHostName.$touch()"
             />
+            <b-form-invalid-feedback role="alert">
+              <template v-if="!$v.StaticHostName.required">
+                {{ $t('global.form.fieldRequired') }}
+              </template>
+              <template v-else-if="!$v.StaticHostName.pattern">
+                {{ $t('global.form.invalidFormat') }}
+              </template>
+            </b-form-invalid-feedback>
           </b-form-group>
         </b-col>
       </b-row>
@@ -98,16 +108,20 @@
 import PageSection from '@/components/Global/PageSection';
 import { mapState } from 'vuex';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
+import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import IconSave from '@carbon/icons-vue/es/save/20';
 import DataFormatterMixin from '@/components/Mixins/DataFormatterMixin';
+import { requiredIf } from 'vuelidate/lib/validators';
+// 1-63 chars, letters/digits/hyphens, no leading/trailing hyphen, no "--"
+const HOSTNAME_REGEX = /^(?!.*--)[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/;
 export default {
   name: 'DDNSSettings',
   components: {
     PageSection,
     IconSave,
   },
-  mixins: [BVToastMixin, LoadingBarMixin, DataFormatterMixin],
+  mixins: [BVToastMixin, VuelidateMixin, LoadingBarMixin, DataFormatterMixin],
   props: {
     isButtonDisable: {
       required: true,
@@ -130,6 +144,19 @@ export default {
       IPriority: this.$store.getters['ddnsNetwork/ipPriority'],
       hostNameSetting: this.$store.getters['ddnsNetwork/hostName'],
       StaticHostName: this.$store.getters['ddnsNetwork/staticHostName'],
+    };
+  },
+  validations() {
+    return {
+      StaticHostName: {
+        required: requiredIf(function () {
+          return this.hostNameSetting === 'Manual';
+        }),
+        pattern: function (value) {
+          if (this.hostNameSetting !== 'Manual' || !value) return true;
+          return HOSTNAME_REGEX.test(value);
+        },
+      },
     };
   },
   computed: {
@@ -173,6 +200,8 @@ export default {
         .finally(() => this.endLoader());
     },
     saveConfigurations() {
+      this.$v.StaticHostName.$touch();
+      if (this.$v.StaticHostName.$invalid) return;
       let data = {};
       if (this.hostNameSetting === 'Manual') {
         data.HostNameSetting = this.hostNameSetting;
