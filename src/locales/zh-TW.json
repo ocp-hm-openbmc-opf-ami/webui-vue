@@ -1099,7 +1099,9 @@
             "ntpServers": {
                 "server1": "伺服器 1",
                 "server2": "伺服器 2",
-                "server3": "伺服器 3"
+                "server3": "伺服器 3",
+                "placeholder": "例如：pool.ntp.org",
+                "securePlaceholder": "例如：time.cloudflare.com"
             }
         },
         "toast": {

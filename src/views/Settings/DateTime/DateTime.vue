@@ -175,6 +175,9 @@
                       secureNtpOptionSelected ||
                       isButtonDisable
                     "
+                    :placeholder="
+                      $t('pageDateTime.form.ntpServers.placeholder')
+                    "
                     data-test-id="dateTime-input-ntpServer1"
                     @input="$v.form.ntp.firstAddress.$touch()"
                   />
@@ -204,6 +207,9 @@
                       secureNtpOptionSelected ||
                       isButtonDisable
                     "
+                    :placeholder="
+                      $t('pageDateTime.form.ntpServers.placeholder')
+                    "
                     data-test-id="dateTime-input-ntpServer2"
                     @input="$v.form.ntp.secondAddress.$touch()"
                   />
@@ -232,6 +238,9 @@
                       manualOptionSelected ||
                       secureNtpOptionSelected ||
                       isButtonDisable
+                    "
+                    :placeholder="
+                      $t('pageDateTime.form.ntpServers.placeholder')
                     "
                     data-test-id="dateTime-input-ntpServer3"
                     @input="$v.form.ntp.thirdAddress.$touch()"
@@ -271,6 +280,9 @@
                         ntpOptionSelected ||
                         isButtonDisable
                       "
+                      :placeholder="
+                        $t('pageDateTime.form.ntpServers.securePlaceholder')
+                      "
                       data-test-id="dateTime-input-ntpsecServer1"
                       @input="$v.form.secureNtp.firstAddress.$touch()"
                     />
@@ -288,7 +300,7 @@
               <b-col sm="6" lg="4" xl="3">
                 <b-form-group
                   :label="$t('pageDateTime.form.ntpServers.server2')"
-                  label-for="input-ntp-2"
+                  label-for="input-ntpsec-2"
                 >
                   <b-input-group>
                     <b-form-input
@@ -301,6 +313,9 @@
                         manualOptionSelected ||
                         ntpOptionSelected ||
                         isButtonDisable
+                      "
+                      :placeholder="
+                        $t('pageDateTime.form.ntpServers.securePlaceholder')
                       "
                       data-test-id="dateTime-input-ntpsecServer2"
                       @input="$v.form.secureNtp.secondAddress.$touch()"
@@ -334,6 +349,9 @@
                         manualOptionSelected ||
                         ntpOptionSelected ||
                         isButtonDisable
+                      "
+                      :placeholder="
+                        $t('pageDateTime.form.ntpServers.securePlaceholder')
                       "
                       data-test-id="dateTime-input-ntpsecServer3"
                       @input="$v.form.secureNtp.thirdAddress.$touch()"
