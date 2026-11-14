@@ -1,160 +1,318 @@
 <template>
-  <b-container fluid="xl">
-    <b-row>
-      <b-col sm="4">
-        <b-form-group
-          :label="$t('pageDDNSNetwork.ddnsConfiguration.sendHostNameEnabled')"
+  <div>
+    <!-- Card 1: DHCP Configuration -->
+    <b-card
+      class="network-card mb-4"
+      data-test-id="ddnsConfiguration-card-dhcpConfiguration"
+    >
+      <div class="network-card-header">
+        <h5
+          class="network-card-title"
+          data-test-id="ddnsConfiguration-title-dhcpConfiguration"
         >
-          <b-form-checkbox
-            v-model="sendHostNameEnabled"
-            data-test-id="ddns-toggle-host-name"
-            switch
-            :disabled="isButtonDisable"
-            @change="changeHostNameEnabled"
-          >
-            <span v-if="sendHostNameEnabled">
-              {{ $t('global.status.enabled') }}
-            </span>
-            <span v-else>{{ $t('global.status.disabled') }}</span>
-          </b-form-checkbox>
-        </b-form-group>
-      </b-col>
-    </b-row>
-    <page-section
-      :section-title="
-        $t('pageDDNSNetwork.ddnsConfiguration.domainConfiguration')
-      "
-    >
-      <b-row>
-        <b-col sm="3">
-          <b-button
-            variant="link"
-            data-test-id="add-domain-name-button"
-            :disabled="
-              domainNames.length >= 12 ||
-              dhcpv4useDomainName ||
-              dhcpv6useDomainName ||
-              ddnsInterfaceId === 'hostusb0'
-            "
-            @click="addDomainName"
-          >
-            <icon-add />
-            {{ $t('pageDDNSNetwork.ddnsConfiguration.addDomainNames') }}
-          </b-button>
-        </b-col>
-      </b-row>
-      <br />
-      <label v-if="domainNames.length > 0">{{
-        $t('pageDDNSNetwork.ddnsConfiguration.domainName')
-      }}</label>
-      <b-row>
-        <b-col v-for="(domain, index) in domainNames" :key="index" sm="3">
-          <b-form-group>
-            <b-form-input
-              :id="'Static-Domain-Name-' + index"
-              v-model="domainNames[index]"
-              type="text"
-              data-test-id="static-domain-name-input"
-              :state="getValidationState($v.domainNames.$each[index])"
-              @input="$v.domainNames.$each[index].$touch()"
-            />
-            <b-button
-              v-if="index > 0"
-              variant="cancel"
-              class="input-action-btn cancel-btn"
-              data-test-id="remove-domain-name-button"
-              @click="removeDomainName(index)"
-            >
-              <icon-misuse />
-            </b-button>
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.domainNames.$each[index].required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template v-else-if="!$v.domainNames.$each[index].validFQDN">
-                {{ $t('pageDDNSNetwork.ddnsConfiguration.invalidFQDN') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-button
-        type="submit"
-        variant="primary"
-        data-test-id="domain-names-save-button"
-        :disabled="isButtonDisable"
-        @click="saveConfigurations"
-      >
-        <icon-save />
-        {{ $t('global.action.save') }}
-      </b-button>
-    </page-section>
-    <page-section
-      class="section_DDNS"
-      :section-title="
-        $t('pageDDNSNetwork.ddnsConfiguration.interfacesConfiguration')
-      "
-    >
-      <div class="form-background p-3">
+          <icon-settings class="mr-2" />
+          {{ $t('pageDDNSNetwork.ddnsConfiguration.dhcpConfiguration') }}
+        </h5>
+      </div>
+      <div class="network-card-content">
         <b-row>
-          <b-col sm="3">
+          <b-col sm="4">
             <b-form-group
-              :label="$t('pageDDNSNetwork.ddnsConfiguration.ddnsMethod')"
+              data-test-id="ddnsConfiguration-label-sendHostNameEnabled"
             >
+              <template #label>
+                {{
+                  $t('pageDDNSNetwork.ddnsConfiguration.sendHostNameEnabled')
+                }}
+                <b-icon-question-circle
+                  v-if="showFieldHelp"
+                  v-b-tooltip.hover
+                  data-test-id="ddnsConfiguration-icon-sendHostNameEnabledHelp"
+                  class="ml-1 align-middle"
+                  :title="
+                    $t(
+                      'pageDDNSNetwork.ddnsConfiguration.sendHostNameEnabledHelp',
+                    )
+                  "
+                />
+              </template>
+              <b-form-checkbox
+                v-model="sendHostNameEnabled"
+                data-test-id="ddns-toggle-host-name"
+                :disabled="isButtonDisable"
+                switch
+                @change="changeHostNameEnabled"
+              >
+                <span
+                  v-if="sendHostNameEnabled"
+                  data-test-id="ddnsConfiguration-status-sendHostNameEnabled"
+                >
+                  {{ $t('global.status.enabled') }}
+                </span>
+                <span
+                  v-else
+                  data-test-id="ddnsConfiguration-status-sendHostNameDisabled"
+                >
+                  {{ $t('global.status.disabled') }}
+                </span>
+              </b-form-checkbox>
+            </b-form-group>
+          </b-col>
+        </b-row>
+      </div>
+    </b-card>
+
+    <!-- Card 2: Domain Configuration -->
+    <b-card
+      class="network-card mb-4"
+      data-test-id="ddnsConfiguration-card-domainConfiguration"
+    >
+      <div class="network-card-header">
+        <h5
+          class="network-card-title"
+          data-test-id="ddnsConfiguration-title-domainConfiguration"
+        >
+          <icon-domain class="mr-2" />
+          {{ $t('pageDDNSNetwork.ddnsConfiguration.domainConfiguration') }}
+        </h5>
+      </div>
+      <div class="network-card-content">
+        <b-row>
+          <b-col sm="12">
+            <b-button
+              variant="link"
+              data-test-id="add-domain-name-button"
+              :disabled="
+                domainNames.length >= 12 ||
+                dhcpv4useDomainName ||
+                dhcpv6useDomainName ||
+                ddnsInterfaceId === 'hostusb0'
+              "
+              @click="addDomainName"
+            >
+              <icon-add />
+              {{ $t('pageDDNSNetwork.ddnsConfiguration.addDomainNames') }}
+            </b-button>
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="ddnsConfiguration-icon-addDomainNamesHelp"
+              class="ml-1 align-middle"
+              :title="
+                $t('pageDDNSNetwork.ddnsConfiguration.addDomainNamesHelp')
+              "
+            />
+          </b-col>
+        </b-row>
+
+        <div v-if="domainNames.length > 0" class="mt-3">
+          <label
+            class="font-weight-bold"
+            data-test-id="ddnsConfiguration-label-domainName"
+          >
+            {{ $t('pageDDNSNetwork.ddnsConfiguration.domainName') }}
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="ddnsConfiguration-icon-domainNameHelp"
+              class="ml-1 align-middle"
+              :title="$t('pageDDNSNetwork.ddnsConfiguration.domainNameHelp')"
+            />
+          </label>
+          <b-row class="mt-2">
+            <b-col
+              v-for="(domain, index) in domainNames"
+              :key="index"
+              sm="4"
+              class="mb-3"
+            >
+              <b-form-group class="position-relative">
+                <b-form-input
+                  :id="'Static-Domain-Name-' + index"
+                  v-model="domainNames[index]"
+                  type="text"
+                  :data-test-id="`static-domain-name-input-${index}`"
+                  :state="getValidationState($v.domainNames.$each[index])"
+                  @input="$v.domainNames.$each[index].$touch()"
+                />
+                <b-button
+                  v-if="index > 0"
+                  variant="cancel"
+                  class="input-action-btn cancel-btn"
+                  :data-test-id="`remove-domain-name-button-${index}`"
+                  @click="removeDomainName(index)"
+                >
+                  <icon-misuse />
+                </b-button>
+                <b-form-invalid-feedback
+                  role="alert"
+                  :data-test-id="`ddnsConfiguration-alert-domainNameInvalid-${index}`"
+                >
+                  <template v-if="!$v.domainNames.$each[index].required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template v-else-if="!$v.domainNames.$each[index].validFQDN">
+                    {{ $t('pageDDNSNetwork.ddnsConfiguration.invalidFQDN') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </b-form-group>
+            </b-col>
+          </b-row>
+        </div>
+
+        <div class="text-right mt-3">
+          <b-button
+            type="submit"
+            variant="primary"
+            data-test-id="domain-names-save-button"
+            :disabled="isButtonDisable"
+            @click="saveConfigurations"
+          >
+            <icon-save />
+            {{ $t('global.action.save') }}
+          </b-button>
+        </div>
+      </div>
+    </b-card>
+
+    <!-- Card 3: Interface Configuration -->
+    <b-card
+      class="network-card mb-4"
+      data-test-id="ddnsConfiguration-card-interfacesConfiguration"
+    >
+      <div class="network-card-header">
+        <h5
+          class="network-card-title"
+          data-test-id="ddnsConfiguration-title-interfacesConfiguration"
+        >
+          <icon-network class="mr-2" />
+          {{ $t('pageDDNSNetwork.ddnsConfiguration.interfacesConfiguration') }}
+        </h5>
+      </div>
+      <div class="network-card-content">
+        <b-row>
+          <b-col sm="4">
+            <b-form-group data-test-id="ddnsConfiguration-label-ddnsMethod">
+              <template #label>
+                {{ $t('pageDDNSNetwork.ddnsConfiguration.ddnsMethod') }}
+                <b-icon-question-circle
+                  v-if="showFieldHelp"
+                  v-b-tooltip.hover
+                  data-test-id="ddnsConfiguration-icon-ddnsMethodHelp"
+                  class="ml-1 align-middle"
+                  :title="
+                    $t('pageDDNSNetwork.ddnsConfiguration.ddnsMethodHelp')
+                  "
+                />
+              </template>
               <b-form-checkbox
                 v-model="form.ddnsMethod"
                 data-test-id="ddns-method"
                 :disabled="isButtonDisable"
                 switch
               >
-                <span v-if="form.ddnsMethod">
+                <span
+                  v-if="form.ddnsMethod"
+                  data-test-id="ddnsConfiguration-status-ddnsMethodRegister"
+                >
                   {{ $t('pageDDNSNetwork.ddnsConfiguration.register') }}
                 </span>
-                <span v-else>{{
-                  $t('pageDDNSNetwork.ddnsConfiguration.deregister')
-                }}</span>
+                <span
+                  v-else
+                  data-test-id="ddnsConfiguration-status-ddnsMethodDeregister"
+                  >{{
+                    $t('pageDDNSNetwork.ddnsConfiguration.deregister')
+                  }}</span
+                >
               </b-form-checkbox>
             </b-form-group>
           </b-col>
-          <b-col sm="3">
-            <b-form-group
-              :label="$t('pageDDNSNetwork.ddnsConfiguration.nsUpdateEnable')"
-            >
+          <b-col sm="4">
+            <b-form-group data-test-id="ddnsConfiguration-label-nsUpdateEnable">
+              <template #label>
+                {{ $t('pageDDNSNetwork.ddnsConfiguration.nsUpdateEnable') }}
+                <b-icon-question-circle
+                  v-if="showFieldHelp"
+                  v-b-tooltip.hover
+                  data-test-id="ddnsConfiguration-icon-nsUpdateEnableHelp"
+                  class="ml-1 align-middle"
+                  :title="
+                    $t('pageDDNSNetwork.ddnsConfiguration.nsUpdateEnableHelp')
+                  "
+                />
+              </template>
               <b-form-checkbox
                 v-model="form.nsUpdateEnabled"
                 data-test-id="ddns-ns-update-enabled"
                 :disabled="isButtonDisable"
                 switch
               >
-                <span v-if="form.nsUpdateEnabled">
+                <span
+                  v-if="form.nsUpdateEnabled"
+                  data-test-id="ddnsConfiguration-status-nsUpdateEnabled"
+                >
                   {{ $t('global.status.enabled') }}
                 </span>
-                <span v-else>{{ $t('global.status.disabled') }}</span>
+                <span
+                  v-else
+                  data-test-id="ddnsConfiguration-status-nsUpdateDisabled"
+                  >{{ $t('global.status.disabled') }}</span
+                >
               </b-form-checkbox>
             </b-form-group>
           </b-col>
-          <b-col sm="3">
-            <b-form-group
-              :label="$t('pageDDNSNetwork.ddnsConfiguration.useTSIG')"
-            >
+          <b-col sm="4">
+            <b-form-group data-test-id="ddnsConfiguration-label-useTSIG">
+              <template #label>
+                {{ $t('pageDDNSNetwork.ddnsConfiguration.useTSIG') }}
+                <b-icon-question-circle
+                  v-if="showFieldHelp"
+                  v-b-tooltip.hover
+                  data-test-id="ddnsConfiguration-icon-useTSIGHelp"
+                  class="ml-1 align-middle"
+                  :title="$t('pageDDNSNetwork.ddnsConfiguration.useTSIGHelp')"
+                />
+              </template>
               <b-form-checkbox
                 v-model="form.useTSIG"
                 data-test-id="ddns-use-tsig"
                 :disabled="isButtonDisable"
                 switch
               >
-                <span v-if="form.useTSIG">
+                <span
+                  v-if="form.useTSIG"
+                  data-test-id="ddnsConfiguration-status-useTSIGEnabled"
+                >
                   {{ $t('global.status.enabled') }}
                 </span>
-                <span v-else>{{ $t('global.status.disabled') }}</span>
+                <span
+                  v-else
+                  data-test-id="ddnsConfiguration-status-useTSIGDisabled"
+                  >{{ $t('global.status.disabled') }}</span
+                >
               </b-form-checkbox>
             </b-form-group>
           </b-col>
-          <b-col v-if="form.useTSIGFileUpload" sm="3">
-            <b-form-group
-              :label="$t('pageDDNSNetwork.ddnsConfiguration.tsigFileUpload')"
-            >
-              <b-form-text>
+        </b-row>
+
+        <b-row v-if="form.useTSIGFileUpload">
+          <b-col sm="12">
+            <b-form-group data-test-id="ddnsConfiguration-label-tsigFileUpload">
+              <template #label>
+                {{ $t('pageDDNSNetwork.ddnsConfiguration.tsigFileUpload') }}
+                <b-icon-question-circle
+                  v-if="showFieldHelp"
+                  v-b-tooltip.hover
+                  data-test-id="ddnsConfiguration-icon-tsigFileUploadHelp"
+                  class="ml-1 align-middle"
+                  :title="
+                    $t('pageDDNSNetwork.ddnsConfiguration.tsigFileUploadHelp')
+                  "
+                />
+              </template>
+              <b-form-text
+                data-test-id="ddnsConfiguration-text-tsigFileUploadDescription"
+              >
                 {{
                   $t(
                     'pageDDNSNetwork.ddnsConfiguration.tsigFileUploadDiscription',
@@ -172,7 +330,10 @@
                 @input="onFileUpload($event)"
               >
                 <template #invalid>
-                  <b-form-invalid-feedback role="alert">
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="ddnsConfiguration-alert-fileInvalid"
+                  >
                     <template v-if="!$v.file.required">
                       {{ $t('global.form.fieldRequired') }}
                     </template>
@@ -182,167 +343,267 @@
                   </b-form-invalid-feedback>
                 </template>
               </form-file>
+              <b-button
+                class="upload-button mt-2"
+                type="submit"
+                variant="primary"
+                data-test-id="ddns-tsig-file-upload-button"
+                :disabled="!form.useTSIG || isButtonDisable"
+                @click="onSubmitUpload"
+              >
+                <icon-upload />
+                {{ $t('global.action.upload') }}
+              </b-button>
             </b-form-group>
-            <b-button
-              class="upload-button"
-              type="submit"
-              variant="primary"
-              data-test-id="ddns-tsig-file-upload-button"
-              :disabled="!form.useTSIG || isButtonDisable"
-              @click="onSubmitUpload"
+          </b-col>
+        </b-row>
+
+        <div class="text-right mt-3">
+          <b-button
+            type="submit"
+            variant="primary"
+            data-test-id="ddns-save-button"
+            :disabled="isButtonDisable"
+            @click="handleSubmit"
+          >
+            <icon-save />
+            {{ $t('global.action.save') }}
+          </b-button>
+        </div>
+      </div>
+    </b-card>
+
+    <!-- Card 4: DNS over HTTPS -->
+    <b-card
+      class="network-card mb-4"
+      data-test-id="ddnsConfiguration-card-dnsOverHttps"
+    >
+      <div class="network-card-header">
+        <h5
+          class="network-card-title"
+          data-test-id="ddnsConfiguration-title-dnsOverHttps"
+        >
+          <icon-network class="mr-2" />
+          {{ $t('pageDDNSNetwork.ddnsConfiguration.dnsOverHttps') }}
+        </h5>
+      </div>
+      <div class="network-card-content">
+        <b-row>
+          <b-col sm="6">
+            <b-form-group data-test-id="ddnsConfiguration-label-dohMode">
+              <template #label>
+                {{ $t('pageDDNSNetwork.ddnsConfiguration.mode') }}
+                <b-icon-question-circle
+                  v-if="showFieldHelp"
+                  v-b-tooltip.hover
+                  data-test-id="ddnsConfiguration-icon-dohModeHelp"
+                  class="ml-1 align-middle"
+                  :title="$t('pageDDNSNetwork.ddnsConfiguration.dohModeHelp')"
+                />
+              </template>
+              <b-form-radio-group
+                v-model="dohMode"
+                :disabled="isButtonDisable"
+                data-test-id="doh-mode-radio"
+                @change="onDohModeChange"
+              >
+                <b-form-radio
+                  v-for="option in dohModeOptions"
+                  :key="option.value"
+                  :value="option.value"
+                  :data-test-id="`ddnsConfiguration-radio-dohMode-${option.value}`"
+                >
+                  {{ option.text }}
+                </b-form-radio>
+              </b-form-radio-group>
+            </b-form-group>
+          </b-col>
+        </b-row>
+        <b-row v-if="dohMode === 'Auto'">
+          <b-col sm="6">
+            <b-form-group data-test-id="ddnsConfiguration-label-dohServer">
+              <template #label>
+                {{ $t('pageDDNSNetwork.ddnsConfiguration.server') }}
+                <b-icon-question-circle
+                  v-if="showFieldHelp"
+                  v-b-tooltip.hover
+                  data-test-id="ddnsConfiguration-icon-dohServerHelp"
+                  class="ml-1 align-middle"
+                  :title="$t('pageDDNSNetwork.ddnsConfiguration.dohServerHelp')"
+                />
+              </template>
+              <b-form-radio-group
+                v-model="dohServer"
+                :disabled="isButtonDisable"
+                data-test-id="doh-server-radio"
+                @change="onDohServerChange"
+              >
+                <b-form-radio
+                  v-for="option in dohServerOptions"
+                  :key="option.value"
+                  :value="option.value"
+                  :data-test-id="`ddnsConfiguration-radio-dohServer-${option.value}`"
+                >
+                  {{ option.text }}
+                </b-form-radio>
+              </b-form-radio-group>
+            </b-form-group>
+          </b-col>
+        </b-row>
+        <b-row v-if="dohMode === 'Auto'">
+          <b-col sm="3">
+            <b-form-group
+              data-test-id="ddnsConfiguration-label-dohServiceTraffic"
             >
-              <icon-upload />
-              {{ $t('global.action.upload') }}
+              <template #label>
+                {{ $t('pageDDNSNetwork.ddnsConfiguration.serviceTraffic') }}
+                <b-icon-question-circle
+                  v-if="showFieldHelp"
+                  v-b-tooltip.hover
+                  data-test-id="ddnsConfiguration-icon-dohServiceTrafficHelp"
+                  class="ml-1 align-middle"
+                  :title="
+                    $t(
+                      'pageDDNSNetwork.ddnsConfiguration.dohServiceTrafficHelp',
+                    )
+                  "
+                />
+              </template>
+              <b-form-select
+                v-model="dohServiceTraffic"
+                :options="dohServiceTrafficOptions"
+                :disabled="isButtonDisable"
+                data-test-id="doh-service-traffic-select"
+                @change="onDohServiceTrafficChange"
+              />
+            </b-form-group>
+          </b-col>
+        </b-row>
+        <b-row v-if="dohMode === 'Manual'">
+          <b-col sm="3">
+            <b-button
+              variant="link"
+              data-test-id="add-doh-server-button"
+              :disabled="dohServers.length >= 3 || isButtonDisable"
+              @click="addDohServer"
+            >
+              <icon-add />
+              {{ $t('pageDDNSNetwork.ddnsConfiguration.addDohServer') }}
             </b-button>
           </b-col>
         </b-row>
-        <b-button
-          type="submit"
-          variant="primary"
-          class="mt-5"
-          data-test-id="ddns-save-button"
-          :disabled="isButtonDisable"
-          @click="handleSubmit"
+        <br v-if="dohMode === 'Manual'" />
+        <label
+          v-if="dohMode === 'Manual' && dohServers.length > 0"
+          data-test-id="ddnsConfiguration-label-dohManualServer"
         >
-          <icon-save />
-          {{ $t('global.action.save') }}
-        </b-button>
-      </div>
-    </page-section>
-    <page-section
-      :section-title="$t('pageDDNSNetwork.ddnsConfiguration.dnsOverHttps')"
-    >
-      <b-row>
-        <b-col sm="6">
-          <b-form-group :label="$t('pageDDNSNetwork.ddnsConfiguration.mode')">
-            <b-form-radio-group
-              v-model="dohMode"
-              :options="dohModeOptions"
-              :disabled="isButtonDisable"
-              data-test-id="doh-mode-radio"
-              @change="onDohModeChange"
-            />
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row v-if="dohMode === 'Auto'">
-        <b-col sm="6">
-          <b-form-group :label="$t('pageDDNSNetwork.ddnsConfiguration.server')">
-            <b-form-radio-group
-              v-model="dohServer"
-              :options="dohServerOptions"
-              :disabled="isButtonDisable"
-              data-test-id="doh-server-radio"
-              @change="onDohServerChange"
-            />
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row v-if="dohMode === 'Auto'">
-        <b-col sm="3">
-          <b-form-group
-            :label="$t('pageDDNSNetwork.ddnsConfiguration.serviceTraffic')"
+          {{ $t('pageDDNSNetwork.ddnsConfiguration.dohServer') }}
+          <b-icon-question-circle
+            v-if="showFieldHelp"
+            v-b-tooltip.hover
+            data-test-id="ddnsConfiguration-icon-dohManualServerHelp"
+            class="ml-1 align-middle"
+            :title="$t('pageDDNSNetwork.ddnsConfiguration.dohManualServerHelp')"
+          />
+        </label>
+        <b-row v-if="dohMode === 'Manual'">
+          <b-col
+            v-for="(server, index) in dohServers"
+            :key="index"
+            sm="6"
+            class="mb-3"
           >
-            <b-form-select
-              v-model="dohServiceTraffic"
-              :options="dohServiceTrafficOptions"
-              :disabled="isButtonDisable"
-              data-test-id="doh-service-traffic-select"
-              @change="onDohServiceTrafficChange"
-            />
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row v-if="dohMode === 'Manual'">
-        <b-col sm="3">
+            <b-form-group>
+              <b-form-input
+                :id="'DOH-Server-' + index"
+                v-model="dohServers[index]"
+                type="text"
+                placeholder="IPv4 or IPv6"
+                :data-test-id="`doh-server-input-${index}`"
+                :state="getValidationState($v.dohServers.$each[index])"
+                @input="$v.dohServers.$each[index].$touch()"
+              />
+              <b-button
+                v-if="index > 0"
+                variant="cancel"
+                class="input-action-btn cancel-btn"
+                :data-test-id="`remove-doh-server-button-${index}`"
+                @click="removeDohServer(index)"
+              >
+                <icon-misuse />
+              </b-button>
+              <b-form-invalid-feedback
+                role="alert"
+                :data-test-id="`ddnsConfiguration-alert-dohServerInvalid-${index}`"
+              >
+                <template v-if="!$v.dohServers.$each[index].required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+                <template
+                  v-else-if="!$v.dohServers.$each[index].validIPAddress"
+                >
+                  {{ $t('pageDDNSNetwork.ddnsConfiguration.invalidIPAddress') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-form-group>
+          </b-col>
+        </b-row>
+        <label
+          v-if="dohMode === 'Manual'"
+          data-test-id="ddnsConfiguration-label-dohDnsUrl"
+        >
+          {{ $t('pageDDNSNetwork.ddnsConfiguration.dohDnsUrl') }}
+          <b-icon-question-circle
+            v-if="showFieldHelp"
+            v-b-tooltip.hover
+            data-test-id="ddnsConfiguration-icon-dohDnsUrlHelp"
+            class="ml-1 align-middle"
+            :title="$t('pageDDNSNetwork.ddnsConfiguration.dohDnsUrlHelp')"
+          />
+        </label>
+        <b-row v-if="dohMode === 'Manual'">
+          <b-col sm="6">
+            <b-form-group>
+              <b-form-input
+                id="DOH-DNS-URL"
+                v-model="dohDnsUrl"
+                type="text"
+                data-test-id="doh-dns-url-input"
+                :state="getValidationState($v.dohDnsUrl)"
+                @input="$v.dohDnsUrl.$touch()"
+              />
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="ddnsConfiguration-alert-dohDnsUrlInvalid"
+              >
+                <template v-if="!$v.dohDnsUrl.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+                <template v-else-if="!$v.dohDnsUrl.validUrl">
+                  {{ $t('pageDDNSNetwork.ddnsConfiguration.invalidUrl') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-form-group>
+          </b-col>
+        </b-row>
+        <div class="text-right mt-3">
           <b-button
-            variant="link"
-            data-test-id="add-doh-server-button"
-            :disabled="dohServers.length >= 3 || isButtonDisable"
-            @click="addDohServer"
+            type="submit"
+            variant="primary"
+            data-test-id="doh-save-button"
+            :disabled="isButtonDisable"
+            @click="saveDohConfiguration"
           >
-            <icon-add />
-            {{ $t('pageDDNSNetwork.ddnsConfiguration.addDohServer') }}
+            <icon-save />
+            {{ $t('global.action.save') }}
           </b-button>
-        </b-col>
-      </b-row>
-      <br v-if="dohMode === 'Manual'" />
-      <label v-if="dohMode === 'Manual' && dohServers.length > 0">{{
-        $t('pageDDNSNetwork.ddnsConfiguration.dohServer')
-      }}</label>
-      <b-row v-if="dohMode === 'Manual'">
-        <b-col v-for="(server, index) in dohServers" :key="index" sm="6">
-          <b-form-group>
-            <b-form-input
-              :id="'DOH-Server-' + index"
-              v-model="dohServers[index]"
-              type="text"
-              placeholder="IPv4 or IPv6"
-              data-test-id="doh-server-input"
-              :state="getValidationState($v.dohServers.$each[index])"
-              @input="$v.dohServers.$each[index].$touch()"
-            />
-            <b-button
-              v-if="index > 0"
-              variant="cancel"
-              class="input-action-btn cancel-btn"
-              data-test-id="remove-doh-server-button"
-              @click="removeDohServer(index)"
-            >
-              <icon-misuse />
-            </b-button>
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.dohServers.$each[index].required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template v-else-if="!$v.dohServers.$each[index].validIPAddress">
-                {{ $t('pageDDNSNetwork.ddnsConfiguration.invalidIPAddress') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <label v-if="dohMode === 'Manual'">{{
-        $t('pageDDNSNetwork.ddnsConfiguration.dohDnsUrl')
-      }}</label>
-      <b-row v-if="dohMode === 'Manual'">
-        <b-col sm="6">
-          <b-form-group>
-            <b-form-input
-              id="DOH-DNS-URL"
-              v-model="dohDnsUrl"
-              type="text"
-              data-test-id="doh-dns-url-input"
-              :state="getValidationState($v.dohDnsUrl)"
-              @input="$v.dohDnsUrl.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.dohDnsUrl.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template v-else-if="!$v.dohDnsUrl.validUrl">
-                {{ $t('pageDDNSNetwork.ddnsConfiguration.invalidUrl') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-button
-        type="submit"
-        variant="primary"
-        data-test-id="doh-save-button"
-        :disabled="isButtonDisable"
-        @click="saveDohConfiguration"
-      >
-        <icon-save />
-        {{ $t('global.action.save') }}
-      </b-button>
-    </page-section>
-  </b-container>
+        </div>
+      </div>
+    </b-card>
+  </div>
 </template>
 
 <script>
-import PageSection from '@/components/Global/PageSection';
 import FormFile from '@/components/Global/FormFile';
 import { required } from 'vuelidate/lib/validators';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
@@ -350,16 +611,22 @@ import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
 import IconMisuse from '@carbon/icons-vue/es/misuse/20';
+import IconDomain from '@carbon/icons-vue/es/earth/20';
+import IconNetwork from '@carbon/icons-vue/es/network--3/20';
+import IconSettings from '@carbon/icons-vue/es/settings/20';
 import { mapState } from 'vuex';
 import IconUpload from '@carbon/icons-vue/es/upload/20';
 import IconSave from '@carbon/icons-vue/es/save/20';
+
 export default {
   name: 'DDNSConfiguration',
   components: {
-    PageSection,
     FormFile,
     IconAdd,
     IconMisuse,
+    IconDomain,
+    IconNetwork,
+    IconSettings,
     IconUpload,
     IconSave,
   },
@@ -371,6 +638,10 @@ export default {
     },
     isButtonDisable: {
       required: true,
+      type: Boolean,
+      default: false,
+    },
+    showFieldHelp: {
       type: Boolean,
       default: false,
     },
@@ -788,6 +1059,8 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
+@import './NetworkDDNSSettings.scss';
+
 .section_DDNS {
   font-size: large;
   width: -webkit-fill-available;

@@ -1,19 +1,45 @@
 <template>
-  <b-modal id="modal-set-capability" ref="modal" @hidden="resetForm">
+  <b-modal
+    id="modal-set-capability"
+    ref="modal"
+    data-test-id="modalSetCapability-modal-setCapability"
+    @hidden="resetForm"
+  >
     <template #modal-title>
       {{ $t('pageNodeManager.setCapabilityModal.setCapabilityStr') }}
+      <b-icon-question-circle
+        v-b-tooltip.click
+        data-test-id="modalSetCapability-icon-helpToggle"
+        :title="$t('pageNodeManager.helpToggle')"
+        class="help-toggle-icon ml-2"
+        style="cursor: pointer; vertical-align: middle"
+        @click.stop="showHelp = !showHelp"
+      />
     </template>
     <b-form id="form-set-capability" novalidate>
       <b-container>
         <b-row>
           <b-col>
             <b-form-group
-              :label="$t('pageNodeManager.setCapabilityModal.domain')"
               label-for="domain"
+              data-test-id="modalSetCapability-label-domain"
             >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.setCapabilityModal.domain') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalSetCapability-icon-domainHelp"
+                    :title="$t('pageNodeManager.domainCapabilityHelp')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-select
                 id="domain"
                 v-model="form.domain"
+                data-test-id="modalSetCapability-select-domain"
                 :options="domainOptions"
                 :state="getValidationState($v.form.domain)"
                 @change="onChangeSelect"
@@ -25,23 +51,35 @@
                   </b-form-select-option>
                 </template>
               </b-form-select>
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalSetCapability-alert-domainInvalid"
+              >
                 <template v-if="!$v.form.domain.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
-            <b-form-text id="form-input-helper-text">
-              {{
-                $t(
-                  'pageNodeManager.setCapabilityModal.capabilityMinMaxHelperText',
-                )
-              }}
-            </b-form-text>
             <b-form-group
-              :label="$t('pageNodeManager.setCapabilityModal.minimum')"
               label-for="capMinimum"
+              data-test-id="modalSetCapability-label-capMinimum"
             >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.setCapabilityModal.minimum') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalSetCapability-icon-capMinimumHelp"
+                    :title="
+                      $t(
+                        'pageNodeManager.setCapabilityModal.capabilityMinMaxHelperText',
+                      )
+                    "
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-input
                 id="capMinimum"
                 v-model="form.capMinimum"
@@ -51,7 +89,10 @@
                 :state="getValidationState($v.form.capMinimum)"
                 @input="$v.form.capMinimum.$touch()"
               />
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalSetCapability-alert-capMinimumInvalid"
+              >
                 <template v-if="!$v.form.capMinimum.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -61,9 +102,25 @@
               </b-form-invalid-feedback>
             </b-form-group>
             <b-form-group
-              :label="$t('pageNodeManager.setCapabilityModal.maximum')"
               label-for="capMaximum"
+              data-test-id="modalSetCapability-label-capMaximum"
             >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.setCapabilityModal.maximum') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalSetCapability-icon-capMaximumHelp"
+                    :title="
+                      $t(
+                        'pageNodeManager.setCapabilityModal.capabilityMinMaxHelperText',
+                      )
+                    "
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-input
                 id="capMaximum"
                 v-model="form.capMaximum"
@@ -73,7 +130,10 @@
                 :state="getValidationState($v.form.capMaximum)"
                 @input="$v.form.capMaximum.$touch()"
               />
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalSetCapability-alert-capMaximumInvalid"
+              >
                 <template v-if="!$v.form.capMaximum.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -127,6 +187,7 @@ export default {
   },
   data() {
     return {
+      showHelp: false,
       domainOptions: [],
       form: {
         domain: null,
@@ -227,3 +288,4 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped src="./NodeManager.scss"></style>

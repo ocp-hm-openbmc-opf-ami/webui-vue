@@ -1,7 +1,11 @@
 <template>
   <div>
-    <div class="mb-2 mt-2 softkeyboard-dropdown">
-      <b-dropdown variant="link" :disabled="dropdownStatus">
+    <div class="mb-2 mt-2 ml-2">
+      <b-dropdown
+        data-test-id="softKeyboard-dropdown-dropdown1"
+        variant="primary"
+        :disabled="dropdownStatus"
+      >
         <template #button-content>
           <span class="responsive-text">
             <icon-keyboard
@@ -27,7 +31,11 @@
       </b-dropdown>
     </div>
     <div v-show="showSoftKeyboard" class="closeBtnDiv">
-      <button class="closeBtn" @click="closeSoftKeyboard()">
+      <button
+        data-test-id="softKeyboard-button-closeSoftKeyboard"
+        class="closeBtn"
+        @click="closeSoftKeyboard()"
+      >
         <icon-close />
       </button>
     </div>
@@ -48,6 +56,8 @@ import layoutValues from './keyboardLayouts';
 import IconClose from '@carbon/icons-vue/es/close/20';
 import IconKeyboard from '@carbon/icons-vue/es/keyboard/20';
 
+const CAPS_LOCK_LED_ON = 1 << 1; // bit 1 of the HID LED output report
+
 export default {
   name: 'KvmSoftKeyboard',
   components: { IconClose, IconKeyboard },
@@ -57,6 +67,9 @@ export default {
       altBtnStatus: false,
       cmdBtnStatus: false,
       capsBtnStatus: false,
+      // true when the Japanese layout's 'caps' display reflects real host
+      // LED state rather than a local Caps-button click.
+      japaneseCapsLedDriven: false,
       dropdownStatus: true,
       keyboard: null,
       keyboardControlPad: null,
@@ -93,6 +106,10 @@ export default {
           languageName: 'Spanish',
           label: this.$t('pageKvm.languages.spanish'),
         },
+        {
+          languageName: 'Japanese',
+          label: this.$t('pageKvm.languages.japanese'),
+        },
       ],
     };
   },
@@ -104,6 +121,16 @@ export default {
     this.$root.$on('disable-softkeyboard-btn', () =>
       this.handleSoftkeyboardDropdown(true),
     );
+  },
+  computed: {
+    hostKeyboardLEDState() {
+      return this.$store.getters['kvm/gethostKeyboardLEDState'];
+    },
+  },
+  watch: {
+    hostKeyboardLEDState(ledState) {
+      this.syncJapaneseCapsLockIndicator(ledState);
+    },
   },
   methods: {
     handleSoftkeyboardDropdown(status) {
@@ -156,7 +183,10 @@ export default {
       };
       this.keyboard = new Keyboard('.simple-keyboard-main', {
         ...commonKeyboardOptions,
-        ...layoutValues.scanCodeLayoutObj,
+        // Japanese needs extra IME keys the shared row shape doesn't have.
+        ...(val === 'displayObjJapanese'
+          ? layoutValues.scanCodeLayoutObjJapanese
+          : layoutValues.scanCodeLayoutObj),
         ...layoutValues[val],
       });
       this.keyboardControlPad = new Keyboard('.simple-keyboard-control', {
@@ -169,6 +199,7 @@ export default {
         ...layoutValues.arrowLayout,
       });
       this.retainExistingStatus();
+      this.syncJapaneseCapsLockIndicator(this.hostKeyboardLEDState);
     },
     retainExistingStatus() {
       if (this.$store.getters['kvm/getSoftKeyboardStatus'].capsKeyStatus) {
@@ -298,6 +329,36 @@ export default {
     handleCaps(keyId, keyValue) {
       let currentLayout = this.keyboard.options.layoutName;
       let capsToggle = currentLayout == 'caps' ? 'default' : 'caps';
+      if (
+        currentLayout == 'shift' &&
+        this.selectKeyboardLanguage == 'Japanese'
+      ) {
+        // JIS Shift+CapsLock is a real lock toggle; a plain tap is only Eisu.
+        this.$emit('onKeyPress', keyId, keyValue, true);
+        this.$emit('onKeyPress', keyId, keyValue, false);
+        this.releaseShift();
+        this.keyboard.setOptions({ layoutName: 'default' });
+        this.japaneseCapsLedDriven = false;
+        this.releaseAlt();
+        this.releaseCmd();
+        this.releaseClt();
+        return;
+      }
+      if (
+        currentLayout == 'caps' &&
+        this.selectKeyboardLanguage == 'Japanese' &&
+        this.japaneseCapsLedDriven
+      ) {
+        // Display is showing 'caps' because real host Caps Lock is on, not
+        // because of a local click -- a plain tap is just Eisu and doesn't
+        // change that, so send it but leave the display alone.
+        this.$emit('onKeyPress', keyId, keyValue, true);
+        this.$emit('onKeyPress', keyId, keyValue, false);
+        this.releaseAlt();
+        this.releaseCmd();
+        this.releaseClt();
+        return;
+      }
       if (currentLayout == 'shift') {
         // when user click caps when the shift is enabled
         // relese the shift button
@@ -325,6 +386,36 @@ export default {
         this.keyboard.getButtonElement(key).style.backgroundColor = style;
       }
       this.$store.commit('kvm/updateSoftKeyStatus', [state, storeStatus]);
+    },
+    // Japanese-only: mirrors the real host Caps-Lock LED bit, including the
+    // displayed letter case, so the soft keyboard matches what actually
+    // gets typed.
+    syncJapaneseCapsLockIndicator(ledState) {
+      if (
+        !this.keyboard ||
+        this.selectKeyboardLanguage !== 'Japanese' ||
+        this.$store.getters['kvm/getSoftKeyboardStatus'].capsKeyStatus
+      ) {
+        // Local "caps" display mode already owns the highlight here.
+        return;
+      }
+      const currentLayout = this.keyboard.options.layoutName;
+      if (currentLayout === 'shift') {
+        // Don't fight an actively-held Shift gesture.
+        return;
+      }
+      const known = typeof ledState === 'number' && ledState >= 0;
+      const realCapsOn = known && (ledState & CAPS_LOCK_LED_ON) !== 0;
+      const desiredLayout = realCapsOn ? 'caps' : 'default';
+      if (currentLayout !== desiredLayout) {
+        this.keyboard.setOptions({ layoutName: desiredLayout });
+      }
+      this.japaneseCapsLedDriven = realCapsOn;
+      const style = realCapsOn ? 'grey' : '';
+      const el = this.keyboard.getButtonElement('{XK_Caps_Lock}');
+      [].concat(el || []).forEach((button) => {
+        button.style.backgroundColor = style;
+      });
     },
     releaseShift() {
       this.$emit('onKeyPress', 'XK_Shift_L', '{XK_Shift_L}', true);

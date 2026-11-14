@@ -1,28 +1,69 @@
 <template>
   <overview-card
-    :disabled="criticalEvents === 0 || warningEvents === 0"
+    :data="eventLogData"
+    :disabled="eventLogData.length === 0"
     :export-button="true"
     :file-name="exportFileNameByDate()"
     :title="$t('pageOverview.eventLogs')"
     :to="`/logs/event-logs`"
-    @export-all="exportAll"
   >
+    <template #icon>
+      <icon-document />
+    </template>
     <b-row class="mt-3">
       <b-col sm="6">
-        <dl>
-          <dt>{{ $t('pageOverview.criticalEvents') }}</dt>
-          <dd class="h3">
+        <dl class="overview-section-dl">
+          <dt
+            class="overview-section-label d-flex align-items-center"
+            data-test-id="overviewEvents-label-critical"
+          >
+            {{ $t('pageOverview.criticalEvents') }}
+            <b-icon-question-circle
+              v-if="showHelp"
+              v-b-tooltip.hover
+              :title="$t('pageOverview.criticalEventsHelp')"
+              class="ml-1 align-middle"
+              data-test-id="overviewEvents-icon-helpCritical"
+            />
+          </dt>
+          <dd
+            class="overview-section-value h3"
+            data-test-id="overviewEvents-value-critical"
+          >
             {{ dataFormatter(criticalEvents.length) }}
-            <status-icon status="danger" />
+            <status-icon
+              status="danger"
+              class="status-icon"
+              data-test-id="overviewEvents-status-critical"
+            />
           </dd>
         </dl>
       </b-col>
       <b-col sm="6">
-        <dl>
-          <dt>{{ $t('pageOverview.warningEvents') }}</dt>
-          <dd class="h3">
+        <dl class="overview-section-dl">
+          <dt
+            class="overview-section-label d-flex align-items-center"
+            data-test-id="overviewEvents-label-warning"
+          >
+            {{ $t('pageOverview.warningEvents') }}
+            <b-icon-question-circle
+              v-if="showHelp"
+              v-b-tooltip.hover
+              :title="$t('pageOverview.warningEventsHelp')"
+              class="ml-1 align-middle"
+              data-test-id="overviewEvents-icon-helpWarning"
+            />
+          </dt>
+          <dd
+            class="overview-section-value h3"
+            data-test-id="overviewEvents-value-warning"
+          >
             {{ dataFormatter(warningEvents.length) }}
-            <status-icon status="warning" />
+            <status-icon
+              status="warning"
+              class="status-icon"
+              data-test-id="overviewEvents-status-warning"
+            />
           </dd>
         </dl>
       </b-col>
@@ -35,19 +76,28 @@ import OverviewCard from './OverviewCard';
 import StatusIcon from '@/components/Global/StatusIcon';
 import DataFormatterMixin from '@/components/Mixins/DataFormatterMixin';
 import { mapGetters } from 'vuex';
+import IconDocument from '@carbon/icons-vue/es/document/20';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 
 export default {
   name: 'Events',
-  components: { OverviewCard, StatusIcon },
+  components: { OverviewCard, StatusIcon, IconDocument },
   mixins: [DataFormatterMixin, LoadingBarMixin],
+  props: {
+    showHelp: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
-    return {
-      eventLogData: [],
-    };
+    return {};
   },
   computed: {
     ...mapGetters('dashboard', ['eventLogCounts']),
+    ...mapGetters('eventLog', { allEventLogs: 'allEvents' }),
+    eventLogData() {
+      return this.allEventLogs;
+    },
     criticalEvents() {
       // Return mock array with length for display
       return new Array(this.eventLogCounts.critical);
@@ -58,7 +108,8 @@ export default {
     },
   },
   created() {
-    this.$store.dispatch('dashboard/fetchDashboardData').finally(() => {
+    this.$store.dispatch('dashboard/fetchDashboardData');
+    this.$store.dispatch('eventLog/getEventLogData').finally(() => {
       this.$root.$emit('overview-events-complete');
     });
   },
@@ -73,33 +124,8 @@ export default {
       let fileName = 'all_event_logs_';
       return fileName + date;
     },
-    async exportAll() {
-      this.startLoader();
-      // Fetch event log data from store
-      await this.$store.dispatch('eventLog/getEventLogData');
-      // Get the latest event log data from store
-      const eventLogData = this.$store.getters['eventLog/allEvents'];
-      // Download as JSON file
-      const dataStr = JSON.stringify(eventLogData);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = this.exportFileNameByDate() + '.json';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      // Optionally update local state if needed
-      this.eventLogData = eventLogData;
-      this.endLoader();
-    },
   },
 };
 </script>
 
-<style lang="scss" scoped>
-.status-icon {
-  vertical-align: text-top;
-}
-</style>
+<style lang="scss" src="./Overview.scss"></style>

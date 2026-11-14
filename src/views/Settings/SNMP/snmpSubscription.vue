@@ -6,6 +6,7 @@
           <b-table
             id="table-snmp-subscription"
             ref="table"
+            data-test-id="snmpSubscription-table-subscription"
             responsive="md"
             no-select-on-click
             hover
@@ -15,10 +16,11 @@
             :empty-text="$t('global.table.emptyMessage')"
             @row-selected="onRowSelected($event, allConnections.length)"
           >
-            <template #cell(actions)="{ item }">
+            <template #cell(actions)="{ item, index: rowIndex }">
               <table-row-action
                 v-for="(action, index) in item.actions"
                 :key="index"
+                :data-test-id="`snmpSubscription-button-${action.value}Row-${rowIndex}`"
                 :value="action.value"
                 :enabled="action.enabled"
                 :title="action.title"
@@ -27,10 +29,12 @@
                 <template #icon>
                   <icon-edit
                     v-if="action.value === 'edit'"
+                    class="snmp-table-row-action-icon edit"
                     :data-test-id="`snmp-tableRowAction-edit-${index}`"
                   />
                   <icon-trashcan
                     v-if="action.value === 'delete'"
+                    class="snmp-table-row-action-icon delete"
                     :data-test-id="`snmp-tableRowAction-delete-${index}`"
                     @click="deleteSnmp(item)"
                   />

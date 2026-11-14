@@ -80,7 +80,13 @@ const UserManagementStore = {
           response.data.Members.map((user) => user['@odata.id']),
         )
         .then((userIds) => {
-          const userRequests = userIds.map((user) => {
+          // Only fetch rack-level accounts, skip node-scoped ones
+          const users = userIds.filter(
+            (uri) =>
+              uri.startsWith('/redfish/v1/AccountService/Accounts/') ||
+              uri.startsWith('/redfish/v1/AccountService/Accounts?'),
+          );
+          const userRequests = users.map((user) => {
             return api.get(user).catch((error) => {
               console.log(`Failed to fetch user ${user}: ${error}`);
               return null;

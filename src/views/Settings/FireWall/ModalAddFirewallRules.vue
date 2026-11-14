@@ -2,402 +2,958 @@
   <b-modal
     id="modal-add-firewall"
     ref="modal"
-    :title="$t('pageFireWall.firewallSettings.modal.addFirewallSettings')"
+    size="lg"
+    modal-class="firewall-modal redesigned"
+    no-close-on-backdrop
+    data-test-id="modalAddFirewallRules-modal"
+    @ok="onOk"
     @hidden="resetForm"
   >
-    <b-form id="form-addFirewallRules" @submit.prevent="handleSubmit">
-      <b-row>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.protocol')"
-            label-for="protocol"
+    <template #modal-title>
+      <div
+        class="modal-title-container d-flex align-items-center"
+        data-test-id="modalAddFirewallRules-header-modal"
+      >
+        <icon-add class="modal-title-icon mr-2" />
+        <span data-test-id="modalAddFirewallRules-title-addFirewallSettings">{{
+          $t('pageFireWall.firewallSettings.modal.addFirewallSettings')
+        }}</span>
+        <b-icon-question-circle
+          v-b-tooltip.click
+          data-test-id="modalAddFirewallRules-icon-helpToggle"
+          :title="
+            $t('pageFireWall.firewallSettings.modal.helpToggle') ||
+            'Configure firewall rule settings'
+          "
+          class="help-toggle-icon ml-2"
+          style="cursor: pointer; vertical-align: middle"
+          @click.stop="showHelp = !showHelp"
+        />
+      </div>
+    </template>
+
+    <b-form
+      id="form-addFirewallRules"
+      data-test-id="modalAddFirewallRules-form"
+      :class="{ 'show-validation': isSaveAttempted }"
+      @submit.prevent="handleSubmit"
+    >
+      <div class="redesigned-modal-container">
+        <!-- Basic Settings Section -->
+        <div
+          class="modal-section"
+          data-test-id="modalAddFirewallRules-section-basicSettings"
+        >
+          <div
+            class="section-header"
+            data-test-id="modalAddFirewallRules-header-basicSettings"
           >
-            <b-form-select
-              id="protocol"
-              v-model="form.protocol"
-              class="input"
-              :options="protocolOptions"
-              data-test-id="protocol-option"
-              :state="getValidationState($v.form.protocol)"
-              ><template #first>
-                <b-form-select-option :value="valuedefault" disabled>
-                  {{ $t('global.form.selectAnOption') }}
-                </b-form-select-option>
-              </template></b-form-select
+            <icon-settings class="section-icon" />
+            <span
+              class="section-title"
+              data-test-id="modalAddFirewallRules-title-basicSettings"
+              >Basic Settings</span
             >
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.protocol.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.target')"
-            label-for="target"
-          >
-            <b-form-select
-              id="target"
-              v-model="form.target"
-              class="input"
-              :options="targetOptions"
-              data-test-id="target-option"
-              :state="getValidationState($v.form.target)"
-              ><template #first>
-                <b-form-select-option :value="valuedefault" disabled>
-                  {{ $t('global.form.selectAnOption') }}
-                </b-form-select-option>
-              </template></b-form-select
-            >
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.target.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.portStart')"
-            label-for="portStart"
-          >
-            <b-form-input
-              id="portStart"
-              v-model="form.portStart"
-              type="text"
-              data-test-id="port-input-portStart"
-              :state="getValidationState($v.form.portStart)"
-              :disabled="form.protocol == 'ALL' || form.protocol == 'ICMP'"
-              @input="$v.form.portStart.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.portStart.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template v-if="!$v.form.portStart.pattern">
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.portEnd')"
-            label-for="portEnd"
-          >
-            <b-form-input
-              id="portEnd"
-              v-model="form.portEnd"
-              type="text"
-              data-test-id="port-input-portEnd"
-              :state="getValidationState($v.form.portEnd)"
-              :disabled="form.protocol == 'ALL' || form.protocol == 'ICMP'"
-              @input="$v.form.portEnd.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.portEnd.pattern">
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.ipVersion')"
-            label-for="ipVersion"
-          >
-            <b-form-select
-              id="ipVersion"
-              v-model="form.ipVersion"
-              class="input"
-              :options="ipVersionOptions"
-              data-test-id="ipVersion-option"
-              :state="getValidationState($v.form.ipVersion)"
-              ><template #first>
-                <b-form-select-option :value="valuedefault" disabled>
-                  {{ $t('global.form.selectAnOption') }}
-                </b-form-select-option>
-              </template></b-form-select
-            >
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.ipVersion.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.sourceMacAddress')"
-            label-for="sourceMacAddress"
-          >
-            <b-form-input
-              id="sourceMacAddress"
-              v-model="form.sourceMacAddress"
-              type="text"
-              data-test-id="mac-input-sourceMacAddress"
-              :state="getValidationState($v.form.sourceMacAddress)"
-              @input="$v.form.sourceMacAddress.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.sourceMacAddress.pattern">
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.ipStart')"
-            label-for="ipStart"
-          >
-            <b-form-input
-              id="ipStart"
-              v-model="form.ipStart"
-              type="text"
-              data-test-id="ip-input-ipStart"
-              :state="getValidationState($v.form.ipStart)"
-              :disabled="form.ipVersion != '' && form.ipVersion == 'BOTH'"
-              @input="$v.form.ipStart.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.ipStart.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template
-                v-if="$v.form.ipStart.required && !$v.form.ipStart.pattern"
-              >
-                {{ $t('pageFireWall.firewallSettings.modal.invalidIPAddress') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.ipEnd')"
-            label-for="ipEnd"
-          >
-            <b-form-input
-              id="ipEnd"
-              v-model="form.ipEnd"
-              type="text"
-              data-test-id="ip-input-ipEnd"
-              :state="getValidationState($v.form.ipEnd)"
-              :disabled="form.ipVersion != '' && form.ipVersion == 'BOTH'"
-              @input="$v.form.ipEnd.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.ipEnd.pattern">
-                {{ $t('pageFireWall.firewallSettings.modal.invalidIPAddress') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.startDate')"
-            label-for="startDate"
-          >
-            <b-input-group class="box-shadow-0">
-              <b-form-input
-                id="startDate"
-                v-model="form.startDate"
-                :state="getValidationState($v.form.startDate)"
-                data-test-id="dateTime-input-startDate"
-                class="form-control-with-button"
-                @blur="$v.form.startDate.$touch()"
-              />
-              <b-form-invalid-feedback role="alert">
-                <template v-if="!$v.form.startDate.required">
-                  {{ $t('global.form.fieldRequired') }}
-                </template>
-                <template
-                  v-if="
-                    $v.form.startDate.required && !$v.form.startDate.minDate
-                  "
+          </div>
+
+          <div class="section-content">
+            <!-- Protocol and Target Row -->
+            <div class="two-column-row">
+              <!-- Protocol -->
+              <div class="form-column">
+                <label
+                  for="protocol"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-protocol"
                 >
-                  {{
-                    $t(
-                      'pageFireWall.firewallSettings.modal.firewallStartDateValidation',
-                    )
-                  }}
-                </template>
-              </b-form-invalid-feedback>
-              <b-form-datepicker
-                v-model="form.startDate"
-                class="btn-datepicker btn-icon-only"
-                button-only
-                right
-                :min="bmcDateTime"
-                :max="form.endDate"
-                :hide-header="true"
-                :locale="locale"
-                :label-help="
-                  $t('global.calendar.useCursorKeysToNavigateCalendarDates')
-                "
-                :title="$t('global.calendar.selectDate')"
-                button-variant="link"
-                aria-controls="input-start-date"
-              >
-                <template #button-content>
-                  <icon-calendar />
-                  <span class="sr-only">
-                    {{ $t('global.calendar.selectDate') }}
-                  </span>
-                </template>
-              </b-form-datepicker>
-            </b-input-group>
-          </b-form-group>
-        </b-col>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.startTime')"
-            label-for="startTime"
-          >
-            <b-form-input
-              id="startTime"
-              v-model="form.startTime"
-              :state="getValidationState($v.form.startTime)"
-              data-test-id="dateTime-input-startTime"
-              @blur="$v.form.startTime.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.startTime.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template
-                v-if="$v.form.startTime.required && !$v.form.startTime.minTime"
-              >
-                {{
-                  $t(
-                    'pageFireWall.firewallSettings.modal.firewallStartTimeValidation',
-                  )
-                }}
-              </template>
-              <template
-                v-if="
-                  $v.form.startTime.required &&
-                  $v.form.startTime.minTime &&
-                  !$v.form.startTime.pattern
-                "
-              >
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.endDate')"
-            label-for="endDate"
-          >
-            <b-input-group class="box-shadow-0">
-              <b-form-input
-                id="endDate"
-                v-model="form.endDate"
-                :state="getValidationState($v.form.endDate)"
-                data-test-id="dateTime-input-endDate"
-                class="form-control-with-button"
-                @blur="$v.form.endDate.$touch()"
-              />
-              <b-form-invalid-feedback role="alert">
-                <template v-if="!$v.form.endDate.required">
-                  {{ $t('global.form.fieldRequired') }}
-                </template>
-                <template
-                  v-if="$v.form.endDate.required && !$v.form.endDate.minDate"
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.protocol')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-protocolHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.protocolHelp') ||
+                      'Select the network protocol for this rule'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-network />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-select
+                    id="protocol"
+                    v-model="form.protocol"
+                    :options="protocolOptions"
+                    :class="{ 'placeholder-select': !form.protocol }"
+                    data-test-id="protocol-option"
+                    :state="getValidationState($v.form.protocol)"
+                  >
+                    <template #first>
+                      <b-form-select-option
+                        :value="valuedefault"
+                        disabled
+                        data-test-id="modalAddFirewallRules-option-protocolDefault"
+                      >
+                        {{ $t('global.form.selectAnOption') }}
+                      </b-form-select-option>
+                    </template>
+                  </b-form-select>
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-protocolInvalid"
                 >
-                  {{
-                    $t(
-                      'pageFireWall.firewallSettings.modal.endDateCanNotBeLessThanStartDate',
-                    )
-                  }}
-                </template>
-              </b-form-invalid-feedback>
-              <b-form-datepicker
-                v-model="form.endDate"
-                class="btn-datepicker btn-icon-only"
-                button-only
-                right
-                :min="form.startDate == '' ? bmcDateTime : form.startDate"
-                :hide-header="true"
-                :locale="locale"
-                :label-help="
-                  $t('global.calendar.useCursorKeysToNavigateCalendarDates')
-                "
-                :title="$t('global.calendar.selectDate')"
-                button-variant="link"
-                aria-controls="input-end-date"
-              >
-                <template #button-content>
-                  <icon-calendar />
-                  <span class="sr-only">
-                    {{ $t('global.calendar.selectDate') }}
-                  </span>
-                </template>
-              </b-form-datepicker>
-            </b-input-group>
-          </b-form-group>
-        </b-col>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageFireWall.firewallSettings.modal.endTime')"
-            label-for="endTime"
+                  <template v-if="!$v.form.protocol.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+
+              <!-- Target -->
+              <div class="form-column">
+                <label
+                  for="target"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-target"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.target')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-targetHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.targetHelp') ||
+                      'Choose the action to take when this rule matches'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-target />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-select
+                    id="target"
+                    v-model="form.target"
+                    :options="targetOptions"
+                    :class="{ 'placeholder-select': !form.target }"
+                    data-test-id="target-option"
+                    :state="getValidationState($v.form.target)"
+                  >
+                    <template #first>
+                      <b-form-select-option
+                        :value="valuedefault"
+                        disabled
+                        data-test-id="modalAddFirewallRules-option-targetDefault"
+                      >
+                        {{ $t('global.form.selectAnOption') }}
+                      </b-form-select-option>
+                    </template>
+                  </b-form-select>
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-targetInvalid"
+                >
+                  <template v-if="!$v.form.target.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+
+            <!-- Port Range Row -->
+            <div class="two-column-row">
+              <!-- Port Start -->
+              <div class="form-column">
+                <label
+                  for="portStart"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-portStart"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.portStart')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-portStartHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.portStartHelp') ||
+                      'Starting port number (1-65535)'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-port />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-input
+                    id="portStart"
+                    v-model="form.portStart"
+                    type="text"
+                    placeholder="e.g. 80"
+                    data-test-id="port-input-portStart"
+                    :state="getValidationState($v.form.portStart)"
+                    :disabled="
+                      form.protocol == 'ALL' || form.protocol == 'ICMP'
+                    "
+                    @input="$v.form.portStart.$touch()"
+                  />
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-portStartInvalid"
+                >
+                  <template v-if="!$v.form.portStart.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template v-if="!$v.form.portStart.pattern">
+                    {{ $t('global.form.invalidFormat') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+
+              <!-- Port End -->
+              <div class="form-column">
+                <label
+                  for="portEnd"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-portEnd"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.portEnd')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-portEndHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.portEndHelp') ||
+                      'Ending port number (optional, for range)'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-port />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-input
+                    id="portEnd"
+                    v-model="form.portEnd"
+                    type="text"
+                    placeholder="e.g. 8080"
+                    data-test-id="port-input-portEnd"
+                    :state="getValidationState($v.form.portEnd)"
+                    :disabled="
+                      form.protocol == 'ALL' || form.protocol == 'ICMP'
+                    "
+                    @input="$v.form.portEnd.$touch()"
+                  />
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-portEndInvalid"
+                >
+                  <template v-if="!$v.form.portEnd.pattern">
+                    {{ $t('global.form.invalidFormat') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Network Configuration Section -->
+        <div
+          class="modal-section"
+          data-test-id="modalAddFirewallRules-section-networkConfiguration"
+        >
+          <div
+            class="section-header"
+            data-test-id="modalAddFirewallRules-header-networkConfiguration"
           >
-            <b-form-input
-              id="endTime"
-              v-model="form.endTime"
-              :state="getValidationState($v.form.endTime)"
-              data-test-id="dateTime-input-endTime"
-              @blur="$v.form.endTime.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.endTime.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template
-                v-if="$v.form.endTime.required && !$v.form.endTime.minTime"
-              >
-                {{
-                  $t(
-                    'pageFireWall.firewallSettings.modal.endTimeCanNotBeEqualToStartTime',
-                  )
-                }}
-              </template>
-              <template
-                v-if="
-                  $v.form.endTime.required &&
-                  $v.form.endTime.minTime &&
-                  !$v.form.endTime.pattern
-                "
-              >
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
+            <icon-network-interface class="section-icon" />
+            <span
+              class="section-title"
+              data-test-id="modalAddFirewallRules-title-networkConfiguration"
+              >Network Configuration</span
+            >
+          </div>
+
+          <div class="section-content">
+            <!-- IP Version and MAC Address Row -->
+            <div class="two-column-row">
+              <!-- IP Version -->
+              <div class="form-column">
+                <label
+                  for="ipVersion"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-ipVersion"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.ipVersion')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-ipVersionHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.ipVersionHelp') ||
+                      'Select IP version for this rule'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-ip />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-select
+                    id="ipVersion"
+                    v-model="form.ipVersion"
+                    :options="ipVersionOptions"
+                    :class="{ 'placeholder-select': !form.ipVersion }"
+                    data-test-id="ipVersion-option"
+                    :state="getValidationState($v.form.ipVersion)"
+                  >
+                    <template #first>
+                      <b-form-select-option
+                        :value="valuedefault"
+                        disabled
+                        data-test-id="modalAddFirewallRules-option-ipVersionDefault"
+                      >
+                        {{ $t('global.form.selectAnOption') }}
+                      </b-form-select-option>
+                    </template>
+                  </b-form-select>
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-ipVersionInvalid"
+                >
+                  <template v-if="!$v.form.ipVersion.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+
+              <!-- MAC Address -->
+              <div class="form-column">
+                <label
+                  for="sourceMacAddress"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-sourceMacAddress"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.sourceMacAddress')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-macAddressHelp"
+                    :title="
+                      $t(
+                        'pageFireWall.firewallSettings.modal.macAddressHelp',
+                      ) || 'Source MAC address (optional)'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-network-card />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-input
+                    id="sourceMacAddress"
+                    v-model="form.sourceMacAddress"
+                    type="text"
+                    placeholder="e.g. 00:11:22:33:44:55"
+                    data-test-id="mac-input-sourceMacAddress"
+                    :state="getValidationState($v.form.sourceMacAddress)"
+                    @input="$v.form.sourceMacAddress.$touch()"
+                  />
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-sourceMacAddressInvalid"
+                >
+                  <template v-if="!$v.form.sourceMacAddress.pattern">
+                    {{ $t('global.form.invalidFormat') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+
+            <!-- IP Range Row -->
+            <div class="two-column-row">
+              <!-- IP Start -->
+              <div class="form-column">
+                <label
+                  for="ipStart"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-ipStart"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.ipStart')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-ipStartHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.ipStartHelp') ||
+                      'Starting IP address'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-ip />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-input
+                    id="ipStart"
+                    v-model="form.ipStart"
+                    type="text"
+                    placeholder="e.g. 192.168.1.1"
+                    data-test-id="ip-input-ipStart"
+                    :state="getValidationState($v.form.ipStart)"
+                    :disabled="form.ipVersion != '' && form.ipVersion == 'BOTH'"
+                    @input="$v.form.ipStart.$touch()"
+                  />
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-ipStartInvalid"
+                >
+                  <template v-if="!$v.form.ipStart.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template
+                    v-if="$v.form.ipStart.required && !$v.form.ipStart.pattern"
+                  >
+                    {{
+                      $t('pageFireWall.firewallSettings.modal.invalidIPAddress')
+                    }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+
+              <!-- IP End -->
+              <div class="form-column">
+                <label
+                  for="ipEnd"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-ipEnd"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.ipEnd')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-ipEndHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.ipEndHelp') ||
+                      'Ending IP address (optional, for range)'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-ip />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-input
+                    id="ipEnd"
+                    v-model="form.ipEnd"
+                    type="text"
+                    placeholder="e.g. 192.168.1.100"
+                    data-test-id="ip-input-ipEnd"
+                    :state="getValidationState($v.form.ipEnd)"
+                    :disabled="form.ipVersion != '' && form.ipVersion == 'BOTH'"
+                    @input="$v.form.ipEnd.$touch()"
+                  />
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-ipEndInvalid"
+                >
+                  <template v-if="!$v.form.ipEnd.pattern">
+                    {{
+                      $t('pageFireWall.firewallSettings.modal.invalidIPAddress')
+                    }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time Schedule Section -->
+        <div
+          class="modal-section time-schedule-section"
+          data-test-id="modalAddFirewallRules-section-timeSchedule"
+        >
+          <div
+            class="section-header"
+            data-test-id="modalAddFirewallRules-header-timeSchedule"
+          >
+            <icon-time class="section-icon" />
+            <span
+              class="section-title"
+              data-test-id="modalAddFirewallRules-title-timeSchedule"
+              >Time Schedule</span
+            >
+          </div>
+
+          <div class="section-content">
+            <!-- Start Date and Time Row -->
+            <div class="two-column-row">
+              <!-- Start Date -->
+              <div class="form-column">
+                <label
+                  for="startDate"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-startDate"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.startDate')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-startDateHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.startDateHelp') ||
+                      'Rule activation start date'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm" class="date-picker-group">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-calendar />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-input
+                    id="startDate"
+                    v-model="form.startDate"
+                    :state="getValidationState($v.form.startDate)"
+                    data-test-id="dateTime-input-startDate"
+                    @blur="$v.form.startDate.$touch()"
+                  />
+                  <b-form-datepicker
+                    v-model="form.startDate"
+                    class="btn-datepicker"
+                    data-test-id="modalAddFirewallRules-datepicker-startDate"
+                    button-only
+                    right
+                    :min="minStartDate"
+                    :max="form.endDate"
+                    :hide-header="true"
+                    :locale="locale"
+                    :label-help="
+                      $t('global.calendar.useCursorKeysToNavigateCalendarDates')
+                    "
+                    :title="$t('global.calendar.selectDate')"
+                    button-variant="link"
+                    aria-controls="startDate"
+                  >
+                    <template #nav-prev-decade>
+                      <b-icon-chevron-bar-left
+                        shift-v="0.5"
+                        data-test-id="modalAddFirewallRules-datepicker-startDate-calendarNav-prevDecade"
+                      />
+                    </template>
+                    <template #nav-prev-year>
+                      <b-icon-chevron-double-left
+                        shift-v="0.5"
+                        data-test-id="modalAddFirewallRules-datepicker-startDate-calendarNav-prevYear"
+                      />
+                    </template>
+                    <template #nav-prev-month>
+                      <b-icon-chevron-left
+                        shift-v="0.5"
+                        data-test-id="modalAddFirewallRules-datepicker-startDate-calendarNav-prevMonth"
+                      />
+                    </template>
+                    <template #nav-this-month>
+                      <b-icon-circle-fill
+                        shift-v="0.5"
+                        data-test-id="modalAddFirewallRules-datepicker-startDate-calendarNav-currentMonth"
+                      />
+                    </template>
+                    <template #nav-next-month>
+                      <b-icon-chevron-left
+                        shift-v="0.5"
+                        flip-h
+                        data-test-id="modalAddFirewallRules-datepicker-startDate-calendarNav-nextMonth"
+                      />
+                    </template>
+                    <template #nav-next-year>
+                      <b-icon-chevron-double-left
+                        shift-v="0.5"
+                        flip-h
+                        data-test-id="modalAddFirewallRules-datepicker-startDate-calendarNav-nextYear"
+                      />
+                    </template>
+                    <template #nav-next-decade>
+                      <b-icon-chevron-bar-left
+                        shift-v="0.5"
+                        flip-h
+                        data-test-id="modalAddFirewallRules-datepicker-startDate-calendarNav-nextDecade"
+                      />
+                    </template>
+                    <template #button-content>
+                      <span
+                        data-test-id="modalAddFirewallRules-datepicker-startDate-button-toggle"
+                      >
+                        <icon-calendar />
+                        <span class="sr-only">
+                          {{ $t('global.calendar.selectDate') }}
+                        </span>
+                      </span>
+                    </template>
+                  </b-form-datepicker>
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-startDateInvalid"
+                >
+                  <template v-if="!$v.form.startDate.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template
+                    v-if="
+                      $v.form.startDate.required && !$v.form.startDate.minDate
+                    "
+                  >
+                    {{
+                      $t(
+                        'pageFireWall.firewallSettings.modal.firewallStartDateValidation',
+                      )
+                    }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+
+              <!-- Start Time -->
+              <div class="form-column">
+                <label
+                  for="startTime"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-startTime"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.startTime')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-startTimeHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.startTimeHelp') ||
+                      'Rule activation start time (24-hour format)'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-time />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-input
+                    id="startTime"
+                    v-model="form.startTime"
+                    placeholder="HH:MM"
+                    :state="getValidationState($v.form.startTime)"
+                    data-test-id="dateTime-input-startTime"
+                    @blur="$v.form.startTime.$touch()"
+                  />
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-startTimeInvalid"
+                >
+                  <template v-if="!$v.form.startTime.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template
+                    v-if="
+                      $v.form.startTime.required && !$v.form.startTime.minTime
+                    "
+                  >
+                    {{
+                      $t(
+                        'pageFireWall.firewallSettings.modal.firewallStartTimeValidation',
+                      )
+                    }}
+                  </template>
+                  <template
+                    v-if="
+                      $v.form.startTime.required &&
+                      $v.form.startTime.minTime &&
+                      !$v.form.startTime.pattern
+                    "
+                  >
+                    {{ $t('global.form.invalidFormat') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+
+            <!-- End Date and Time Row -->
+            <div class="two-column-row">
+              <!-- End Date -->
+              <div class="form-column">
+                <label
+                  for="endDate"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-endDate"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.endDate')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-endDateHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.endDateHelp') ||
+                      'Rule deactivation end date'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm" class="date-picker-group">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-calendar />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-input
+                    id="endDate"
+                    v-model="form.endDate"
+                    :state="getValidationState($v.form.endDate)"
+                    data-test-id="dateTime-input-endDate"
+                    @blur="$v.form.endDate.$touch()"
+                  />
+                  <b-form-datepicker
+                    v-model="form.endDate"
+                    class="btn-datepicker"
+                    data-test-id="modalAddFirewallRules-datepicker-endDate"
+                    button-only
+                    right
+                    :min="minEndDate"
+                    :hide-header="true"
+                    :locale="locale"
+                    :label-help="
+                      $t('global.calendar.useCursorKeysToNavigateCalendarDates')
+                    "
+                    :title="$t('global.calendar.selectDate')"
+                    button-variant="link"
+                    aria-controls="endDate"
+                  >
+                    <template #nav-prev-decade>
+                      <b-icon-chevron-bar-left
+                        shift-v="0.5"
+                        data-test-id="modalAddFirewallRules-datepicker-endDate-calendarNav-prevDecade"
+                      />
+                    </template>
+                    <template #nav-prev-year>
+                      <b-icon-chevron-double-left
+                        shift-v="0.5"
+                        data-test-id="modalAddFirewallRules-datepicker-endDate-calendarNav-prevYear"
+                      />
+                    </template>
+                    <template #nav-prev-month>
+                      <b-icon-chevron-left
+                        shift-v="0.5"
+                        data-test-id="modalAddFirewallRules-datepicker-endDate-calendarNav-prevMonth"
+                      />
+                    </template>
+                    <template #nav-this-month>
+                      <b-icon-circle-fill
+                        shift-v="0.5"
+                        data-test-id="modalAddFirewallRules-datepicker-endDate-calendarNav-currentMonth"
+                      />
+                    </template>
+                    <template #nav-next-month>
+                      <b-icon-chevron-left
+                        shift-v="0.5"
+                        flip-h
+                        data-test-id="modalAddFirewallRules-datepicker-endDate-calendarNav-nextMonth"
+                      />
+                    </template>
+                    <template #nav-next-year>
+                      <b-icon-chevron-double-left
+                        shift-v="0.5"
+                        flip-h
+                        data-test-id="modalAddFirewallRules-datepicker-endDate-calendarNav-nextYear"
+                      />
+                    </template>
+                    <template #nav-next-decade>
+                      <b-icon-chevron-bar-left
+                        shift-v="0.5"
+                        flip-h
+                        data-test-id="modalAddFirewallRules-datepicker-endDate-calendarNav-nextDecade"
+                      />
+                    </template>
+                    <template #button-content>
+                      <span
+                        data-test-id="modalAddFirewallRules-datepicker-endDate-button-toggle"
+                      >
+                        <icon-calendar />
+                        <span class="sr-only">
+                          {{ $t('global.calendar.selectDate') }}
+                        </span>
+                      </span>
+                    </template>
+                  </b-form-datepicker>
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-endDateInvalid"
+                >
+                  <template v-if="!$v.form.endDate.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template
+                    v-if="$v.form.endDate.required && !$v.form.endDate.minDate"
+                  >
+                    {{
+                      $t(
+                        'pageFireWall.firewallSettings.modal.endDateCanNotBeLessThanStartDate',
+                      )
+                    }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+
+              <!-- End Time -->
+              <div class="form-column">
+                <label
+                  for="endTime"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalAddFirewallRules-label-endTime"
+                >
+                  <span>{{
+                    $t('pageFireWall.firewallSettings.modal.endTime')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddFirewallRules-icon-endTimeHelp"
+                    :title="
+                      $t('pageFireWall.firewallSettings.modal.endTimeHelp') ||
+                      'Rule deactivation end time (24-hour format)'
+                    "
+                    class="ml-1"
+                  />
+                </label>
+                <b-input-group size="sm">
+                  <template #prepend>
+                    <b-input-group-text>
+                      <icon-time />
+                    </b-input-group-text>
+                  </template>
+                  <b-form-input
+                    id="endTime"
+                    v-model="form.endTime"
+                    placeholder="HH:MM"
+                    :state="getValidationState($v.form.endTime)"
+                    data-test-id="dateTime-input-endTime"
+                    @blur="$v.form.endTime.$touch()"
+                  />
+                </b-input-group>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddFirewallRules-text-endTimeInvalid"
+                >
+                  <template v-if="!$v.form.endTime.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template
+                    v-if="$v.form.endTime.required && !$v.form.endTime.minTime"
+                  >
+                    {{
+                      $t(
+                        'pageFireWall.firewallSettings.modal.endTimeCanNotBeEqualToStartTime',
+                      )
+                    }}
+                  </template>
+                  <template
+                    v-if="
+                      $v.form.endTime.required &&
+                      $v.form.endTime.minTime &&
+                      !$v.form.endTime.pattern
+                    "
+                  >
+                    {{ $t('global.form.invalidFormat') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </b-form>
+
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
-        <icon-cancel />
-        {{ $t('global.action.cancel') }}
-      </b-button>
-      <b-button form="form-ipv6" type="submit" variant="primary" @click="onOk">
-        <icon-add />
-        {{ $t('global.action.add') }}
-      </b-button>
+      <div
+        class="modal-footer-enhanced"
+        data-test-id="modalAddFirewallRules-container-footer"
+      >
+        <b-button
+          data-test-id="modalAddFirewallRules-button-cancel"
+          variant="secondary"
+          class="cancel-btn"
+          @click="cancel()"
+        >
+          <icon-cancel class="btn-icon" />
+          {{ $t('global.action.cancel') }}
+        </b-button>
+        <b-button
+          data-test-id="modalAddFirewallRules-button-submit"
+          form="form-addFirewallRules"
+          type="submit"
+          variant="primary"
+          class="save-btn"
+          @click="onOk"
+        >
+          <icon-add class="btn-icon" />
+          {{ $t('global.action.add') }}
+        </b-button>
+      </div>
     </template>
   </b-modal>
 </template>
@@ -408,13 +964,32 @@ import IconCalendar from '@carbon/icons-vue/es/calendar/20';
 import { required, requiredIf, helpers } from 'vuelidate/lib/validators';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
 import IconCancel from '@carbon/icons-vue/es/rule--cancelled/20';
-import BVToastMixin from '@/components/Mixins/BVToastMixin';
+import IconSettings from '@carbon/icons-vue/es/settings/20';
+import IconNetwork from '@carbon/icons-vue/es/wifi/20';
+import IconTarget from '@carbon/icons-vue/es/filter/20';
+import IconPort from '@carbon/icons-vue/es/network--2/20';
+import IconNetworkInterface from '@carbon/icons-vue/es/network--1/20';
+import IconIp from '@carbon/icons-vue/es/network--3/20';
+import IconNetworkCard from '@carbon/icons-vue/es/network--4/20';
+import IconTime from '@carbon/icons-vue/es/time/20';
 
 const isoTimeRegex = /^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/;
 
 export default {
-  components: { IconCalendar, IconAdd, IconCancel },
-  mixins: [VuelidateMixin, BVToastMixin],
+  components: {
+    IconCalendar,
+    IconAdd,
+    IconCancel,
+    IconSettings,
+    IconNetwork,
+    IconTarget,
+    IconPort,
+    IconNetworkInterface,
+    IconIp,
+    IconNetworkCard,
+    IconTime,
+  },
+  mixins: [VuelidateMixin],
   props: {
     modalSuccess: {
       type: Boolean,
@@ -424,6 +999,7 @@ export default {
   data() {
     return {
       locale: this.$store.getters['global/languagePreference'],
+      showHelp: false,
       valuedefault: '',
       form: {
         ipEnd: '',
@@ -483,11 +1059,20 @@ export default {
       ],
       value: '',
       context: null,
+      isSaveAttempted: false,
     };
   },
   computed: {
     bmcDateTime() {
       return this.$store.getters['global/bmcDateTime'];
+    },
+    minStartDate() {
+      const today = new Date().toISOString().slice(0, 10);
+      const bmcDate = this.bmcDateTime ? this.bmcDateTime.slice(0, 10) : today;
+      return bmcDate > today ? bmcDate : today;
+    },
+    minEndDate() {
+      return this.form.startDate ? this.form.startDate : this.minStartDate;
     },
   },
   watch: {
@@ -623,6 +1208,11 @@ export default {
     };
   },
   methods: {
+    getValidationState(model) {
+      if (!this.isSaveAttempted) return null;
+      const { $dirty, $error } = model;
+      return $dirty ? !$error : null;
+    },
     resetForm() {
       this.$emit('closeAddModal', false);
       this.form.ipEnd = '';
@@ -637,6 +1227,7 @@ export default {
       this.form.endDate = '';
       this.form.target = '';
       this.form.ipVersion = '';
+      this.isSaveAttempted = false;
       this.$v.$reset();
     },
     onOk() {
@@ -652,6 +1243,7 @@ export default {
       }
     },
     addNewFirewallRules() {
+      this.isSaveAttempted = true;
       this.$v.$touch();
       if (this.$v.$invalid) return;
       let startdateval = '',
@@ -904,8 +1496,443 @@ export default {
   },
 };
 </script>
-<style scoped>
-.box-shadow-0 {
-  box-shadow: none;
+<style lang="scss" scoped>
+// Firewall Modal Redesigned Styles
+.firewall-modal {
+  .modal-dialog {
+    border: none;
+    border-radius: 12px;
+    overflow: visible;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+
+    .modal-content {
+      border-radius: 12px;
+      border: none;
+
+      .modal-header {
+        background: linear-gradient(135deg, #416f89 0%, #3b5d6b 100%);
+        color: white;
+        border-bottom: none;
+        padding: 1.5rem 2rem;
+        border-radius: 12px 12px 0 0;
+
+        .modal-title-container {
+          font-size: 1.25rem;
+          font-weight: 600;
+
+          .modal-title-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+          }
+
+          .help-toggle-icon {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            transition: color 0.2s ease;
+
+            &:hover {
+              color: white;
+            }
+          }
+        }
+
+        .close {
+          color: white;
+          opacity: 0.8;
+          text-shadow: none;
+          font-size: 1.5rem;
+
+          &:hover {
+            opacity: 1;
+          }
+        }
+      }
+
+      .modal-body {
+        padding: 1rem;
+        background: #f8f9fa;
+        min-height: 400px;
+
+        .redesigned-modal-container {
+          display: flex;
+          flex-direction: column;
+          gap: 0;
+        }
+      }
+
+      .modal-footer {
+        border-top: 1px solid #e0e7ec;
+        background: white;
+        padding: 1rem 2rem;
+        border-radius: 0 0 12px 12px;
+
+        .modal-footer-enhanced {
+          display: flex;
+          justify-content: flex-end;
+          gap: 12px;
+          width: 100%;
+
+          .btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+
+            .btn-icon {
+              width: 16px;
+              height: 16px;
+            }
+          }
+
+          .cancel-btn {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            color: white;
+
+            &:hover {
+              background-color: #5a6268;
+              border-color: #5a6268;
+            }
+          }
+
+          .save-btn {
+            background: linear-gradient(135deg, #416f89 0%, #3b5d6b 100%);
+            border: none;
+            color: white;
+
+            &:hover {
+              background: linear-gradient(135deg, #365a6f 0%, #325058 100%);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Section Styling
+  .modal-section {
+    background: white;
+    border-bottom: 1px solid #e0e7ec;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    overflow: hidden;
+
+    &:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.5rem 0.75rem;
+      background: linear-gradient(135deg, #416f89 0%, #3b5d6b 100%);
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 8px 8px 0 0;
+
+      .section-icon {
+        width: 18px;
+        height: 18px;
+        margin-right: 10px;
+        flex-shrink: 0;
+      }
+
+      .section-title {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+    }
+
+    .section-content {
+      padding: 1.25rem 1.5rem;
+      background: white;
+      border-radius: 0 0 8px 8px;
+    }
+  }
+
+  .modal-section.time-schedule-section {
+    overflow: visible;
+
+    .section-content {
+      overflow: visible;
+    }
+  }
+
+  // Form Layout
+  .two-column-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+
+  .form-column {
+    display: flex;
+    flex-direction: column;
+  }
+
+  // Form Elements
+  .form-label {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    .fa-question-circle {
+      color: #6c757d;
+      font-size: 0.85rem;
+      cursor: help;
+    }
+  }
+
+  .input-group {
+    border-radius: 6px;
+    overflow: hidden;
+
+    .input-group-text {
+      background: linear-gradient(135deg, #416f89 0%, #3b5d6b 100%);
+      border-color: #416f89;
+      color: white;
+      border-right: none;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px 0 0 6px;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    .form-control {
+      border-color: #d1d7dc;
+      border-left: none;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      border-radius: 0 6px 6px 0;
+
+      &:focus {
+        border-color: #416f89;
+        box-shadow: 0 0 0 0.2rem rgba(65, 111, 137, 0.25);
+      }
+
+      &.is-valid {
+        border-color: #28a745;
+
+        &:focus {
+          border-color: #28a745;
+          box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+      }
+
+      &.is-invalid {
+        border-color: #dc3545;
+
+        &:focus {
+          border-color: #dc3545;
+          box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+      }
+    }
+
+    .custom-select {
+      border-color: #d1d7dc;
+      border-left: none;
+      height: calc(2.25rem + 2px);
+      min-height: calc(2.25rem + 2px);
+      line-height: 1.5;
+      padding: 0.5rem 2rem 0.5rem 0.75rem;
+      background-position: right 0.75rem center;
+      font-size: 0.9rem;
+      color: #212529;
+      transition: all 0.2s ease;
+      border-radius: 0 6px 6px 0;
+
+      &.placeholder-select {
+        color: #8a8f98;
+      }
+
+      option {
+        color: #212529;
+      }
+
+      &:focus {
+        border-color: #416f89;
+        box-shadow: 0 0 0 0.2rem rgba(65, 111, 137, 0.25);
+      }
+
+      &.is-valid {
+        border-color: #28a745;
+
+        &:focus {
+          border-color: #28a745;
+          box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+      }
+
+      &.is-invalid {
+        border-color: #dc3545;
+
+        &:focus {
+          border-color: #dc3545;
+          box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+      }
+    }
+  }
+
+  .date-picker-group {
+    overflow: visible;
+    position: relative;
+
+    .btn-datepicker {
+      position: relative;
+      z-index: 3;
+    }
+
+    :deep(.dropdown-menu) {
+      z-index: 1100;
+    }
+  }
+
+  // Date picker styling
+  .btn-datepicker {
+    .btn {
+      background: linear-gradient(135deg, #416f89 0%, #3b5d6b 100%);
+      border-color: #416f89;
+      color: white;
+      padding: 0.5rem 0.75rem;
+      border-left: none;
+      border-radius: 0 6px 6px 0;
+
+      &:hover {
+        background: linear-gradient(135deg, #365a6f 0%, #325058 100%);
+        border-color: #365a6f;
+      }
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  // Validation feedback
+  .invalid-feedback {
+    display: none;
+    font-size: 0.8rem;
+    color: #dc3545;
+    margin-top: 0.25rem;
+  }
+
+  .show-validation {
+    .invalid-feedback {
+      display: block;
+    }
+  }
+
+  // Responsive adjustments
+  @media (max-width: 992px) {
+    .modal-dialog {
+      margin: 1rem;
+      max-width: calc(100% - 2rem);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .modal-header .modal-title-container {
+      font-size: 1.1rem;
+
+      .modal-title-icon {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .section-header {
+      padding: 1rem 1.5rem 0.75rem;
+      font-size: 1rem;
+
+      .section-icon {
+        width: 18px;
+        height: 18px;
+        margin-right: 10px;
+      }
+    }
+
+    .section-content {
+      padding: 1rem 1.5rem;
+    }
+
+    .modal-footer .modal-footer-enhanced {
+      flex-direction: column;
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+
+  @media (max-width: 576px) {
+    .modal-header,
+    .section-content,
+    .modal-footer {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .section-header {
+      padding: 0.75rem 1rem 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+    }
+
+    .input-group {
+      .input-group-text,
+      .form-control,
+      .custom-select {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.85rem;
+      }
+    }
+
+    .form-row {
+      .form-column {
+        margin-bottom: 1rem;
+      }
+    }
+
+    .input-group-text svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .form-label {
+      font-size: 0.9rem;
+      margin-bottom: 0.375rem !important;
+    }
+  }
 }
 </style>

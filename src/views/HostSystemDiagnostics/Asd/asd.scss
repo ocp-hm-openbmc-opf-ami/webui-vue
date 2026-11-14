@@ -1,0 +1,336 @@
+// ASD.scss - Following Certificate.vue and LDAP styling patterns
+// Color scheme
+$asd-primary: #416f89;
+$gradient-asd: linear-gradient(135deg, $asd-primary 0%, darken($asd-primary, 15%) 100%);
+$gradient-asd-hover: linear-gradient(135deg, lighten($asd-primary, 5%) 0%, darken($asd-primary, 10%) 100%);
+
+.asd-container {
+  padding-top: 1.5rem;
+  max-width: 1200px;
+}
+
+// Header Card Styles (using ACD header style)
+.asd-header.card {
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(60, 60, 60, 0.08);
+  padding: 1.2rem 2rem 1rem 2rem;
+  margin-bottom: 2rem;
+  color: #fff;
+
+  .header-content {
+    display: flex;
+    flex-wrap: wrap;
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0;
+
+      .help-toggle-icon {
+        margin-left: 0.5rem;
+        cursor: pointer;
+        opacity: 0.8;
+        transition: all 0.3s ease;
+
+        &:hover {
+          opacity: 1;
+          transform: scale(1.1);
+        }
+      }
+    }
+  }
+}
+
+// Configuration Card Styles
+.asd-config.card {
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+  margin-bottom: 0;
+  overflow: hidden;
+  border: none;
+  transition: box-shadow 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 14px 48px rgba(65, 111, 137, 0.32);
+  }
+
+  .config-header {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+    color: #fff;
+    padding: 0.8rem 1.2rem;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    .config-title {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fff;
+
+      svg {
+        fill: currentColor;
+      }
+    }
+
+    .config-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+
+      // ASD Switch in config-actions (RADIUS-style)
+      .asd-switch {
+        margin-bottom: 0;
+
+        .asd-switch-label {
+          font-weight: 800;
+          font-size: 0.9rem;
+          color: #ffffff;
+          letter-spacing: 0.01em;
+        }
+
+        .custom-control-label {
+          font-weight: 800;
+          font-size: 0.9rem;
+          color: #ffffff;
+          margin-bottom: 0.1rem;
+          letter-spacing: 0.01em;
+          margin-left: 0.5rem;
+
+          &::before {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            height: 1.25rem;
+            width: 2.25rem;
+          }
+
+          &::after {
+            background-color: #ffffff;
+            height: calc(1.25rem - 4px);
+            width: calc(1.25rem - 4px);
+          }
+        }
+
+        .custom-control-input:checked ~ .custom-control-label::before {
+          background-color: #28a745;
+          border-color: #28a745;
+        }
+
+        .custom-control-input:focus ~ .custom-control-label::before {
+          box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+
+        .custom-control-input:disabled ~ .custom-control-label {
+          color: rgba(255, 255, 255, 0.5);
+        }
+
+        .custom-control-input:disabled ~ .custom-control-label::before {
+          background-color: rgba(255, 255, 255, 0.1);
+          border-color: rgba(255, 255, 255, 0.2);
+        }
+      }
+    }
+  }
+
+  .config-content {
+    padding: 1.8rem 2rem;
+    background: #fff;
+
+    .config-row {
+      margin-bottom: 1.8rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      dl {
+        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+
+        dt {
+          font-size: 0.95rem;
+          font-weight: 600;
+          color: #416f89;
+          margin-bottom: 0;
+        }
+
+        dd {
+          margin-bottom: 0;
+          color: #495057;
+          font-size: 0.9rem;
+
+          .certificate-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+
+            .cert-value {
+              font-weight: 500;
+              color: #28a745;
+              background: #f8fff9;
+              padding: 0.5rem 1rem;
+              border-radius: 8px;
+              border-left: 4px solid #28a745;
+            }
+
+            .upload-link {
+              display: inline-flex;
+              align-items: center;
+              gap: 0.4rem;
+              color: #416f89;
+              text-decoration: none;
+              font-weight: 500;
+              transition: color 0.2s ease;
+
+              &:hover {
+                color: darken(#416f89, 15%);
+                text-decoration: none;
+              }
+
+              svg {
+                fill: currentColor;
+              }
+            }
+          }
+
+          .auth-value,
+          .jtag-value {
+            font-weight: 500;
+            color: #495057;
+            background: #f8f9fa;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #416f89;
+            display: inline-block;
+          }
+        }
+      }
+    }
+  }
+
+  .config-disabled {
+    padding: 2rem;
+    text-align: center;
+    background: #f8f9fa;
+    color: #6c757d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 0 0 15px 15px;
+
+    svg {
+      fill: currentColor;
+      opacity: 0.7;
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 992px) {
+  .asd-header.card {
+    padding: 1.5rem 1rem;
+  }
+
+  .asd-config.card {
+    .config-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+
+      .config-actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: flex-start;
+
+        .asd-switch {
+          .asd-switch-label {
+            font-size: 0.85rem;
+          }
+
+          .custom-control-label {
+            font-size: 0.85rem;
+          }
+        }
+      }
+    }
+
+    .config-content {
+      padding: 1.5rem;
+
+      .config-row dl dt {
+        font-size: 0.9rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .asd-container {
+    padding-top: 1rem;
+  }
+
+  .asd-header.card {
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 12px;
+
+    .header-content {
+      .header-title-row {
+        gap: 0.5rem;
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .asd-config.card {
+    .config-header {
+      padding: 0.8rem 1rem;
+      font-size: 0.95rem;
+
+      .config-actions {
+        gap: 0.3rem;
+
+        .asd-switch {
+          .asd-switch-label {
+            font-size: 0.8rem;
+          }
+
+          .custom-control-label {
+            font-size: 0.8rem;
+          }
+        }
+      }
+    }
+
+    .config-content {
+      padding: 1rem;
+
+      .config-row dl dt {
+        font-size: 0.85rem;
+      }
+
+      .config-row dl dd {
+        .certificate-info .cert-value,
+        .auth-value,
+        .jtag-value {
+          padding: 0.5rem 0.8rem;
+          font-size: 0.85rem;
+        }
+      }
+    }
+  }
+}

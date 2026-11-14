@@ -1,0 +1,315 @@
+/* Modern, responsive styles for FactoryDefault.vue following PreserveConfiguration design */
+$primary-blue: #2c5e83;
+$card-bg: #fff;
+$card-shadow: 4px 6px 12px 0 rgba(0, 0, 0, 0.3);
+$border-radius: 10px;
+$info-bg: #eaf6fb;
+$info-text: #2c5e83;
+$background-color: #f4f4f4;
+
+.factory-navigation-card {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: $border-radius;
+  padding: 16px 24px;
+  font-size: 0.9rem;
+  color: #495057;
+  margin-bottom: 1.5rem;
+  max-width: 1200px;
+  box-shadow: $card-shadow;
+}
+.navi{
+    background: $info-bg;
+  color: $info-text;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 0 8px 0 8px;
+  font-size: 1rem;
+  gap: 8px;
+  align-items: center;
+}
+.factory-link {
+  color: #466d89;
+  text-decoration: underline;
+  font-size: medium;
+
+  &:hover {
+    color: #3b5d6b;
+  }
+}
+
+.factory-config-container {
+  min-height: 40vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.factory-config-card {
+  background: $card-bg;
+  box-shadow: $card-shadow;
+  border-radius: $border-radius;
+  max-width: 1200px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.factory-options-container {
+  padding: 0; // Remove padding since dumps-card-content already has padding
+}
+
+.factory-actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 1rem;
+}
+.factory-actions{
+  display: flex;
+  justify-content: flex-end;
+}
+.factory-options-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 2fr);
+  gap: 8px;
+  // margin-bottom: px;
+}
+
+.factory-option-item {
+  background: #fff;
+  border-radius: 6px;
+  padding: 12px 20px;
+  box-shadow: 2px 4px 8px 0 rgba(65, 111, 137, 0.5);
+  border: none;
+  position: relative;
+
+}
+
+.factory-checkbox {
+  margin: 0;
+
+  ::v-deep .custom-control-label {
+    font-size: 0.9rem;
+    color: #495057;
+    font-weight: 500;
+    padding-left: 8px;
+  }
+
+  ::v-deep .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: $primary-blue;
+    border-color: $primary-blue;
+  }
+
+  ::v-deep .custom-control-input:focus ~ .custom-control-label::before {
+    box-shadow: 0 0 0 0.2rem rgba(44, 94, 131, 0.25);
+  }
+
+  ::v-deep .custom-control-input:disabled ~ .custom-control-label {
+    color: #495057 !important;
+    opacity: 1;
+  }
+
+  ::v-deep .custom-control-input:disabled ~ .custom-control-label::before {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+  }
+}
+
+.factory-checkbox-label {
+  margin-left: 4px;
+}
+
+.factory-save-btn {
+  background-color: #d32f2f;
+  border-color: #d99b51;
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  border: none;
+  box-shadow: 0 1px 4px rgba(44, 94, 131, 0.8);
+  width: 120px;
+  padding: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  &:hover:not(:disabled) {
+    background-color: #d99b51;
+    color: #ffffff;
+    border-color: #d99b51;
+    background-image: linear-gradient(90deg, #ca8f47 0%, #ba1d22 100%);
+  }
+
+  &:focus,
+  &:not(:disabled):not(.disabled):active:focus {
+    border-color: #d99b51;
+    box-shadow:
+      inset 0 0 0 3px #d99b51,
+      inset 0 0 0 5px #fff;
+    background-color: #ba1d22;
+    background-image: linear-gradient(90deg, #ca8f47 0%, #ba1d22 100%);
+  }
+
+  &:disabled {
+    background: #ccc;
+    color: #888;
+    cursor: not-allowed;
+  }
+}
+
+/* Modern Header Styling - Similar to PreserveConfiguration */
+.factory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 1rem 1.5rem;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  .factory-header-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    .factory-header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.3rem;
+
+      h1 {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        color: #fff !important;
+        line-height: 1.2 !important;
+      }
+
+      .page-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+        color: #fff;
+      }
+    }
+
+    .factory-header-desc {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+    }
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .factory-options-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .factory-options-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .factory-config-container {
+    padding: 8px;
+  }
+
+  .factory-options-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .factory-config-header {
+    padding: 16px 20px;
+  }
+
+  .factory-title {
+    font-size: 1.2rem;
+  }
+
+  .factory-options-container {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .factory-config-card {
+    margin: 8px;
+  }
+
+  .factory-option-item {
+    padding: 8px 12px;
+  }
+
+  .factory-save-btn {
+    padding: 10px 24px;
+    font-size: 0.85rem;
+  }
+}
+
+// Dumps-style header components for Factory Default
+.dumps-card-header {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  justify-content: space-between;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.5rem 0.875rem;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  gap: 0.35rem;
+}
+
+.dumps-card-header-title {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.5rem;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+}
+
+.dumps-card-content {
+  padding: 0.25rem;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  
+  .config-info-text {
+    font-size: 0.875rem;
+    color: #eaf2fa;
+    opacity: 0.9;
+    font-weight: 400;
+  }
+}

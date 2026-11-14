@@ -1,0 +1,225 @@
+// PreEventVideoRecord component - Using License.vue color scheme
+
+$license-primary: #416f89;
+$license-secondary: #3b5d6b;
+$header-gradient: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+$card-header-gradient: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+
+.pre-event-video-container {
+  .pre-event-video-card {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    
+    .pre-event-video-card-header {
+      background: $card-header-gradient;
+      color: #ffffff;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid #dee2e6;
+      
+      .pre-event-video-card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        
+        svg {
+          margin-right: 0.5rem;
+          width: 1.25rem;
+          height: 1.25rem;
+        }
+      }
+    }
+    
+    .pre-event-video-card-body {
+      padding: 2rem;
+    }
+  }
+  
+  .video-settings-grid {
+    .video-setting-item {
+      margin-bottom: 1.5rem;
+      padding: 1.25rem;
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 0.375rem;
+      transition: all 0.15s ease-in-out;
+      
+      &:hover {
+        border-color: #28a745;
+        box-shadow: 0 0.125rem 0.25rem rgba(40, 167, 69, 0.075);
+      }
+      
+      .video-setting-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        
+        .help-icon {
+          color: #6c757d;
+          cursor: pointer;
+          transition: color 0.15s ease-in-out;
+          
+          &:hover {
+            color: #28a745;
+          }
+        }
+      }
+      
+      .form-control,
+      .form-select {
+        border-color: #ced4da;
+        border-radius: 0.375rem;
+        
+        &:focus {
+          border-color: #28a745;
+          box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+      }
+      
+      .invalid-feedback {
+        display: block;
+        width: 100%;
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        color: #dc3545;
+      }
+    }
+  }
+  
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    padding-top: 1.5rem;
+    border-top: 1px solid #dee2e6;
+    margin-top: 2rem;
+    
+    .btn {
+      min-width: 120px;
+      font-weight: 500;
+      
+      &.btn-secondary {
+        background: #fff;
+        color: #416f89;
+        border: 1.5px solid #416f89;
+
+        &:hover:not(:disabled) {
+          background: #fff !important;
+          color: #416f89 !important;
+          border: 1.5px solid #416f89 !important;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(60, 60, 60, 0.12) !important;
+        }
+
+        &:focus {
+          background: #fff !important;
+          color: #416f89 !important;
+          border: 1.5px solid #416f89 !important;
+          box-shadow: 0 4px 12px rgba(60, 60, 60, 0.12) !important;
+        }
+
+        &:active {
+          background: #fff !important;
+          color: #416f89 !important;
+          border: 1.5px solid #416f89 !important;
+          box-shadow: 0 4px 12px rgba(60, 60, 60, 0.12) !important;
+        }
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 992px) {
+  .pre-event-video-container {
+    .video-settings-grid {
+      .row {
+        .col-lg-6 {
+          margin-bottom: 1rem;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .pre-event-video-container {
+    .pre-event-video-card {
+      .pre-event-video-card-header {
+        padding: 1rem;
+        
+        .pre-event-video-card-title {
+          font-size: 1.1rem;
+        }
+      }
+      
+      .pre-event-video-card-body {
+        padding: 1.5rem;
+      }
+    }
+    
+    .video-settings-grid {
+      .video-setting-item {
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+    }
+    
+    .action-buttons {
+      flex-direction: column;
+      
+      .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .pre-event-video-container {
+    .pre-event-video-card {
+      .pre-event-video-card-header {
+        padding: 0.75rem;
+        
+        .pre-event-video-card-title {
+          font-size: 1rem;
+          flex-direction: column;
+          align-items: flex-start;
+          
+          svg {
+            margin-bottom: 0.25rem;
+          }
+        }
+      }
+      
+      .pre-event-video-card-body {
+        padding: 1rem;
+      }
+    }
+    
+    .video-settings-grid {
+      .video-setting-item {
+        padding: 0.75rem;
+        
+        .video-setting-label {
+          font-size: 0.9rem;
+          flex-direction: column;
+          align-items: flex-start;
+          
+          .help-icon {
+            margin-left: 0;
+            margin-top: 0.25rem;
+          }
+        }
+      }
+    }
+  }
+}

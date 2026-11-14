@@ -1,29 +1,62 @@
 <template>
-  <div>
-    <b-table
-      responsive="md"
-      hover
-      sticky-header
-      show-empty
-      :fields="powerControlFields"
-      :items="powerInfo"
-      :empty-text="$t('global.table.emptyMessage')"
-      head-variant="light"
-    >
-      <!-- Health -->
-      <template #cell(health)="{ value }">
-        <status-icon :status="statusIcon(value)" />
-        {{ value }}
-      </template>
-    </b-table>
+  <div class="power-container" data-test-id="powerControl-container">
+    <!-- Power Control Table Card -->
+    <div class="power-table card" data-test-id="powerControl-card-powerInfo">
+      <div class="table-header" data-test-id="powerControl-header-powerInfo">
+        <div>
+          <span class="table-title" data-test-id="powerControl-title-powerInfo">
+            <icon-info />
+            {{ $t('pageSystemInventory.power.powerInfo') }}
+          </span>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper">
+        <b-table
+          data-test-id="powerControl-table-powerInfo"
+          hover
+          show-empty
+          :busy="$store.getters['global/isLoadingCompleted']"
+          :fields="powerControlFields"
+          :items="powerInfo"
+          :empty-text="$t('global.table.emptyMessage')"
+          class="power-info-table"
+        >
+          <template #table-busy>
+            <div
+              class="text-center text-secondary my-2"
+              data-test-id="powerControl-text-tableBusy"
+            >
+              <b-spinner class="align-middle"></b-spinner>
+              <strong>{{ $t('global.status.loading') }}</strong>
+            </div>
+          </template>
+
+          <!-- Health -->
+          <template #cell(health)="{ value, index }">
+            <status-icon
+              :status="statusIcon(value)"
+              :data-test-id="`powerControl-status-health-${index}`"
+            />
+            <span :data-test-id="`powerControl-value-health-${index}`">
+              {{ value }}
+            </span>
+          </template>
+        </b-table>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
+import IconInfo from '@carbon/icons-vue/es/information/20';
 import StatusIcon from '@/components/Global/StatusIcon';
 import DataFormatterMixin from '@/components/Mixins/DataFormatterMixin';
+
 export default {
-  components: { StatusIcon },
+  components: {
+    IconInfo,
+    StatusIcon,
+  },
   mixins: [DataFormatterMixin],
   data() {
     return {
@@ -37,10 +70,6 @@ export default {
           key: 'manufacturer',
           label: this.$t('pageSystemInventory.power.manufacturer'),
           tdClass: 'text-nowrap',
-        },
-        {
-          key: 'model',
-          label: this.$t('pageSystemInventory.power.model'),
         },
         {
           key: 'model',
@@ -65,14 +94,17 @@ export default {
         {
           key: 'SerialNumber',
           label: this.$t('pageSystemInventory.power.SerialNumber'),
+          formatter: this.naFormatter,
         },
         {
           key: 'partNumber',
           label: this.$t('pageSystemInventory.power.partNumber'),
+          formatter: this.naFormatter,
         },
         {
           key: 'sparePartNumber',
           label: this.$t('pageSystemInventory.power.sparePartNumber'),
+          formatter: this.naFormatter,
         },
         {
           key: 'health',
@@ -110,6 +142,12 @@ export default {
       if (status !== value) return status;
       else return value;
     },
+    naFormatter(value) {
+      if (value === null || value === undefined || value === '') return 'NA';
+      return value;
+    },
   },
 };
 </script>
+
+<style lang="scss" src="./SystemInventory.scss"></style>

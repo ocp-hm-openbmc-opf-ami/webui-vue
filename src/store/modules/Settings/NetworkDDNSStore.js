@@ -11,6 +11,7 @@ const NetworkDDNSStore = {
     ddnsFirstEtherData: [],
     hostNameEnabled: false,
     nsUpdateEnabled: false,
+    nsupdateProtocol: null,
     domainName: '',
     ipPriority: null,
     hostName: '',
@@ -25,6 +26,7 @@ const NetworkDDNSStore = {
     ddnsFirstEtherData: (state) => state.ddnsFirstEtherData,
     hostNameEnabled: (state) => state.hostNameEnabled,
     nsUpdateEnabled: (state) => state.nsUpdateEnabled,
+    nsupdateProtocol: (state) => state.nsupdateProtocol,
     domainName: (state) => state.domainName,
     ipPriority: (state) => state.ipPriority,
     hostName: (state) => state.hostName,
@@ -43,6 +45,8 @@ const NetworkDDNSStore = {
       (state.ddnsFirstEtherData = ddnsFirstEtherData),
     setNsUpdateEnabled: (state, nsUpdateEnabled) =>
       (state.nsUpdateEnabled = nsUpdateEnabled),
+    setNsupdateProtocol: (state, nsupdateProtocol) =>
+      (state.nsupdateProtocol = nsupdateProtocol),
     setHostNameEnabled: (state, hostNameEnabled) =>
       (state.hostNameEnabled = hostNameEnabled),
     setDomainName: (state, domainName) => (state.domainName = domainName),
@@ -75,6 +79,7 @@ const NetworkDDNSStore = {
         FirstEtherData?.DHCPConfiguration?.SendHostNameEnabled;
       const nsUpdateEnabled =
         FirstEtherData?.DHCPConfiguration?.SendNsupdateEnabled;
+      const nsupdateProtocol = FirstEtherData?.NsupdateProtocol;
       const domainName = FirstEtherData?.DomainConfiguration?.DomainNameSetting;
       const ipPriority =
         FirstEtherData?.DomainConfiguration?.IPPriority === 0
@@ -83,6 +88,7 @@ const NetworkDDNSStore = {
       const hostName = FirstEtherData?.HostConfiguration?.HostNameSetting;
       const staticHostName = FirstEtherData?.HostConfiguration?.StaticHostName;
       commit('setNsUpdateEnabled', nsUpdateEnabled);
+      commit('setNsupdateProtocol', nsupdateProtocol);
       commit('setHostNameEnabled', hostNameEnabled);
       commit('setDomainName', domainName);
       commit('setIpPriority', ipPriority);
@@ -218,14 +224,18 @@ const NetworkDDNSStore = {
           }
         });
     },
-    async saveNsupdateEnabled({ state, dispatch }, SendNsupdateEnabled) {
-      const dhcpState = {
+    async saveNsupdateConfiguration(
+      { state, dispatch },
+      { SendNsupdateEnabled, NsupdateProtocol },
+    ) {
+      const nsupdateData = {
         Oem: {
           Ami: {
             DNSConfiguration: {
               DHCPConfiguration: {
                 SendNsupdateEnabled: SendNsupdateEnabled,
               },
+              NsupdateProtocol: NsupdateProtocol,
             },
           },
         },
@@ -233,27 +243,19 @@ const NetworkDDNSStore = {
       return await api
         .patch(
           `/redfish/v1/Managers/${store.getters['global/managerInstance']}/EthernetInterfaces/${state.ddnsFirstInterfaceId}`,
-          dhcpState,
+          nsupdateData,
         )
         .then(() => dispatch('getDDNSEthernetData'))
         .then(() => {
-          if (SendNsupdateEnabled) {
-            return i18n.t('pageDDNSNetwork.toast.successEnableNsUpdate');
-          } else {
-            return i18n.t('pageDDNSNetwork.toast.successDisableNsUpdate');
-          }
+          return i18n.t(
+            'pageDDNSNetwork.toast.successSaveNsupdateConfiguration',
+          );
         })
         .catch((error) => {
           console.log(error);
-          if (SendNsupdateEnabled) {
-            throw new Error(
-              i18n.t('pageDDNSNetwork.toast.errorEnableNsUpdate'),
-            );
-          } else {
-            throw new Error(
-              i18n.t('pageDDNSNetwork.toast.errorDisableNsUpdate'),
-            );
-          }
+          throw new Error(
+            i18n.t('pageDDNSNetwork.toast.errorSaveNsupdateConfiguration'),
+          );
         });
     },
     async uploadTSIGFile({ state }, uploadTSIGFile) {

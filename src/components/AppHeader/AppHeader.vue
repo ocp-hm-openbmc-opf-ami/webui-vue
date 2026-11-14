@@ -11,24 +11,6 @@
 
       <b-navbar type="dark" :aria-label="$t('appHeader.applicationHeader')">
         <!-- Left aligned nav items -->
-        <b-button
-          id="app-header-trigger"
-          class="nav-trigger"
-          aria-hidden="true"
-          type="button"
-          variant="link"
-          :class="{ open: isNavigationOpen }"
-          @click="toggleNavigation"
-        >
-          <icon-close
-            v-if="isNavigationOpen"
-            :title="$t('appHeader.titleHideNavigation')"
-          />
-          <icon-menu
-            v-if="!isNavigationOpen"
-            :title="$t('appHeader.titleShowNavigation')"
-          />
-        </b-button>
         <b-navbar-nav class="navbar-logo">
           <b-navbar-brand
             class="mr-0"
@@ -49,6 +31,26 @@
             <span class="pl-3">{{ serialNumber }}</span>
           </div>
         </b-navbar-nav>
+        <!-- Hamburger toggle — after logo -->
+        <b-button
+          id="app-header-trigger"
+          data-test-id="appHeader-button-appHeaderTrigger"
+          class="nav-trigger"
+          aria-hidden="true"
+          type="button"
+          variant="link"
+          :class="{ open: isNavigationOpen }"
+          @click="toggleNavigation"
+        >
+          <icon-close
+            v-if="isNavigationOpen"
+            :title="$t('appHeader.titleHideNavigation')"
+          />
+          <icon-menu
+            v-if="!isNavigationOpen"
+            :title="$t('appHeader.titleShowNavigation')"
+          />
+        </b-button>
         <!-- Right aligned nav items -->
         <b-navbar-nav class="ml-auto helper-menu language_dropdown">
           <b-nav-item>
@@ -62,7 +64,11 @@
             ></b-form-select>
           </b-nav-item>
           <b-nav-item
-            v-if="biosFeatureEnabled && !isExternalUser"
+            v-if="
+              biosFeatureEnabled &&
+              !isExternalUser &&
+              !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+            "
             data-test-id="appHeader-container-bios"
             @click="openBios()"
           >
@@ -72,6 +78,10 @@
             </div>
           </b-nav-item>
           <b-nav-item
+            v-if="
+              !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+              !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+            "
             to="/logs/event-logs"
             data-test-id="appHeader-container-health"
           >
@@ -210,6 +220,14 @@
         </b-navbar-nav>
       </b-navbar>
     </header>
+    <!-- Leak Detection Critical Banner -->
+    <div v-if="leakBannerVisible" class="crit-banner">
+      <span class="crit-dot"></span>
+      <span class="crit-msg">
+        &#x26A0; CRITICAL &mdash; Liquid Leak Detected ({{ leakSensorName }})
+        &mdash; Rack Manager initiated emergency shutdown of all node servers
+      </span>
+    </div>
     <loading-bar />
   </div>
 </template>
@@ -217,8 +235,8 @@
 <script>
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import IconAvatar from '@carbon/icons-vue/es/user--avatar/20';
-import IconClose from '@carbon/icons-vue/es/close/20';
-import IconMenu from '@carbon/icons-vue/es/menu/20';
+import IconClose from '@carbon/icons-vue/es/menu/32';
+import IconMenu from '@carbon/icons-vue/es/menu/32';
 import IconRenew from '@carbon/icons-vue/es/renew/20';
 import IconSync from '@carbon/icons-vue/es/update-now/20';
 import EnableTfaIcon from '@carbon/icons-vue/es/locked/20';
@@ -228,6 +246,7 @@ import LoadingBar from '@/components/Global/LoadingBar';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import QrcodeVue from 'qrcode.vue';
 import { mapState } from 'vuex';
+import { mapGetters } from 'vuex';
 import IconInfo from '@carbon/icons-vue/es/information--filled/20';
 import FeatureMixin from '@/components/Mixins/FeatureMixin';
 import i18n from '@/i18n';
@@ -266,7 +285,7 @@ export default {
         !this.isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED'),
       qrCodeUrl: '',
       recoveryCode: [],
-      isNavigationOpen: false,
+      isNavigationOpen: true,
       isShowingCloseConfirmation: false,
       isClosingAfterAction: false,
       altLogo: process.env.VUE_APP_COMPANY_NAME || 'AMI',
@@ -288,6 +307,14 @@ export default {
     };
   },
   computed: {
+    ...mapGetters('leakDetection', ['showBanner', 'criticalDetectors']),
+    leakBannerVisible() {
+      return this.showBanner;
+    },
+    leakSensorName() {
+      const d = this.criticalDetectors[0];
+      return d ? d.name : 'Unknown Sensor';
+    },
     isNavTagPresent() {
       return false;
     },
@@ -400,6 +427,9 @@ export default {
     }
   },
   methods: {
+    clearLeakAlert() {
+      this.$store.commit('leakDetection/clearAlert');
+    },
     computeServerStatusIcon(status) {
       switch (status) {
         case 'on':
@@ -714,33 +744,41 @@ export default {
 
   .nav-trigger {
     fill: theme-color('light');
+    color: theme-color('light');
     width: $header-height;
     height: $header-height;
     transition: none;
     display: inline-flex;
-    flex: 0 0 20px;
+    flex: 0 0 $header-height;
     align-items: center;
+    justify-content: center;
+    background-color: $navbar-color;
 
     svg {
       margin: 0;
+      width: 2rem !important;
+      height: 2rem !important;
     }
 
     &:hover {
       fill: theme-color('light');
-      background-color: theme-color-level(light, 10);
+      background-color: $navbar-color;
+    }
+
+    &:focus,
+    &:active {
+      background-color: $navbar-color;
+      box-shadow: none !important;
+      outline: none;
     }
 
     &.open {
-      background-color: gray('800');
-    }
-
-    @include media-breakpoint-up($responsive-layout-bp) {
-      display: none;
+      background-color: $navbar-color;
     }
   }
 
   .dropdown-menu {
-    min-width: 7rem;
+    // min-width: 7rem;
     margin-top: 0;
 
     @include media-breakpoint-only(md) {
@@ -752,6 +790,16 @@ export default {
     @include media-breakpoint-down(sm) {
       flex-flow: wrap;
     }
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
   }
 }
 
@@ -833,6 +881,61 @@ export default {
         url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5' viewBox='0 0 4 5'%3e%3cpath fill='white' d='M2 0L0 2h4zm0 5L0 3h4z'/%3e%3c/svg%3e")
         right 0.75rem center/8px 10px no-repeat;
     }
+  }
+}
+.crit-banner {
+  background: #7f1d1d;
+  color: white;
+  padding: 0 20px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 2px solid #ef4444;
+}
+
+.crit-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: crit-blink 0.7s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.crit-msg {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crit-clear {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: white;
+  padding: 3px 14px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+}
+
+@keyframes crit-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
   }
 }
 </style>

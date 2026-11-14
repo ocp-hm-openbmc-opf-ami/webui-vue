@@ -10,6 +10,7 @@
           <b-form-input
             id="input-from-date"
             v-model="fromDate"
+            :data-test-id="testId('tableDateFilter-input-inputFromDate')"
             placeholder="YYYY-MM-DD"
             :state="getValidationState($v.fromDate)"
             class="form-control-with-button mb-3 mb-md-0"
@@ -25,6 +26,7 @@
           </b-form-invalid-feedback>
           <b-form-datepicker
             v-model="fromDate"
+            :data-test-id="testId('tableDateFilter-datepicker-fromDate')"
             class="btn-datepicker btn-icon-only"
             button-only
             right
@@ -38,10 +40,89 @@
             button-variant="link"
             aria-controls="input-from-date"
           >
+            <template #nav-prev-decade>
+              <b-icon-chevron-bar-left
+                shift-v="0.5"
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-fromDate-calendarNav-prevDecade',
+                  )
+                "
+              />
+            </template>
+            <template #nav-prev-year>
+              <b-icon-chevron-double-left
+                shift-v="0.5"
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-fromDate-calendarNav-prevYear',
+                  )
+                "
+              />
+            </template>
+            <template #nav-prev-month>
+              <b-icon-chevron-left
+                shift-v="0.5"
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-fromDate-calendarNav-prevMonth',
+                  )
+                "
+              />
+            </template>
+            <template #nav-this-month>
+              <b-icon-circle-fill
+                shift-v="0.5"
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-fromDate-calendarNav-currentMonth',
+                  )
+                "
+              />
+            </template>
+            <template #nav-next-month>
+              <b-icon-chevron-left
+                shift-v="0.5"
+                flip-h
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-fromDate-calendarNav-nextMonth',
+                  )
+                "
+              />
+            </template>
+            <template #nav-next-year>
+              <b-icon-chevron-double-left
+                shift-v="0.5"
+                flip-h
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-fromDate-calendarNav-nextYear',
+                  )
+                "
+              />
+            </template>
+            <template #nav-next-decade>
+              <b-icon-chevron-bar-left
+                shift-v="0.5"
+                flip-h
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-fromDate-calendarNav-nextDecade',
+                  )
+                "
+              />
+            </template>
             <template #button-content>
-              <icon-calendar />
-              <span class="sr-only">
-                {{ $t('global.calendar.selectDate') }}
+              <span
+                :data-test-id="
+                  testId('tableDateFilter-datepicker-fromDate-button-toggle')
+                "
+              >
+                <icon-calendar />
+                <span class="sr-only">
+                  {{ $t('global.calendar.selectDate') }}
+                </span>
               </span>
             </template>
           </b-form-datepicker>
@@ -56,6 +137,7 @@
           <b-form-input
             id="input-to-date"
             v-model="toDate"
+            :data-test-id="testId('tableDateFilter-input-inputToDate')"
             placeholder="YYYY-MM-DD"
             :state="getValidationState($v.toDate)"
             class="form-control-with-button"
@@ -71,6 +153,7 @@
           </b-form-invalid-feedback>
           <b-form-datepicker
             v-model="toDate"
+            :data-test-id="testId('tableDateFilter-datepicker-toDate')"
             class="btn-datepicker btn-icon-only"
             button-only
             right
@@ -84,10 +167,89 @@
             button-variant="link"
             aria-controls="input-to-date"
           >
+            <template #nav-prev-decade>
+              <b-icon-chevron-bar-left
+                shift-v="0.5"
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-toDate-calendarNav-prevDecade',
+                  )
+                "
+              />
+            </template>
+            <template #nav-prev-year>
+              <b-icon-chevron-double-left
+                shift-v="0.5"
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-toDate-calendarNav-prevYear',
+                  )
+                "
+              />
+            </template>
+            <template #nav-prev-month>
+              <b-icon-chevron-left
+                shift-v="0.5"
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-toDate-calendarNav-prevMonth',
+                  )
+                "
+              />
+            </template>
+            <template #nav-this-month>
+              <b-icon-circle-fill
+                shift-v="0.5"
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-toDate-calendarNav-currentMonth',
+                  )
+                "
+              />
+            </template>
+            <template #nav-next-month>
+              <b-icon-chevron-left
+                shift-v="0.5"
+                flip-h
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-toDate-calendarNav-nextMonth',
+                  )
+                "
+              />
+            </template>
+            <template #nav-next-year>
+              <b-icon-chevron-double-left
+                shift-v="0.5"
+                flip-h
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-toDate-calendarNav-nextYear',
+                  )
+                "
+              />
+            </template>
+            <template #nav-next-decade>
+              <b-icon-chevron-bar-left
+                shift-v="0.5"
+                flip-h
+                :data-test-id="
+                  testId(
+                    'tableDateFilter-datepicker-toDate-calendarNav-nextDecade',
+                  )
+                "
+              />
+            </template>
             <template #button-content>
-              <icon-calendar />
-              <span class="sr-only">
-                {{ $t('global.calendar.selectDate') }}
+              <span
+                :data-test-id="
+                  testId('tableDateFilter-datepicker-toDate-button-toggle')
+                "
+              >
+                <icon-calendar />
+                <span class="sr-only">
+                  {{ $t('global.calendar.selectDate') }}
+                </span>
               </span>
             </template>
           </b-form-datepicker>
@@ -102,12 +264,13 @@ import IconCalendar from '@carbon/icons-vue/es/calendar/20';
 import { helpers } from 'vuelidate/lib/validators';
 
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 const isoDateRegex = /([12]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))/;
 
 export default {
   components: { IconCalendar },
-  mixins: [VuelidateMixin],
+  mixins: [VuelidateMixin, DataTestIdMixin],
   data() {
     return {
       fromDate: '',

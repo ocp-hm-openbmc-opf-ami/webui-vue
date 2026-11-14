@@ -1,6 +1,6 @@
 <template>
   <div>
-    <page-section>
+    <page-section data-test-id="advancedLogSettings-section-localLog">
       <b-row>
         <b-col xl="6">
           <b-row>
@@ -8,6 +8,7 @@
               <b-form-group
                 :label="$t('advancedLogSettings.fileSize')"
                 label-for="fileSize"
+                data-test-id="advancedLogSettings-group-fileSize"
               >
                 <b-form-input
                   id="fileSize"
@@ -18,7 +19,10 @@
                   data-test-id="advancedLogSettings-fileSize"
                   @input="$v.localLog.fileSize.$touch()"
                 />
-                <b-form-invalid-feedback role="alert">
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="advancedLogSettings-text-fileSizeInvalid"
+                >
                   <template v-if="!$v.localLog.fileSize.required">
                     {{ $t('global.form.fieldRequired') }}
                   </template>
@@ -42,6 +46,7 @@
               <b-form-group
                 :label="$t('advancedLogSettings.rotateCount')"
                 label-for="rotateCount"
+                data-test-id="advancedLogSettings-group-rotateCount"
               >
                 <b-form-checkbox
                   id="rotateCount"
@@ -50,10 +55,18 @@
                   data-test-id="advancedLogSettings-rotateCount"
                   switch
                 >
-                  <span v-if="localLog.rotateCount">
+                  <span
+                    v-if="localLog.rotateCount"
+                    data-test-id="advancedLogSettings-status-rotateCountEnabled"
+                  >
                     {{ $t('global.status.enabled') }}
                   </span>
-                  <span v-else>{{ $t('global.status.disabled') }}</span>
+                  <span
+                    v-else
+                    data-test-id="advancedLogSettings-status-rotateCountDisabled"
+                  >
+                    {{ $t('global.status.disabled') }}
+                  </span>
                 </b-form-checkbox>
               </b-form-group>
             </b-col>

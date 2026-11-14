@@ -1,393 +1,738 @@
 <template>
-  <b-container fluid="xl">
-    <page-title />
-    <b-row>
-      <b-col md="8" xl="6">
-        <alert variant="info" class="mb-4">
-          <span>
-            {{ $t('pageDateTime.alert.message', { timeZoneName }) }}
-            <b-link to="/profile-settings">
-              {{ $t('pageDateTime.alert.link') }}</b-link
-            >
-          </span>
-        </alert>
-      </b-col>
-    </b-row>
-    <page-section>
-      <b-row>
-        <b-col lg="3">
-          <dl>
-            <dt>{{ $t('pageDateTime.form.date') }}</dt>
-            <dd v-if="bmcTime">{{ bmcTime | formatDate }}</dd>
-            <dd v-else>--</dd>
-          </dl>
-        </b-col>
-        <b-col lg="3">
-          <dl>
-            <dt>{{ $t('pageDateTime.form.time.label') }}</dt>
-            <dd v-if="bmcTime">{{ bmcTime | formatTime }}</dd>
-            <dd v-else>--</dd>
-          </dl>
+  <div class="datetime-container">
+    <b-container fluid="xl">
+      <!-- Header Section -->
+      <div class="datetime-header" data-test-id="dateTime-container-header">
+        <div class="header-left">
+          <div class="datetime-title">
+            <h1 data-test-id="dateTime-text-title">
+              {{ $t('appPageTitle.dateTime') }}
+            </h1>
+            <b-icon-question-circle
+              v-b-tooltip.click
+              :title="$t('pageDateTime.helpToggle')"
+              class="help-toggle-icon ml-2"
+              font-scale="1"
+              data-test-id="dateTime-icon-helpToggle"
+              @click="showHelp = !showHelp"
+            />
+          </div>
+          <p class="datetime-subtitle" data-test-id="dateTime-text-subtitle">
+            {{ $t('pageDateTime.subtitle') }}
+          </p>
+        </div>
+
+        <!-- Current Date/Time Display in Header -->
+        <div class="header-right">
+          <div
+            class="current-time-display-header"
+            data-test-id="dateTime-card-currentDateTime"
+          >
+            <div class="current-time-header-title">
+              <icon-calendar class="header-icon" />
+              <span
+                class="header-title-text"
+                data-test-id="dateTime-title-currentDateTime"
+                >{{ $t('pageDateTime.currentDateTime') }}</span
+              >
+            </div>
+            <div class="current-time-grid-header">
+              <div class="time-item-header">
+                <span
+                  class="time-label-header"
+                  data-test-id="dateTime-label-currentDate"
+                  >{{ $t('pageDateTime.form.date') }}</span
+                >
+                <div
+                  class="time-value-header"
+                  data-test-id="dateTime-value-currentDate"
+                >
+                  {{ bmcTime ? $options.filters.formatDate(bmcTime) : '--' }}
+                </div>
+              </div>
+              <div class="time-item-header">
+                <span
+                  class="time-label-header"
+                  data-test-id="dateTime-label-currentTime"
+                  >{{ $t('pageDateTime.form.time.label') }}</span
+                >
+                <div
+                  class="time-value-header"
+                  data-test-id="dateTime-value-currentTime"
+                >
+                  {{ bmcTime ? $options.filters.formatTime(bmcTime) : '--' }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Information Alert -->
+      <b-row class="d-flex justify-content-center">
+        <b-col sm="12" md="12">
+          <alert
+            variant="warning"
+            :small="true"
+            data-test-id="dateTime-alert-timezoneInfo"
+          >
+            <p class="col-form-label" data-test-id="dateTime-text-alertMessage">
+              {{ $t('pageDateTime.alert.message', { timeZoneName }) }}
+              <b-link
+                to="/profile-settings"
+                class="font-weight-bold"
+                data-test-id="dateTime-link-profileSettings"
+              >
+                <strong>{{ $t('pageDateTime.alert.link') }}</strong>
+              </b-link>
+            </p>
+          </alert>
         </b-col>
       </b-row>
-    </page-section>
-    <page-section :section-title="$t('pageDateTime.configureSettings')">
-      <b-form novalidate @submit.prevent="submitForm">
-        <b-form-group
-          label="Configure date and time"
-          :disabled="loading"
-          label-sr-only
-        >
-          <b-row class="mt-3 ml-3">
-            <b-col xl="6">
-              <b-form-group
-                :label="$t('pageDateTime.form.timezone')"
-                label-for="timeZone"
+
+      <!-- Configuration Card -->
+      <div
+        class="datetime-configuration-card"
+        data-test-id="dateTime-card-configureSettings"
+      >
+        <div class="card-header">
+          <div class="header-content">
+            <div class="header-left">
+              <icon-settings
+                class="header-icon"
+                data-test-id="dateTime-icon-configureSettings"
+              />
+              <h3
+                class="header-title"
+                data-test-id="dateTime-header-configureSettings"
               >
+                {{ $t('pageDateTime.configureSettings') }}
+              </h3>
+            </div>
+          </div>
+          <div class="header-content">
+            <div class="header-right">
+              <div class="timezone-selector">
+                <label
+                  class="timezone-label"
+                  data-test-id="dateTime-label-timezone"
+                >
+                  {{ $t('pageDateTime.form.timezone') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageDateTime.help.timezoneHelp')"
+                    class="help-icon ml-1"
+                    data-test-id="dateTime-icon-timezoneHelp"
+                  />
+                </label>
                 <v-select
                   v-model="form.ntp.timeZoneName"
                   :options="timeZoneOptions"
-                  placeholder="Select an option"
                   class="select-timeZone"
+                  :placeholder="$t('global.form.selectAnOption')"
+                  :disabled="isButtonDisable"
+                  data-test-id="dateTime-select-timeZone"
                 />
-              </b-form-group>
-            </b-col>
-          </b-row>
-          <b-form-radio
-            v-model="form.configurationSelected"
-            value="manual"
-            :disabled="isButtonDisable"
-            data-test-id="dateTime-radio-configureManual"
-          >
-            {{ $t('pageDateTime.form.manual') }}
-          </b-form-radio>
-          <b-row class="mt-3 ml-3">
-            <b-col sm="6" lg="4" xl="3">
-              <b-form-group
-                :label="$t('pageDateTime.form.date')"
-                label-for="input-manual-date"
-              >
-                <b-form-text id="date-format-help">YYYY-MM-DD</b-form-text>
-                <b-input-group>
-                  <b-form-input
-                    id="input-manual-date"
-                    v-model="form.manual.date"
-                    :state="getValidationState($v.form.manual.date)"
-                    :disabled="
-                      ntpOptionSelected ||
-                      secureNtpOptionSelected ||
-                      isButtonDisable
-                    "
-                    data-test-id="dateTime-input-manualDate"
-                    class="form-control-with-button"
-                    @blur="$v.form.manual.date.$touch()"
-                  />
-                  <b-form-invalid-feedback role="alert">
-                    <div v-if="!$v.form.manual.date.pattern">
-                      {{ $t('global.form.invalidFormat') }}
-                    </div>
-                    <div v-if="!$v.form.manual.date.required">
-                      {{ $t('global.form.fieldRequired') }}
-                    </div>
-                  </b-form-invalid-feedback>
-                  <b-form-datepicker
-                    v-model="form.manual.date"
-                    class="btn-datepicker btn-icon-only"
-                    button-only
-                    right
-                    :hide-header="true"
-                    :locale="locale"
-                    :min="dateMin"
-                    :max="dateMax"
-                    :label-help="
-                      $t('global.calendar.useCursorKeysToNavigateCalendarDates')
-                    "
-                    :title="$t('global.calendar.selectDate')"
-                    :disabled="
-                      ntpOptionSelected ||
-                      secureNtpOptionSelected ||
-                      isButtonDisable
-                    "
-                    button-variant="link"
-                    aria-controls="input-manual-date"
-                  >
-                    <template #button-content>
-                      <icon-calendar />
-                      <span class="sr-only">
-                        {{ $t('global.calendar.selectDate') }}
-                      </span>
-                    </template>
-                  </b-form-datepicker>
-                </b-input-group>
-              </b-form-group>
-            </b-col>
-            <b-col sm="6" lg="4" xl="3">
-              <b-form-group
-                :label="$t('pageDateTime.form.time.timezone', { timezone })"
-                label-for="input-manual-time"
-              >
-                <b-form-text id="time-format-help">HH:MM</b-form-text>
-                <b-input-group>
-                  <b-form-input
-                    id="input-manual-time"
-                    v-model="form.manual.time"
-                    :state="getValidationState($v.form.manual.time)"
-                    :disabled="
-                      ntpOptionSelected ||
-                      secureNtpOptionSelected ||
-                      isButtonDisable
-                    "
-                    data-test-id="dateTime-input-manualTime"
-                    @blur="$v.form.manual.time.$touch()"
-                  />
-                  <b-form-invalid-feedback role="alert">
-                    <div v-if="!$v.form.manual.time.pattern">
-                      {{ $t('global.form.invalidFormat') }}
-                    </div>
-                    <div v-if="!$v.form.manual.time.required">
-                      {{ $t('global.form.fieldRequired') }}
-                    </div>
-                  </b-form-invalid-feedback>
-                </b-input-group>
-              </b-form-group>
-            </b-col>
-          </b-row>
-          <b-form-radio
-            v-model="form.configurationSelected"
-            value="ntp"
-            data-test-id="dateTime-radio-configureNTP"
-          >
-            {{ $t('pageDateTime.form.ntp') }}
-          </b-form-radio>
-          <b-row class="mt-3 ml-3">
-            <b-col sm="6" lg="4" xl="3">
-              <b-form-group
-                :label="$t('pageDateTime.form.ntpServers.server1')"
-                label-for="input-ntp-1"
-              >
-                <b-input-group>
-                  <b-form-input
-                    id="input-ntp-1"
-                    v-model="form.ntp.firstAddress"
-                    :state="getValidationState($v.form.ntp.firstAddress)"
-                    :disabled="
-                      manualOptionSelected ||
-                      secureNtpOptionSelected ||
-                      isButtonDisable
-                    "
-                    :placeholder="
-                      $t('pageDateTime.form.ntpServers.placeholder')
-                    "
-                    data-test-id="dateTime-input-ntpServer1"
-                    @input="$v.form.ntp.firstAddress.$touch()"
-                  />
-                  <b-form-invalid-feedback role="alert">
-                    <template v-if="!$v.form.ntp.firstAddress.required">
-                      {{ $t('global.form.fieldRequired') }}
-                    </template>
-                    <template v-if="!$v.form.ntp.firstAddress.pattern">
-                      {{ $t('global.form.invalidFormat') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-input-group>
-              </b-form-group>
-            </b-col>
-            <b-col sm="6" lg="4" xl="3">
-              <b-form-group
-                :label="$t('pageDateTime.form.ntpServers.server2')"
-                label-for="input-ntp-2"
-              >
-                <b-input-group>
-                  <b-form-input
-                    id="input-ntp-2"
-                    v-model="form.ntp.secondAddress"
-                    :state="getValidationState($v.form.ntp.secondAddress)"
-                    :disabled="
-                      manualOptionSelected ||
-                      secureNtpOptionSelected ||
-                      isButtonDisable
-                    "
-                    :placeholder="
-                      $t('pageDateTime.form.ntpServers.placeholder')
-                    "
-                    data-test-id="dateTime-input-ntpServer2"
-                    @input="$v.form.ntp.secondAddress.$touch()"
-                  />
-                  <b-form-invalid-feedback role="alert">
-                    <template v-if="!$v.form.ntp.secondAddress.required">
-                      {{ $t('global.form.fieldRequired') }}
-                    </template>
-                    <template v-if="!$v.form.ntp.secondAddress.pattern">
-                      {{ $t('global.form.invalidFormat') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-input-group>
-              </b-form-group>
-            </b-col>
-            <b-col sm="6" lg="4" xl="3">
-              <b-form-group
-                :label="$t('pageDateTime.form.ntpServers.server3')"
-                label-for="input-ntp-3"
-              >
-                <b-input-group>
-                  <b-form-input
-                    id="input-ntp-3"
-                    v-model="form.ntp.thirdAddress"
-                    :state="getValidationState($v.form.ntp.thirdAddress)"
-                    :disabled="
-                      manualOptionSelected ||
-                      secureNtpOptionSelected ||
-                      isButtonDisable
-                    "
-                    :placeholder="
-                      $t('pageDateTime.form.ntpServers.placeholder')
-                    "
-                    data-test-id="dateTime-input-ntpServer3"
-                    @input="$v.form.ntp.thirdAddress.$touch()"
-                  />
-                  <b-form-invalid-feedback role="alert">
-                    <template v-if="!$v.form.ntp.thirdAddress.pattern">
-                      {{ $t('global.form.invalidFormat') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-input-group>
-              </b-form-group>
-            </b-col>
-          </b-row>
-          <div v-if="isOnetreeRtpEnabled">
-            <b-form-radio
-              v-model="form.configurationSelected"
-              value="ntpsec"
-              data-test-id="dateTime-radio-configureNTPsec"
-            >
-              {{ $t('pageDateTime.form.ntpSec') }}
-            </b-form-radio>
-            <b-row class="mt-3 ml-3">
-              <b-col sm="6" lg="4" xl="3">
-                <b-form-group
-                  :label="$t('pageDateTime.form.ntpServers.server1')"
-                  label-for="input-ntpsec-1"
-                >
-                  <b-input-group>
-                    <b-form-input
-                      id="input-ntpsec-1"
-                      v-model="form.secureNtp.firstAddress"
-                      :state="
-                        getValidationState($v.form.secureNtp.firstAddress)
-                      "
-                      :disabled="
-                        manualOptionSelected ||
-                        ntpOptionSelected ||
-                        isButtonDisable
-                      "
-                      :placeholder="
-                        $t('pageDateTime.form.ntpServers.securePlaceholder')
-                      "
-                      data-test-id="dateTime-input-ntpsecServer1"
-                      @input="$v.form.secureNtp.firstAddress.$touch()"
-                    />
-                    <b-form-invalid-feedback role="alert">
-                      <template v-if="!$v.form.secureNtp.firstAddress.required">
-                        {{ $t('global.form.fieldRequired') }}
-                      </template>
-                      <template v-if="!$v.form.secureNtp.firstAddress.pattern">
-                        {{ $t('global.form.invalidFormat') }}
-                      </template>
-                    </b-form-invalid-feedback>
-                  </b-input-group>
-                </b-form-group>
-              </b-col>
-              <b-col sm="6" lg="4" xl="3">
-                <b-form-group
-                  :label="$t('pageDateTime.form.ntpServers.server2')"
-                  label-for="input-ntpsec-2"
-                >
-                  <b-input-group>
-                    <b-form-input
-                      id="input-ntpsec-2"
-                      v-model="form.secureNtp.secondAddress"
-                      :state="
-                        getValidationState($v.form.secureNtp.secondAddress)
-                      "
-                      :disabled="
-                        manualOptionSelected ||
-                        ntpOptionSelected ||
-                        isButtonDisable
-                      "
-                      :placeholder="
-                        $t('pageDateTime.form.ntpServers.securePlaceholder')
-                      "
-                      data-test-id="dateTime-input-ntpsecServer2"
-                      @input="$v.form.secureNtp.secondAddress.$touch()"
-                    />
-                    <b-form-invalid-feedback role="alert">
-                      <template
-                        v-if="!$v.form.secureNtp.secondAddress.required"
-                      >
-                        {{ $t('global.form.fieldRequired') }}
-                      </template>
-                      <template v-if="!$v.form.secureNtp.secondAddress.pattern">
-                        {{ $t('global.form.invalidFormat') }}
-                      </template>
-                    </b-form-invalid-feedback>
-                  </b-input-group>
-                </b-form-group>
-              </b-col>
-              <b-col sm="6" lg="4" xl="3">
-                <b-form-group
-                  :label="$t('pageDateTime.form.ntpServers.server3')"
-                  label-for="input-ntpsec-3"
-                >
-                  <b-input-group>
-                    <b-form-input
-                      id="input-ntpsec-3"
-                      v-model="form.secureNtp.thirdAddress"
-                      :state="
-                        getValidationState($v.form.secureNtp.thirdAddress)
-                      "
-                      :disabled="
-                        manualOptionSelected ||
-                        ntpOptionSelected ||
-                        isButtonDisable
-                      "
-                      :placeholder="
-                        $t('pageDateTime.form.ntpServers.securePlaceholder')
-                      "
-                      data-test-id="dateTime-input-ntpsecServer3"
-                      @input="$v.form.secureNtp.thirdAddress.$touch()"
-                    />
-                    <b-form-invalid-feedback role="alert">
-                      <template v-if="!$v.form.secureNtp.thirdAddress.pattern">
-                        {{ $t('global.form.invalidFormat') }}
-                      </template>
-                    </b-form-invalid-feedback>
-                  </b-input-group>
-                </b-form-group>
-              </b-col>
-            </b-row>
+              </div>
+            </div>
           </div>
+        </div>
 
-          <b-button
-            variant="primary"
-            type="submit"
-            :disabled="isButtonDisable"
-            data-test-id="dateTime-button-saveSettings"
+        <div class="card-body">
+          <b-form
+            novalidate
+            data-test-id="dateTime-form-configureSettings"
+            @submit.prevent="submitForm"
           >
-            <icon-save />
-            {{ $t('global.action.save') }}
-          </b-button>
-        </b-form-group>
-      </b-form>
-    </page-section>
-  </b-container>
+            <!-- Configuration Options -->
+            <div class="configuration-section">
+              <!-- Manual Configuration Option -->
+              <div class="config-option" data-test-id="dateTime-section-manual">
+                <div
+                  class="option-header"
+                  data-test-id="dateTime-container-manualOptionHeader"
+                  @click="selectManualOption"
+                >
+                  <b-form-radio
+                    v-model="form.configurationSelected"
+                    value="manual"
+                    :disabled="isButtonDisable"
+                    class="radio-button"
+                    data-test-id="dateTime-radio-configureManual"
+                  />
+                  <icon-manual
+                    class="option-icon"
+                    data-test-id="dateTime-icon-editManual"
+                  />
+                  <h5 class="option-title" data-test-id="dateTime-title-manual">
+                    {{ $t('pageDateTime.form.manual') }}
+                  </h5>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageDateTime.manualOptionDescription')"
+                    class="help-icon ml-2"
+                    data-test-id="dateTime-icon-manualOptionHelp"
+                  />
+                </div>
+
+                <transition name="slide-down">
+                  <div
+                    class="option-content"
+                    :class="{
+                      disabled:
+                        ntpOptionSelected ||
+                        secureNtpOptionSelected ||
+                        isButtonDisable,
+                    }"
+                  >
+                    <div class="field-row">
+                      <div class="field-group">
+                        <label
+                          class="field-label"
+                          data-test-id="dateTime-label-manualDate"
+                        >
+                          {{ $t('pageDateTime.form.date') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pageDateTime.help.manualDateHelp')"
+                            class="help-icon ml-1"
+                            data-test-id="dateTime-icon-manualDateHelp"
+                          />
+                        </label>
+                        <div
+                          class="field-help-text"
+                          data-test-id="dateTime-text-dateFormatHelp"
+                        >
+                          {{ $t('pageDateTime.dateFormatHelp') }}
+                        </div>
+                        <div class="input-with-button">
+                          <b-form-input
+                            id="input-manual-date"
+                            v-model="form.manual.date"
+                            :state="getValidationState($v.form.manual.date)"
+                            :disabled="
+                              ntpOptionSelected ||
+                              secureNtpOptionSelected ||
+                              isButtonDisable
+                            "
+                            data-test-id="dateTime-input-manualDate"
+                            @blur="$v.form.manual.date.$touch()"
+                          />
+                          <b-form-datepicker
+                            v-model="form.manual.date"
+                            class="input-button"
+                            button-only
+                            right
+                            :hide-header="true"
+                            :locale="locale"
+                            :min="dateMin"
+                            :max="dateMax"
+                            :label-help="
+                              $t(
+                                'global.calendar.useCursorKeysToNavigateCalendarDates',
+                              )
+                            "
+                            :title="$t('global.calendar.selectDate')"
+                            :disabled="
+                              ntpOptionSelected ||
+                              secureNtpOptionSelected ||
+                              isButtonDisable
+                            "
+                            button-variant="link"
+                            aria-controls="input-manual-date"
+                            data-test-id="dateTime-datepicker-manualDate"
+                          >
+                            <template #nav-prev-decade>
+                              <b-icon-chevron-bar-left
+                                shift-v="0.5"
+                                data-test-id="dateTime-datepicker-manualDate-calendarNav-prevDecade"
+                              />
+                            </template>
+                            <template #nav-prev-year>
+                              <b-icon-chevron-double-left
+                                shift-v="0.5"
+                                data-test-id="dateTime-datepicker-manualDate-calendarNav-prevYear"
+                              />
+                            </template>
+                            <template #nav-prev-month>
+                              <b-icon-chevron-left
+                                shift-v="0.5"
+                                data-test-id="dateTime-datepicker-manualDate-calendarNav-prevMonth"
+                              />
+                            </template>
+                            <template #nav-this-month>
+                              <b-icon-circle-fill
+                                shift-v="0.5"
+                                data-test-id="dateTime-datepicker-manualDate-calendarNav-currentMonth"
+                              />
+                            </template>
+                            <template #nav-next-month>
+                              <b-icon-chevron-left
+                                shift-v="0.5"
+                                flip-h
+                                data-test-id="dateTime-datepicker-manualDate-calendarNav-nextMonth"
+                              />
+                            </template>
+                            <template #nav-next-year>
+                              <b-icon-chevron-double-left
+                                shift-v="0.5"
+                                flip-h
+                                data-test-id="dateTime-datepicker-manualDate-calendarNav-nextYear"
+                              />
+                            </template>
+                            <template #nav-next-decade>
+                              <b-icon-chevron-bar-left
+                                shift-v="0.5"
+                                flip-h
+                                data-test-id="dateTime-datepicker-manualDate-calendarNav-nextDecade"
+                              />
+                            </template>
+                            <template #button-content>
+                              <span
+                                data-test-id="dateTime-datepicker-manualDate-button-toggle"
+                              >
+                                <icon-calendar />
+                              </span>
+                            </template>
+                          </b-form-datepicker>
+                        </div>
+                        <b-form-invalid-feedback
+                          role="alert"
+                          data-test-id="dateTime-text-manualDateInvalid"
+                        >
+                          <div v-if="!$v.form.manual.date.pattern">
+                            {{ $t('global.form.invalidFormat') }}
+                          </div>
+                          <div v-if="!$v.form.manual.date.required">
+                            {{ $t('global.form.fieldRequired') }}
+                          </div>
+                        </b-form-invalid-feedback>
+                      </div>
+
+                      <div class="field-group">
+                        <label
+                          class="field-label"
+                          data-test-id="dateTime-label-manualTime"
+                        >
+                          {{
+                            $t('pageDateTime.form.time.timezone', { timezone })
+                          }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pageDateTime.help.manualTimeHelp')"
+                            class="help-icon ml-1"
+                            data-test-id="dateTime-icon-manualTimeHelp"
+                          />
+                        </label>
+                        <div
+                          class="field-help-text"
+                          data-test-id="dateTime-text-timeFormatHelp"
+                        >
+                          {{ $t('pageDateTime.timeFormatHelp') }}
+                        </div>
+                        <b-form-input
+                          id="input-manual-time"
+                          v-model="form.manual.time"
+                          :state="getValidationState($v.form.manual.time)"
+                          :disabled="
+                            ntpOptionSelected ||
+                            secureNtpOptionSelected ||
+                            isButtonDisable
+                          "
+                          data-test-id="dateTime-input-manualTime"
+                          @blur="$v.form.manual.time.$touch()"
+                        />
+                        <b-form-invalid-feedback
+                          role="alert"
+                          data-test-id="dateTime-text-manualTimeInvalid"
+                        >
+                          <div v-if="!$v.form.manual.time.pattern">
+                            {{ $t('global.form.invalidFormat') }}
+                          </div>
+                          <div v-if="!$v.form.manual.time.required">
+                            {{ $t('global.form.fieldRequired') }}
+                          </div>
+                        </b-form-invalid-feedback>
+                      </div>
+                    </div>
+                  </div>
+                </transition>
+              </div>
+
+              <!-- NTP Configuration Option -->
+              <div class="config-option" data-test-id="dateTime-section-ntp">
+                <div
+                  class="option-header"
+                  data-test-id="dateTime-container-ntpOptionHeader"
+                  @click="selectNtpOption"
+                >
+                  <b-form-radio
+                    v-model="form.configurationSelected"
+                    value="ntp"
+                    class="radio-button"
+                    data-test-id="dateTime-radio-configureNTP"
+                  />
+                  <icon-network
+                    class="option-icon"
+                    data-test-id="dateTime-icon-ntp"
+                  />
+                  <h5 class="option-title" data-test-id="dateTime-title-ntp">
+                    NTP (Network Time Protocol)
+                  </h5>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageDateTime.ntpOptionDescription')"
+                    class="help-icon ml-2"
+                    data-test-id="dateTime-icon-ntpOptionHelp"
+                  />
+                </div>
+
+                <transition name="slide-down">
+                  <div
+                    class="option-content"
+                    :class="{
+                      disabled:
+                        !ntpOptionSelected ||
+                        secureNtpOptionSelected ||
+                        isButtonDisable,
+                    }"
+                  >
+                    <div class="field-row">
+                      <div class="field-group">
+                        <label
+                          class="field-label"
+                          data-test-id="dateTime-label-ntpServer1"
+                        >
+                          {{ $t('pageDateTime.form.ntpServers.server1') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pageDateTime.help.ntpServer1Help')"
+                            class="help-icon ml-1"
+                            data-test-id="dateTime-icon-ntpServer1Help"
+                          />
+                        </label>
+                        <b-form-input
+                          id="input-ntp-1"
+                          v-model="form.ntp.firstAddress"
+                          :state="getValidationState($v.form.ntp.firstAddress)"
+                          :disabled="!ntpOptionSelected || isButtonDisable"
+                          :placeholder="
+                            $t('pageDateTime.form.ntpServers.placeholder')
+                          "
+                          data-test-id="dateTime-input-ntpServer1"
+                          @input="$v.form.ntp.firstAddress.$touch()"
+                        />
+                        <b-form-invalid-feedback
+                          role="alert"
+                          data-test-id="dateTime-text-ntpServer1Invalid"
+                        >
+                          <template v-if="!$v.form.ntp.firstAddress.required">
+                            {{ $t('global.form.fieldRequired') }}
+                          </template>
+                          <template v-if="!$v.form.ntp.firstAddress.pattern">
+                            {{ $t('global.form.invalidFormat') }}
+                          </template>
+                        </b-form-invalid-feedback>
+                      </div>
+
+                      <div class="field-group">
+                        <label
+                          class="field-label"
+                          data-test-id="dateTime-label-ntpServer2"
+                        >
+                          {{ $t('pageDateTime.form.ntpServers.server2') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pageDateTime.help.ntpServer2Help')"
+                            class="help-icon ml-1"
+                            data-test-id="dateTime-icon-ntpServer2Help"
+                          />
+                        </label>
+                        <b-form-input
+                          id="input-ntp-2"
+                          v-model="form.ntp.secondAddress"
+                          :state="getValidationState($v.form.ntp.secondAddress)"
+                          :disabled="!ntpOptionSelected || isButtonDisable"
+                          :placeholder="
+                            $t('pageDateTime.form.ntpServers.placeholder')
+                          "
+                          data-test-id="dateTime-input-ntpServer2"
+                          @input="$v.form.ntp.secondAddress.$touch()"
+                        />
+                        <b-form-invalid-feedback
+                          role="alert"
+                          data-test-id="dateTime-text-ntpServer2Invalid"
+                        >
+                          <template v-if="!$v.form.ntp.secondAddress.required">
+                            {{ $t('global.form.fieldRequired') }}
+                          </template>
+                          <template v-if="!$v.form.ntp.secondAddress.pattern">
+                            {{ $t('global.form.invalidFormat') }}
+                          </template>
+                        </b-form-invalid-feedback>
+                      </div>
+
+                      <div class="field-group">
+                        <label
+                          class="field-label"
+                          data-test-id="dateTime-label-ntpServer3"
+                        >
+                          {{ $t('pageDateTime.form.ntpServers.server3') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pageDateTime.help.ntpServer3Help')"
+                            class="help-icon ml-1"
+                            data-test-id="dateTime-icon-ntpServer3Help"
+                          />
+                        </label>
+                        <b-form-input
+                          id="input-ntp-3"
+                          v-model="form.ntp.thirdAddress"
+                          :state="getValidationState($v.form.ntp.thirdAddress)"
+                          :disabled="!ntpOptionSelected || isButtonDisable"
+                          :placeholder="
+                            $t('pageDateTime.form.ntpServers.placeholder')
+                          "
+                          data-test-id="dateTime-input-ntpServer3"
+                          @input="
+                            $v.form.ntp.thirdAddress.$touch();
+                            $v.form.ntp.secondAddress.$touch();
+                          "
+                        />
+                        <b-form-invalid-feedback
+                          role="alert"
+                          data-test-id="dateTime-text-ntpServer3Invalid"
+                        >
+                          <template v-if="!$v.form.ntp.thirdAddress.pattern">
+                            {{ $t('global.form.invalidFormat') }}
+                          </template>
+                        </b-form-invalid-feedback>
+                      </div>
+                    </div>
+                  </div>
+                </transition>
+              </div>
+              <!-- Secure NTP Configuration Option -->
+              <div
+                v-if="isOnetreeRtpEnabled"
+                class="config-option"
+                data-test-id="dateTime-section-ntpSec"
+              >
+                <div
+                  class="option-header"
+                  data-test-id="dateTime-container-ntpSecOptionHeader"
+                  @click="selectSecureNtpOption"
+                >
+                  <b-form-radio
+                    v-model="form.configurationSelected"
+                    value="ntpsec"
+                    :disabled="isButtonDisable"
+                    class="radio-button"
+                    data-test-id="dateTime-radio-configureNTPsec"
+                  />
+                  <icon-network
+                    class="option-icon"
+                    data-test-id="dateTime-icon-ntpSec"
+                  />
+                  <h5 class="option-title" data-test-id="dateTime-title-ntpSec">
+                    {{ $t('pageDateTime.form.ntpSec') }}
+                  </h5>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageDateTime.secureNtpOptionDescription')"
+                    class="help-icon ml-2"
+                    data-test-id="dateTime-icon-secureNtpOptionHelp"
+                  />
+                </div>
+
+                <transition name="slide-down">
+                  <div
+                    class="option-content"
+                    :class="{
+                      disabled:
+                        !secureNtpOptionSelected ||
+                        ntpOptionSelected ||
+                        isButtonDisable,
+                    }"
+                  >
+                    <div class="field-row">
+                      <div class="field-group">
+                        <label
+                          class="field-label"
+                          data-test-id="dateTime-label-ntpsecServer1"
+                        >
+                          {{ $t('pageDateTime.form.ntpServers.server1') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pageDateTime.help.secureNtpServerHelp')"
+                            class="help-icon ml-1"
+                            data-test-id="dateTime-icon-ntpsecServer1Help"
+                          />
+                        </label>
+                        <b-form-input
+                          id="input-ntpsec-1"
+                          v-model="form.secureNtp.firstAddress"
+                          :state="
+                            getValidationState($v.form.secureNtp.firstAddress)
+                          "
+                          :disabled="
+                            !secureNtpOptionSelected || isButtonDisable
+                          "
+                          :placeholder="
+                            $t('pageDateTime.form.ntpServers.securePlaceholder')
+                          "
+                          data-test-id="dateTime-input-ntpsecServer1"
+                          @input="$v.form.secureNtp.firstAddress.$touch()"
+                        />
+                        <b-form-invalid-feedback
+                          role="alert"
+                          data-test-id="dateTime-text-ntpsecServer1Invalid"
+                        >
+                          <template
+                            v-if="!$v.form.secureNtp.firstAddress.required"
+                          >
+                            {{ $t('global.form.fieldRequired') }}
+                          </template>
+                          <template
+                            v-if="!$v.form.secureNtp.firstAddress.pattern"
+                          >
+                            {{ $t('global.form.invalidFormat') }}
+                          </template>
+                        </b-form-invalid-feedback>
+                      </div>
+
+                      <div class="field-group">
+                        <label
+                          class="field-label"
+                          data-test-id="dateTime-label-ntpsecServer2"
+                        >
+                          {{ $t('pageDateTime.form.ntpServers.server2') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pageDateTime.help.secureNtpServerHelp')"
+                            class="help-icon ml-1"
+                            data-test-id="dateTime-icon-ntpsecServer2Help"
+                          />
+                        </label>
+                        <b-form-input
+                          id="input-ntpsec-2"
+                          v-model="form.secureNtp.secondAddress"
+                          :state="
+                            getValidationState($v.form.secureNtp.secondAddress)
+                          "
+                          :disabled="
+                            !secureNtpOptionSelected || isButtonDisable
+                          "
+                          :placeholder="
+                            $t('pageDateTime.form.ntpServers.securePlaceholder')
+                          "
+                          data-test-id="dateTime-input-ntpsecServer2"
+                          @input="$v.form.secureNtp.secondAddress.$touch()"
+                        />
+                        <b-form-invalid-feedback
+                          role="alert"
+                          data-test-id="dateTime-text-ntpsecServer2Invalid"
+                        >
+                          <template
+                            v-if="!$v.form.secureNtp.secondAddress.required"
+                          >
+                            {{ $t('global.form.fieldRequired') }}
+                          </template>
+                          <template
+                            v-if="!$v.form.secureNtp.secondAddress.pattern"
+                          >
+                            {{ $t('global.form.invalidFormat') }}
+                          </template>
+                        </b-form-invalid-feedback>
+                      </div>
+
+                      <div class="field-group">
+                        <label
+                          class="field-label"
+                          data-test-id="dateTime-label-ntpsecServer3"
+                        >
+                          {{ $t('pageDateTime.form.ntpServers.server3') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pageDateTime.help.secureNtpServerHelp')"
+                            class="help-icon ml-1"
+                            data-test-id="dateTime-icon-ntpsecServer3Help"
+                          />
+                        </label>
+                        <b-form-input
+                          id="input-ntpsec-3"
+                          v-model="form.secureNtp.thirdAddress"
+                          :state="
+                            getValidationState($v.form.secureNtp.thirdAddress)
+                          "
+                          :disabled="
+                            !secureNtpOptionSelected || isButtonDisable
+                          "
+                          :placeholder="
+                            $t('pageDateTime.form.ntpServers.securePlaceholder')
+                          "
+                          data-test-id="dateTime-input-ntpsecServer3"
+                          @input="
+                            $v.form.secureNtp.thirdAddress.$touch();
+                            $v.form.secureNtp.secondAddress.$touch();
+                          "
+                        />
+                        <b-form-invalid-feedback
+                          role="alert"
+                          data-test-id="dateTime-text-ntpsecServer3Invalid"
+                        >
+                          <template
+                            v-if="!$v.form.secureNtp.thirdAddress.pattern"
+                          >
+                            {{ $t('global.form.invalidFormat') }}
+                          </template>
+                        </b-form-invalid-feedback>
+                      </div>
+                    </div>
+                  </div>
+                </transition>
+              </div>
+            </div>
+
+            <!-- Action Section -->
+            <div class="action-buttons">
+              <b-button
+                variant="primary"
+                type="submit"
+                :disabled="isButtonDisable"
+                data-test-id="dateTime-button-saveSettings"
+              >
+                <icon-save />
+                {{ $t('global.action.save') }}
+              </b-button>
+            </div>
+          </b-form>
+        </div>
+      </div>
+    </b-container>
+  </div>
 </template>
 
 <script>
-import Alert from '@/components/Global/Alert';
 import IconCalendar from '@carbon/icons-vue/es/calendar/20';
-import PageTitle from '@/components/Global/PageTitle';
-import PageSection from '@/components/Global/PageSection';
+import IconSettings from '@carbon/icons-vue/es/settings/20';
+import IconManual from '@carbon/icons-vue/es/edit/20';
+import IconNetwork from '@carbon/icons-vue/es/network--3/20';
+import IconSave from '@carbon/icons-vue/es/save/20';
 
+import Alert from '@/components/Global/Alert';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin, { loading } from '@/components/Mixins/LoadingBarMixin';
 import LocalTimezoneLabelMixin from '@/components/Mixins/LocalTimezoneLabelMixin';
@@ -395,7 +740,6 @@ import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import timezone from '@/locales/time-zone.json';
 import { mapState } from 'vuex';
 import { requiredIf, helpers } from 'vuelidate/lib/validators';
-import IconSave from '@carbon/icons-vue/es/save/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 
@@ -404,7 +748,14 @@ const isoTimeRegex = /^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/;
 
 export default {
   name: 'DateTime',
-  components: { Alert, IconCalendar, PageTitle, PageSection, IconSave },
+  components: {
+    IconCalendar,
+    IconSettings,
+    IconManual,
+    IconNetwork,
+    IconSave,
+    Alert,
+  },
   mixins: [
     BVToastMixin,
     LoadingBarMixin,
@@ -418,6 +769,7 @@ export default {
   data() {
     return {
       locale: this.$store.getters['global/languagePreference'],
+      showHelp: false,
       form: {
         configurationSelected: 'manual',
         manual: {
@@ -556,6 +908,12 @@ export default {
     timeZoneName() {
       return this.$store.getters['global/timeZone'];
     },
+    serverStatus() {
+      return this.$store.getters['global/serverStatus'];
+    },
+    connection() {
+      return this.serverStatus === 'off' ? false : true;
+    },
     isOnetreeRtpEnabled() {
       return process.env.VUE_APP_ONETREE_RTP_ENABLED === 'true';
     },
@@ -567,7 +925,7 @@ export default {
     secureNtpServers() {
       this.setSecureNtpValues();
     },
-    manualDate() {
+    'form.manual.date'() {
       this.emitChange();
     },
     bmcTime() {
@@ -592,6 +950,21 @@ export default {
     ]).finally(() => this.endLoader());
   },
   methods: {
+    selectManualOption() {
+      if (!this.isButtonDisable) {
+        this.form.configurationSelected = 'manual';
+      }
+    },
+    selectNtpOption() {
+      if (!this.isButtonDisable) {
+        this.form.configurationSelected = 'ntp';
+      }
+    },
+    selectSecureNtpOption() {
+      if (!this.isButtonDisable) {
+        this.form.configurationSelected = 'ntpsec';
+      }
+    },
     combinedUniqueTimeZoneOptions() {
       const combinedUniqueTimeZone = [
         ...new Set([
@@ -605,7 +978,9 @@ export default {
       if (this.$v.$invalid) return;
       this.$v.$reset(); //reset to re-validate on blur
       this.$emit('change', {
-        manualDate: this.manualDate ? new Date(this.manualDate) : null,
+        manualDate: this.form.manual.date
+          ? new Date(this.form.manual.date)
+          : null,
       });
     },
     setNtpValues() {
@@ -706,25 +1081,44 @@ export default {
       this.$store
         .dispatch('dateTime/updateDateTime', dateTimeForm)
         .then((success) => {
-          this.successToast(success);
-          if (!isNTPEnabled) return;
+          // Update BMC time immediately for manual date/time changes
+          if (isManual) {
+            this.$store.dispatch('global/getBmcTime');
+          }
           // Shift address up if second address is empty
           // to avoid refreshing after delay when updating NTP
-          if (!this.form.ntp.secondAddress && this.form.ntp.thirdAddress) {
+          if (
+            isNTPEnabled &&
+            !this.form.ntp.secondAddress &&
+            this.form.ntp.thirdAddress
+          ) {
             this.form.ntp.secondAddress = this.form.ntp.thirdAddress;
             this.form.ntp.thirdAddress = '';
           }
+          return success;
         })
-        .then(() => {
-          setTimeout(() => {
-            this.$store.dispatch('global/getBmcTime');
+        .then((success) => {
+          // For NTP or Secure NTP changes, wait before refreshing to allow server time sync
+          if (isNTPEnabled || isSecureNTPEnabled) {
+            setTimeout(() => {
+              this.$store.dispatch('global/getBmcTime');
+              this.$store.dispatch('dateTime/getNtpData');
+              this.successToast(success);
+              this.endLoader();
+            }, 5000);
+          } else {
+            // For manual changes, also refresh NTP data immediately
             this.$store.dispatch('dateTime/getNtpData');
-          }, 5000);
+            this.successToast(success);
+            this.endLoader();
+          }
         })
-        .catch(({ message }) => this.errorToast(message))
+        .catch(({ message }) => {
+          this.errorToast(message);
+          this.endLoader();
+        })
         .finally(() => {
           this.$v.form.$reset();
-          this.endLoader();
         });
     },
     getUtcDate(date, time) {
@@ -768,8 +1162,11 @@ export default {
   },
 };
 </script>
+
 <style scoped lang="scss">
+@import './DateTime.styles.scss';
+
 .b-form-datepicker {
-  z-index: 1;
+  z-index: auto;
 }
 </style>

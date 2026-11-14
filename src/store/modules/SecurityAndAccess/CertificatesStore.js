@@ -3,6 +3,9 @@ import i18n from '@/i18n';
 import UtcDateTimeMixin from '@/components/Mixins/UtcDateTimeMixin';
 import store from '@/store/';
 
+const ENROLLMENT_URI =
+  '/redfish/v1/CertificateService/CertificateEnrollments/EST';
+
 export const CERTIFICATE_TYPES = [
   {
     type: 'HTTPS Certificate',
@@ -54,12 +57,17 @@ const CertificatesStore = {
   state: {
     allCertificates: [],
     availableUploadTypes: [],
+    enrollmentEnabled: false,
   },
   getters: {
     allCertificates: (state) => state.allCertificates,
     availableUploadTypes: (state) => state.availableUploadTypes,
+    enrollmentEnabled: (state) => state.enrollmentEnabled,
   },
   mutations: {
+    setEnrollmentEnabled(state, enabled) {
+      state.enrollmentEnabled = enabled === true;
+    },
     setCertificates(state, certificates) {
       state.allCertificates = certificates;
     },
@@ -68,6 +76,46 @@ const CertificatesStore = {
     },
   },
   actions: {
+    async getEnrollment({ commit }) {
+      try {
+        const { data } = await api.get(ENROLLMENT_URI);
+        commit('setEnrollmentEnabled', data.Enabled);
+        return data;
+      } catch (error) {
+        commit('setEnrollmentEnabled', false);
+        throw new Error(i18n.t('pageCertificates.enrollment.errorLoad'));
+      }
+    },
+    async saveEnrollment(
+      { commit },
+      { Enabled, Server, Port, Username, Password },
+    ) {
+      try {
+        const payload = {
+          Enabled,
+          Server,
+          Port: Port === null || Port === '' ? '' : String(Port),
+          Username,
+        };
+        if (Password) payload.Password = Password;
+        await api.patch(ENROLLMENT_URI, payload);
+        commit('setEnrollmentEnabled', Enabled);
+        return i18n.t('pageCertificates.enrollment.successSave');
+      } catch (error) {
+        throw new Error(i18n.t('pageCertificates.enrollment.errorSave'));
+      }
+    },
+    async triggerEnrollment() {
+      try {
+        await api.post(
+          `${ENROLLMENT_URI}/Actions/Oem/AmiCertificateEnrollment.TriggerEnroll`,
+          {},
+        );
+        return i18n.t('pageCertificates.enrollment.successTrigger');
+      } catch (error) {
+        throw new Error(i18n.t('pageCertificates.enrollment.errorTrigger'));
+      }
+    },
     async getCertificates({ commit }) {
       return await api
         .get('/redfish/v1/CertificateService/CertificateLocations')
@@ -103,12 +151,12 @@ const CertificatesStore = {
                   Name,
                   ValidNotAfter,
                   ValidNotBefore,
-                  Issuer = {},
-                  Subject = {},
-                  Oem = {},
                   SerialNumber,
                   SignatureAlgorithm,
                 } = data;
+                const Issuer = data.Issuer || {};
+                const Subject = data.Subject || {};
+                const Oem = data.Oem || {};
                 const validFromObj =
                   UtcDateTimeMixin.methods.createDateWithISOString(
                     ValidNotBefore,
@@ -270,13 +318,14 @@ const CertificatesStore = {
       data.OrganizationalUnit = companyUnit;
       data.CommonName = commonName;
       data.KeyPairAlgorithm = keyPairAlgorithm;
-      data.AlternativeNames = alternateName;
 
       if (keyCurveId) data.KeyCurveId = keyCurveId;
       if (keyBitLength) data.KeyBitLength = keyBitLength;
       if (challengePassword) data.ChallengePassword = challengePassword;
       if (contactPerson) data.ContactPerson = contactPerson;
       if (emailAddress) data.Email = emailAddress;
+      if (alternateName && alternateName.length > 0)
+        data.AlternativeNames = alternateName;
 
       return await api
         .post(

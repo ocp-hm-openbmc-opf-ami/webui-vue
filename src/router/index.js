@@ -9,6 +9,7 @@ import store from '../store';
 import routes from './routes';
 import Cookies from 'js-cookie';
 import RuntimeConfig from '@/utilities/RuntimeConfig';
+import { getDefaultLandingRoute } from '@/utilities/DefaultRoute';
 
 Vue.use(VueRouter);
 
@@ -44,6 +45,28 @@ function allowRouterToNavigate(to, next, currentUserRole) {
 }
 
 router.beforeEach((to, from, next) => {
+  // Block user navigation while global processing overlay is active.
+  if (
+    store.getters['global/isProcessingActive'] &&
+    to.fullPath !== from.fullPath
+  ) {
+    next(false);
+    return;
+  }
+
+  // UX only: real 2FA enforcement must be done by the BMC (session restricted until /verify_otp)
+  // Must run before the dashboard prefetch below, whose failure path calls next() unchecked
+  const tfaPending = store.getters['authentication/tfaPending'];
+  const isLoggedIn = store.getters['authentication/isLoggedIn'];
+  if (tfaPending && isLoggedIn) {
+    if (to.path === '/two-factor-authentication') {
+      return next();
+    }
+    if (to.path !== '/login') {
+      return next('/two-factor-authentication');
+    }
+  }
+
   // Skip fetchDashboardData on login page or if not authenticated
   const isLoginPage = to.path === '/login';
   const isFromLoginPage = from.path === '/login';
@@ -72,21 +95,6 @@ router.beforeEach((to, from, next) => {
     return;
   }
 
-  // Check if 2FA verification is pending
-  const tfaPending = store.getters['authentication/tfaPending'];
-  const isLoggedIn = store.getters['authentication/isLoggedIn'];
-
-  // If 2FA is pending and user is trying to access any route except login or 2FA page
-  if (
-    tfaPending &&
-    isLoggedIn &&
-    to.path !== '/two-factor-authentication' &&
-    to.path !== '/login'
-  ) {
-    // Redirect to 2FA verification page
-    return next('/two-factor-authentication');
-  }
-
   if (Cookies.get('XSRF-TOKEN') && to.name === 'login') {
     setTimeout(() => {
       Cookies.set('loginSessionSuccess', 'true', {
@@ -94,7 +102,7 @@ router.beforeEach((to, from, next) => {
         secure: true,
       });
     }, 1500); // change the loginSessionSuccess to false to hide the same session popup when change the router manually to /login
-    return next('/');
+    return next(getDefaultLandingRoute());
   } else {
     setTimeout(() => {
       Cookies.set('loginSessionSuccess', 'false', {
@@ -118,39 +126,37 @@ router.beforeEach((to, from, next) => {
   if (!currentUserRole && store.getters['authentication/isLoggedIn']) {
     // invoke API call to get the role ID
     let username = localStorage.getItem('storedUsername');
-    store.dispatch('authentication/getUserInfo', username).then((response) => {
-      if (response?.Oem?.Ami?.TwoFacEnableStatus != undefined) {
-        if (response?.Oem?.Ami?.TwoFacEnableStatus == 'N/A') {
-          store.commit('authentication/setTfaFeatureEnabled', false);
-        } else {
-          store.commit(
-            'authentication/setTfaEnabled',
-            response?.Oem?.Ami?.TwoFacEnableStatus,
-          );
-          store.commit('authentication/setTfaFeatureEnabled', true);
+    store
+      .dispatch('authentication/getUserInfo', username)
+      .then(async (response) => {
+        const tfaStatus = response?.Oem?.Ami?.TwoFacEnableStatus;
+        if (tfaStatus != undefined) {
+          if (tfaStatus == 'N/A') {
+            store.commit('authentication/setTfaFeatureEnabled', false);
+          } else {
+            store.commit('authentication/setTfaEnabled', tfaStatus);
+            store.commit('authentication/setTfaFeatureEnabled', true);
+          }
         }
-      }
-      if (response.Oem?.Ami?.WebRoleId) {
-        // set role ID
-        store.commit('global/setPrivilege', response.Oem?.Ami?.WebRoleId);
-        // allow the route to continue
-        allowRouterToNavigate(to, next, response.Oem?.Ami?.WebRoleId);
-      } else {
-        // set role ID
-        store.commit(
-          'global/setPrivilege',
-          store.getters['authentication/loginRoleId'] ||
-            localStorage.getItem('loginRoleId'),
-        );
-        // allow the route to continue
-        allowRouterToNavigate(
-          to,
-          next,
-          store.getters['authentication/loginRoleId'] ||
-            localStorage.getItem('loginRoleId'),
-        );
-      }
-    });
+        const isExternalUser =
+          localStorage.getItem('isExternalUser') === 'true' ||
+          !!response?.isRemoteAccount;
+        let roleId = isExternalUser ? null : response?.Oem?.Ami?.WebRoleId;
+        if (!roleId) {
+          roleId =
+            store.getters['authentication/loginRoleId'] ||
+            localStorage.getItem('loginRoleId');
+        }
+        if (!roleId && isExternalUser) {
+          roleId = await store.dispatch('authentication/getRemoteUserRole');
+        }
+        if (roleId) {
+          localStorage.setItem('loginRoleId', roleId);
+        }
+        store.commit('global/setPrivilege', roleId);
+        allowRouterToNavigate(to, next, roleId);
+      })
+      .catch(() => allowRouterToNavigate(to, next, null));
   } else {
     allowRouterToNavigate(to, next, currentUserRole);
   }

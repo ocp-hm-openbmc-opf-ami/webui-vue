@@ -1,52 +1,100 @@
 <template>
-  <div>
-    <b-table
-      responsive="md"
-      hover
-      sticky-header
-      show-empty
-      :fields="MetricsFields"
-      :items="memoryMetricsInfo"
-      :empty-text="$t('global.table.emptyMessage')"
-      head-variant="light"
-    ></b-table>
+  <div class="metrics-container" data-test-id="memoryMetrics-container">
+    <!-- Memory Metrics Table Card -->
+    <div
+      class="metrics-table card"
+      data-test-id="memoryMetrics-card-memoryMetricsInfo"
+    >
+      <div
+        class="table-header"
+        data-test-id="memoryMetrics-header-memoryMetricsInfo"
+      >
+        <div>
+          <span
+            class="table-title"
+            data-test-id="memoryMetrics-title-memoryMetricsInfo"
+          >
+            <icon-info />
+            {{ $t('pageSystemInventory.memoryMetrics.memortMetricsInfo') }}
+          </span>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper">
+        <b-table
+          data-test-id="memoryMetrics-table-memoryMetricsInfo"
+          hover
+          show-empty
+          :busy="$store.getters['global/isLoadingCompleted']"
+          :fields="MetricsFields"
+          :items="memoryMetricsInfo"
+          :empty-text="$t('global.table.emptyMessage')"
+          class="metrics-info-table"
+        >
+          <template #table-busy>
+            <div
+              class="text-center text-secondary my-2"
+              data-test-id="memoryMetrics-text-tableBusy"
+            >
+              <b-spinner class="align-middle"></b-spinner>
+              <strong>{{ $t('global.status.loading') }}</strong>
+            </div>
+          </template>
+        </b-table>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
+import IconInfo from '@carbon/icons-vue/es/information/20';
+
 export default {
+  components: {
+    IconInfo,
+  },
   data() {
     return {
       MetricsFields: [
         {
           key: 'id',
           label: this.$t('pageSystemInventory.memoryMetrics.id'),
+          class: 'text-left',
+          sortable: true,
         },
         {
           key: 'name',
           label: this.$t('pageSystemInventory.memoryMetrics.name'),
+          class: 'text-left',
+          sortable: true,
         },
         {
           key: 'bandwidthPercent',
           label: this.$t('pageSystemInventory.memoryMetrics.bandwidthPercent'),
+          class: 'text-center',
         },
         {
           key: 'blockSizeBytes',
           label: this.$t('pageSystemInventory.memoryMetrics.blockSizeBytes'),
+          class: 'text-center',
         },
         {
-          key: 'blocksWritten',
-          label: this.$t('pageSystemInventory.memoryMetrics.blocksWritten'),
+          key: 'blocBlocksWrittenksRead',
+          label: this.$t(
+            'pageSystemInventory.memoryMetrics.blocBlocksWrittenksRead',
+          ),
+          class: 'text-center',
         },
         {
           key: 'blocksRead',
           label: this.$t('pageSystemInventory.memoryMetrics.blocksRead'),
+          class: 'text-center',
         },
         {
           key: 'addressParityError',
           label: this.$t(
             'pageSystemInventory.memoryMetrics.addressParityError',
           ),
+          class: 'text-center',
         },
         {
           key: 'correctableECCError',
@@ -123,3 +171,5 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" src="./SystemInventory.scss"></style>

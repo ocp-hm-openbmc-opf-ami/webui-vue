@@ -607,13 +607,13 @@ const SystemInventoryStore = {
               SerialNumber: data.SerialNumber || 'NA',
               state: data.Status?.State || 'NA',
               partNumber: data.PartNumber || 'NA',
-              sparePartNumber: data.SparePartNumber,
-              efficiencyPercent: data.EfficiencyRatings[0].EfficiencyPercent
+              sparePartNumber: data?.SparePartNumber || 'NA',
+              efficiencyPercent: data?.EfficiencyRatings[0]?.EfficiencyPercent
                 ? data.EfficiencyRatings[0].EfficiencyPercent
                 : data.EfficiencyRatings[0].EfficiencyPercent === 0 || 0.0
                   ? data.EfficiencyRatings[0].EfficiencyPercent
                   : 'NA',
-              firmwareVersion: data.FirmwareVersion,
+              firmwareVersion: data?.FirmwareVersion || 'NA',
               health: data?.Status?.Health || 'NA',
             };
           });

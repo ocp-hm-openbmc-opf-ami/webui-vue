@@ -1,5 +1,8 @@
 <template>
-  <span :class="['status-icon', status]">
+  <span
+    :class="['status-icon', status]"
+    :data-test-id="testId(`statusIcon-icon-${status || 'secondary'}`)"
+  >
     <icon-info v-if="status === 'info'" />
     <icon-success v-else-if="status === 'success'" />
     <icon-warning v-else-if="status === 'warning'" />
@@ -14,6 +17,7 @@ import IconCheckmark from '@carbon/icons-vue/es/checkmark--filled/20';
 import IconWarning from '@carbon/icons-vue/es/warning--filled/20';
 import IconError from '@carbon/icons-vue/es/error--filled/20';
 import IconMisuse from '@carbon/icons-vue/es/misuse/20';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 export default {
   name: 'StatusIcon',
@@ -24,6 +28,7 @@ export default {
     iconSecondary: IconError,
     iconWarning: IconWarning,
   },
+  mixins: [DataTestIdMixin],
   props: {
     status: {
       type: String,

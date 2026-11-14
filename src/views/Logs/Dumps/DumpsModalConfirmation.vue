@@ -2,36 +2,50 @@
   <b-modal
     id="modal-confirmation"
     ref="modal"
+    data-test-id="dumpsModalConfirmation-modal-initiateSystemDump"
     :title="$t('pageDumps.modal.initiateSystemDump')"
     @hidden="resetForm"
   >
-    <p>
+    <p data-test-id="dumpsModalConfirmation-text-initiateSystemDumpMessage1">
       <strong>
         {{ $t('pageDumps.modal.initiateSystemDumpMessage1') }}
       </strong>
     </p>
-    <p>
+    <p data-test-id="dumpsModalConfirmation-text-initiateSystemDumpMessage2">
       {{ $t('pageDumps.modal.initiateSystemDumpMessage2') }}
     </p>
-    <p>
+    <p data-test-id="dumpsModalConfirmation-text-initiateSystemDumpMessage3">
       <status-icon status="danger" />
       {{ $t('pageDumps.modal.initiateSystemDumpMessage3') }}
     </p>
-    <b-form-checkbox v-model="confirmed" @input="$v.confirmed.$touch()">
+    <b-form-checkbox
+      v-model="confirmed"
+      data-test-id="dumpsModalConfirmation-checkbox-confirmed"
+      @input="$v.confirmed.$touch()"
+    >
       {{ $t('pageDumps.modal.initiateSystemDumpMessage4') }}
     </b-form-checkbox>
     <b-form-invalid-feedback
+      data-test-id="dumpsModalConfirmation-text-confirmedRequired"
       :state="getValidationState($v.confirmed)"
       role="alert"
     >
       {{ $t('global.form.required') }}
     </b-form-invalid-feedback>
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
+      <b-button
+        data-test-id="dumpsModalConfirmation-button-cancel"
+        variant="secondary"
+        @click="cancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
-      <b-button variant="danger" @click="handleSubmit">
+      <b-button
+        data-test-id="dumpsModalConfirmation-button-handleSubmit"
+        variant="danger"
+        @click="handleSubmit"
+      >
         {{ $t('pageDumps.form.initiateDump') }}
       </b-button>
     </template>

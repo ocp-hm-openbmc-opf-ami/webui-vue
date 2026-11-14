@@ -7,156 +7,348 @@
         </template>
       </b-overlay>
     </div>
-    <div class="form-background p-3">
-      <b-form @submit.prevent="onSubmitUpload">
-        <b-row class="choose-images">
-          <b-col v-if="activeFeatureEnabledStatus && !isMultiPartStatus" sm="3">
-            <b-form-checkbox
-              v-model="activeImage"
-              value="fw_active"
-              :disabled="activeImageDisabled || targetSelectedBmcDisabled"
-              data-test-id="firmware-input-activeImage"
-              @change="changeActiveImage"
-            >
-              {{ $t('pageFirmware.form.updateFirmware.activeImage') }}
-            </b-form-checkbox>
-          </b-col>
-          <b-col v-if="bmcBackupEnabledStatus && !isMultiPartStatus" sm="4">
-            <b-form-checkbox
-              v-model="backupImage"
-              value="bmc_bkup"
-              :disabled="activeImageDisabled || targetSelectedBmcDisabled"
-              data-test-id="firmware-input-backupImage"
-              @change="changeBackupImage"
-            >
-              {{ $t('pageFirmware.form.updateFirmware.backupImage') }}
-            </b-form-checkbox>
-          </b-col>
-          <b-col
-            v-if="isPFREnable && recoveryEnabledStatus && !isMultiPartStatus"
-            sm="4"
+    <div class="page-section">
+      <b-card
+        :body-class="isNewMultipart ? 'p-0' : null"
+        data-test-id="firmwareFormUpdate-card-uploadFirmwareImage"
+      >
+        <template #header>
+          <div
+            class="card-header-styled"
+            data-test-id="firmwareFormUpdate-header-uploadFirmwareImage"
           >
-            <b-form-checkbox
-              v-model="recoveryImage"
-              value="fw_recovery"
-              :disabled="activeImageDisabled || targetSelectedBmcDisabled"
-              data-test-id="firmware-input-recoveryImage"
-              @change="changeRecoveryImage"
-            >
-              {{ $t('pageFirmware.form.updateFirmware.recoveryImage') }}
-            </b-form-checkbox>
-          </b-col>
-          <b-col
-            v-if="
-              (targetSelectedOptions.length > 0 && !isMultiPartStatus) ||
-              (isMultiPartStatus && multipartTargetOptions.length > 0)
-            "
-            sm="5"
-          >
-            <b-form-group
-              :label="$t('pageFirmware.form.updateFirmware.imageTarget')"
-              class="m0"
-            >
-              <b-form-select
-                v-model="targetSelected"
-                :options="
-                  isMultiPartStatus
-                    ? multipartTargetOptions
-                    : targetSelectedOptions
-                "
-                :disabled="activeImageDisabled"
-                @change="setTargetSelected(targetSelected)"
-                ><template v-if="!isMultiPartStatus" #first>
-                  <b-form-select-option :value="valuedefault">
-                    {{ $t('pageFirmware.form.updateFirmware.bmcAndBios') }}
-                  </b-form-select-option>
-                </template></b-form-select
+            <div class="d-flex align-items-center">
+              <icon-upload class="mr-2" />
+              <span
+                class="card-header-title"
+                data-test-id="firmwareFormUpdate-title-uploadFirmwareImage"
+                >{{ $t('pageFirmware.uploadFirmwareImage') }}</span
               >
-            </b-form-group>
-          </b-col>
-        </b-row>
-        <b-form-group
-          v-if="isTftpUploadAvailable"
-          :label="$t('pageFirmware.form.updateFirmware.fileSource')"
-          :disabled="isPageDisabled"
-        >
-          <b-form-radio
-            v-model="isWorkstationSelected"
-            :value="true"
-            data-test-id="firmware-input-workstation"
+              <b-icon-question-circle
+                v-if="showHelp"
+                v-b-tooltip.hover
+                :title="$t('pageFirmware.updateFirmwareHelp')"
+                class="card-header-help-icon ml-2"
+                font-scale="0.9"
+                data-test-id="firmwareFormUpdate-icon-updateFirmwareHelp"
+              />
+            </div>
+          </div>
+        </template>
+        <b-card-body :class="isNewMultipart ? 'p-3' : 'p-4'">
+          <b-form
+            data-test-id="firmwareFormUpdate-form-upload"
+            @submit.prevent="onSubmitUpload"
           >
-            {{ $t('pageFirmware.form.updateFirmware.workstation') }}
-          </b-form-radio>
-          <b-form-radio
-            v-model="isWorkstationSelected"
-            :value="false"
-            data-test-id="firmware-input-tftpServer"
-          >
-            {{ $t('pageFirmware.form.updateFirmware.tftpServer') }}
-          </b-form-radio>
-        </b-form-group>
-
-        <!-- Workstation Upload -->
-        <div v-if="isWorkstationSelected" class="workstation-upload-container">
-          <b-form-group
-            :label="$t('pageFirmware.form.updateFirmware.imageFile')"
-            label-for="image-file"
-          >
-            <form-file
-              id="image-file"
-              :disabled="isPageDisabled"
-              :state="getValidationState($v.file)"
-              aria-describedby="image-file-help-block"
-              @input="onFileUpload($event)"
+            <!-- Checkboxes Row -->
+            <div v-if="!isNewMultipart" class="mb-3">
+              <b-row class="choose-images-row">
+                <b-col
+                  v-if="activeFeatureEnabledStatus && !isMultiPartStatus"
+                  cols="auto"
+                >
+                  <b-form-checkbox
+                    v-model="activeImage"
+                    value="fw_active"
+                    :disabled="activeImageDisabled || targetSelectedBmcDisabled"
+                    data-test-id="firmware-input-activeImage"
+                    class="custom-checkbox-large"
+                    @change="changeActiveImage"
+                  >
+                    <span
+                      class="d-flex align-items-center font-weight-bold"
+                      data-test-id="firmwareFormUpdate-label-activeImage"
+                    >
+                      {{ $t('pageFirmware.form.updateFirmware.activeImage') }}
+                      <b-icon-question-circle
+                        v-if="showHelp"
+                        v-b-tooltip.hover
+                        :title="
+                          $t('pageFirmware.form.updateFirmware.activeImageHelp')
+                        "
+                        class="ml-1"
+                        font-scale="0.9"
+                        data-test-id="firmwareFormUpdate-icon-activeImageHelp"
+                      />
+                    </span>
+                  </b-form-checkbox>
+                </b-col>
+                <b-col
+                  v-if="bmcBackupEnabledStatus && !isMultiPartStatus"
+                  cols="auto"
+                >
+                  <b-form-checkbox
+                    v-model="backupImage"
+                    value="bmc_bkup"
+                    :disabled="activeImageDisabled || targetSelectedBmcDisabled"
+                    data-test-id="firmware-input-backupImage"
+                    class="custom-checkbox-large"
+                    @change="changeBackupImage"
+                  >
+                    <span
+                      class="d-flex align-items-center font-weight-bold"
+                      data-test-id="firmwareFormUpdate-label-backupImage"
+                    >
+                      {{ $t('pageFirmware.form.updateFirmware.backupImage') }}
+                      <b-icon-question-circle
+                        v-if="showHelp"
+                        v-b-tooltip.hover
+                        :title="
+                          $t('pageFirmware.form.updateFirmware.backupImageHelp')
+                        "
+                        class="ml-1"
+                        font-scale="0.9"
+                        data-test-id="firmwareFormUpdate-icon-backupImageHelp"
+                      />
+                    </span>
+                  </b-form-checkbox>
+                </b-col>
+                <b-col
+                  v-if="
+                    isPFREnable && recoveryEnabledStatus && !isMultiPartStatus
+                  "
+                  sm="4"
+                >
+                  <b-form-checkbox
+                    v-model="recoveryImage"
+                    value="fw_recovery"
+                    :disabled="activeImageDisabled || targetSelectedBmcDisabled"
+                    data-test-id="firmware-input-recoveryImage"
+                    @change="changeRecoveryImage"
+                  >
+                    {{ $t('pageFirmware.form.updateFirmware.recoveryImage') }}
+                  </b-form-checkbox>
+                </b-col>
+                <b-col
+                  v-if="
+                    (targetSelectedOptions.length > 0 && !isMultiPartStatus) ||
+                    (isMultiPartStatus && multipartTargetOptions.length > 0)
+                  "
+                  sm="4"
+                >
+                  <b-form-group
+                    :label="$t('pageFirmware.form.updateFirmware.fileAddress')"
+                    class="m0"
+                    data-test-id="firmwareFormUpdate-group-fileAddress"
+                  >
+                    <b-form-select
+                      v-model="targetSelected"
+                      data-test-id="firmwareFormUpdate-select-targetSelected"
+                      :options="
+                        isMultiPartStatus
+                          ? multipartTargetOptions
+                          : targetSelectedOptions
+                      "
+                      :disabled="activeImageDisabled"
+                      @change="setTargetSelected(targetSelected)"
+                      ><template v-if="!isMultiPartStatus" #first>
+                        <b-form-select-option :value="valuedefault">
+                          {{
+                            $t('pageFirmware.form.updateFirmware.bmcAndBios')
+                          }}
+                        </b-form-select-option>
+                      </template></b-form-select
+                    >
+                  </b-form-group>
+                </b-col>
+              </b-row>
+            </div>
+            <b-form-group
+              v-if="isNewMultipart"
+              :label="$t('pageFirmware.form.updateFirmware.firmwareInventory')"
+              label-class="font-weight-bold"
+              data-test-id="firmwareFormUpdate-group-firmwareInventory"
             >
-              <template #invalid>
-                <b-form-invalid-feedback role="alert">
+              <b-table
+                :items="firmwareInventory"
+                :fields="inventoryFields"
+                primary-key="location"
+                responsive
+                sticky-header="24rem"
+                show-empty
+                :empty-text="$t('global.table.emptyMessage')"
+                class="firmware-inventory-table"
+                data-test-id="firmwareFormUpdate-table-firmwareInventory"
+              >
+                <template #cell(selected)="{ item }">
+                  <b-form-checkbox
+                    v-model="selectedTargets"
+                    :value="item.location"
+                    :disabled="isPageDisabled || httpPushUriTargetsBusyStatus"
+                    :aria-label="
+                      $t('pageFirmware.form.updateFirmware.selectTarget', {
+                        firmware: item.id,
+                      })
+                    "
+                    aria-describedby="firmware-targets-feedback"
+                    @change="$v.selectedTargets.$touch()"
+                  />
+                </template>
+                <template #cell(version)="{ item }">
+                  <span class="firmware-inventory-version">
+                    {{ item.version || $t('global.status.notAvailable') }}
+                  </span>
+                </template>
+                <template #cell(status)="{ item }">
+                  <span class="text-nowrap">
+                    <status-icon :status="statusIcon(item.status)" />
+                    {{ item.status || $t('global.status.notAvailable') }}
+                  </span>
+                </template>
+              </b-table>
+              <b-form-invalid-feedback
+                id="firmware-targets-feedback"
+                :force-show="getValidationState($v.selectedTargets) === false"
+                role="alert"
+              >
+                {{
+                  $t('pageFirmware.form.updateFirmware.selectTargetsRequired')
+                }}
+              </b-form-invalid-feedback>
+            </b-form-group>
+            <b-form-group
+              v-if="isTftpUploadAvailable && !isNewMultipart"
+              :label="$t('pageFirmware.form.updateFirmware.fileSource')"
+              :disabled="isPageDisabled"
+              data-test-id="firmwareFormUpdate-radioGroup-fileSource"
+            >
+              <b-form-radio
+                v-model="isWorkstationSelected"
+                :value="true"
+                data-test-id="firmware-input-workstation"
+              >
+                {{ $t('pageFirmware.form.updateFirmware.workstation') }}
+              </b-form-radio>
+              <b-form-radio
+                v-model="isWorkstationSelected"
+                :value="false"
+                data-test-id="firmware-input-tftpServer"
+              >
+                {{ $t('pageFirmware.form.updateFirmware.tftpServer') }}
+              </b-form-radio>
+            </b-form-group>
+
+            <!-- Image File Upload -->
+            <div
+              v-if="isWorkstationSelected"
+              class="workstation-upload-container"
+            >
+              <b-form-group
+                :label="$t('pageFirmware.form.updateFirmware.imageFile')"
+                label-for="image-file"
+                data-test-id="firmwareFormUpdate-group-imageFile"
+              >
+                <b-form-text
+                  class="file-help-text mb-2"
+                  data-test-id="firmwareFormUpdate-text-imageFileHelp"
+                >
+                  Firmware image files (.bin, .gz, .tgz, .tar)
+                </b-form-text>
+
+                <div class="custom-file">
+                  <b-form-file
+                    id="image-file"
+                    v-model="file"
+                    data-test-id="firmwareFormUpdate-file-imageFile"
+                    :disabled="isPageDisabled"
+                    :state="getValidationState($v.file)"
+                    aria-describedby="image-file-help-block"
+                    class="custom-file-input"
+                    @input="onFileUpload($event)"
+                  />
+                  <label
+                    for="image-file"
+                    class="custom-file-label"
+                    data-test-id="firmwareFormUpdate-label-imageFileName"
+                  >
+                    {{
+                      file ? file.name : $t('pageBackupAndRestore.chooseFile')
+                    }}
+                  </label>
+                </div>
+
+                <b-form-invalid-feedback
+                  v-if="getValidationState($v.file) === false"
+                  :state="getValidationState($v.file)"
+                  role="alert"
+                >
                   {{ $t('global.form.required') }}
                 </b-form-invalid-feedback>
-              </template>
-            </form-file>
-          </b-form-group>
-        </div>
+              </b-form-group>
+            </div>
+            <!-- TFTP Server Upload -->
+            <b-form-group
+              v-else
+              :label="$t('pageFirmware.form.updateFirmware.imageUpload')"
+              label-for="tftp-image-upload"
+              data-test-id="firmwareFormUpdate-group-imageUpload"
+            >
+              <b-form-text
+                class="file-help-text mb-2"
+                data-test-id="firmwareFormUpdate-text-tftpHelp"
+              >
+                Enter TFTP server file address
+              </b-form-text>
 
-        <!-- TFTP Server Upload -->
-        <template v-else>
-          <b-form-group
-            :label="$t('pageFirmware.form.updateFirmware.fileAddress')"
-            label-for="tftp-address"
-          >
-            <b-form-input
-              id="tftp-address"
-              v-model="tftpFileAddress"
-              type="text"
-              :state="getValidationState($v.tftpFileAddress)"
-              :disabled="isPageDisabled"
-              data-test-id="firmware-input-tftpFileAddress"
-              @input="$v.tftpFileAddress.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              {{ $t('global.form.fieldRequired') }}
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </template>
-        <b-btn
-          data-test-id="firmware-button-startUpdate"
-          type="submit"
-          variant="primary"
-          :disabled="isPageDisabled"
-        >
-          <icon-update />
-          {{ $t('pageFirmware.form.updateFirmware.startUpdate') }}
-        </b-btn>
-      </b-form>
+              <b-form-input
+                id="tftp-address"
+                v-model="tftpFileAddress"
+                type="text"
+                :state="getValidationState($v.tftpFileAddress)"
+                :disabled="isPageDisabled"
+                data-test-id="firmware-input-tftpFileAddress"
+                aria-describedby="tftp-image-upload-help-block"
+                @input="$v.tftpFileAddress.$touch()"
+              />
+
+              <b-form-invalid-feedback
+                v-if="getValidationState($v.tftpFileAddress) === false"
+                role="alert"
+              >
+                {{ $t('global.form.fieldRequired') }}
+              </b-form-invalid-feedback>
+            </b-form-group>
+            <!-- Start Update Button -->
+            <div class="d-flex justify-content-end">
+              <b-btn
+                data-test-id="firmware-button-startUpdate"
+                type="submit"
+                variant="primary"
+                class="start-update-btn-modern"
+                :disabled="isPageDisabled"
+              >
+                <icon-update class="mr-2" />
+                {{ $t('pageFirmware.form.updateFirmware.startUpdate') }}
+                <b-icon-question-circle
+                  v-if="showHelp"
+                  v-b-tooltip.hover
+                  :title="
+                    $t('pageFirmware.form.updateFirmware.startUpdateHelp')
+                  "
+                  class="ml-1"
+                  font-scale="0.9"
+                  data-test-id="firmwareFormUpdate-icon-startUpdateHelp"
+                />
+              </b-btn>
+            </div>
+          </b-form>
+        </b-card-body>
+      </b-card>
     </div>
 
     <!-- Modals -->
     <modal-update-firmware @ok="updateFirmware" />
     <div v-if="isProgress">
-      <b-progress :max="progressMax" show-progress animated>
+      <b-progress
+        :max="progressMax"
+        show-progress
+        animated
+        data-test-id="firmwareFormUpdate-progress-upload"
+      >
         <b-progress-bar
           :value="progressValue"
           :label="`${progressValue}%`"
+          data-test-id="firmwareFormUpdate-progressBar-upload"
         ></b-progress-bar>
       </b-progress>
     </div>
@@ -170,17 +362,26 @@ import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin, { loading } from '@/components/Mixins/LoadingBarMixin';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import UtcDateTimeMixin from '@/components/Mixins/UtcDateTimeMixin';
+import DataFormatterMixin from '@/components/Mixins/DataFormatterMixin';
+import { isFeatureEnabled } from '@/components/Mixins/FeatureMixin';
 import i18n from '@/i18n';
-import FormFile from '@/components/Global/FormFile';
 import ModalUpdateFirmware from './FirmwareModalUpdateFirmware';
 import IconUpdate from '@carbon/icons-vue/es/update-now/20';
+import IconUpload from '@carbon/icons-vue/es/upload/20';
+import StatusIcon from '@/components/Global/StatusIcon';
 import { untar } from 'untar.js';
 import { ungzip } from 'pako';
 const moment = require('moment-timezone');
 
 export default {
-  components: { FormFile, ModalUpdateFirmware, IconUpdate },
-  mixins: [BVToastMixin, LoadingBarMixin, VuelidateMixin, UtcDateTimeMixin],
+  components: { ModalUpdateFirmware, IconUpdate, IconUpload, StatusIcon },
+  mixins: [
+    BVToastMixin,
+    LoadingBarMixin,
+    VuelidateMixin,
+    UtcDateTimeMixin,
+    DataFormatterMixin,
+  ],
   props: {
     isPageDisabled: {
       required: true,
@@ -198,6 +399,10 @@ export default {
     applyTimeFormValue: {
       type: Object,
       default: () => {},
+    },
+    showHelp: {
+      type: Boolean,
+      default: false,
     },
     isMultiPartStatus: {
       type: Boolean,
@@ -235,6 +440,7 @@ export default {
       multipartapplyTimeFormValue: '',
       targetSelected: '',
       targetSelectedOptions: [],
+      selectedTargets: [],
       multipartTargetOptions: [],
       valuedefault: '',
       targetSelectedBmcDisabled: false,
@@ -245,6 +451,40 @@ export default {
     };
   },
   computed: {
+    // PFR (Intel or AMI) keeps the existing single-target multipart flow;
+    // the new multi-target table flow is used only when PFR is disabled.
+    isPfrEnabled() {
+      return (
+        isFeatureEnabled('VUE_APP_ONETREE_INTEL_PFR_ENABLED') ||
+        isFeatureEnabled('VUE_APP_ONETREE_AMI_PFR_ENABLED')
+      );
+    },
+    isNewMultipart() {
+      return this.isMultiPartStatus && !this.isPfrEnabled;
+    },
+    firmwareInventory() {
+      return this.$store.getters['firmware/firmwareInventory'];
+    },
+    inventoryFields() {
+      return [
+        {
+          key: 'selected',
+          label: this.$t('pageFirmware.form.updateFirmware.select'),
+        },
+        {
+          key: 'id',
+          label: this.$t('pageFirmware.form.updateFirmware.firmware'),
+        },
+        {
+          key: 'version',
+          label: this.$t('pageFirmware.form.updateFirmware.version'),
+        },
+        {
+          key: 'status',
+          label: this.$t('pageFirmware.form.updateFirmware.healthStatus'),
+        },
+      ];
+    },
     isTftpUploadAvailable() {
       return this.$store.getters['firmware/isTftpUploadAvailable'];
     },
@@ -279,33 +519,50 @@ export default {
       this.file = null;
       this.multiPartfile = null;
       this.tftpFileAddress = null;
+      if (this.isMultiPartStatus) {
+        this.generateMultipartJson();
+      }
     },
-    // Handle multipart status and auto-generate JSON
     isMultiPartStatus(newVal) {
       if (newVal) {
-        // When multipart is enabled, ensure image target is enabled unless busy
-        this.activeImageDisabled = this.httpPushUriTargetsBusyStatus
-          ? true
-          : false;
-        this.$nextTick(() => {
-          if (
-            this.targetSelected === '' &&
-            this.multipartTargetOptions.length > 0
-          ) {
-            this.targetSelected = this.multipartTargetOptions[0].value;
-          }
+        if (this.isPfrEnabled) {
+          // Legacy (PFR) multipart: ensure image target is enabled unless busy
+          this.activeImageDisabled = this.httpPushUriTargetsBusyStatus
+            ? true
+            : false;
+          this.$nextTick(() => {
+            if (
+              this.targetSelected === '' &&
+              this.multipartTargetOptions.length > 0
+            ) {
+              this.targetSelected = this.multipartTargetOptions[0].value;
+            }
+            this.generateMultipartJson();
+          });
+        } else {
+          this.isWorkstationSelected = true;
+          this.setMultipartTargets();
           this.generateMultipartJson();
-        });
+        }
       } else {
-        // When multipart is disabled, reset to default state
-        this.targetSelected = this.targetSelectedClone;
-        this.setTargetSelected(this.targetSelectedClone);
+        if (this.isPfrEnabled) {
+          // Legacy (PFR) multipart: reset to default single-target state
+          this.targetSelected = this.targetSelectedClone;
+          this.setTargetSelected(this.targetSelectedClone);
+        }
         this.multiPartfile = null;
         this.jsonContent = null;
         this.$emit('multiplePartJsonContent', {});
       }
+      this.$v.$reset();
     },
-    // Watch for target selection changes in multipart mode
+    // New multi-target (non-PFR) selection changes
+    selectedTargets() {
+      if (this.isMultiPartStatus) {
+        this.$nextTick(() => this.generateMultipartJson());
+      }
+    },
+    // Legacy (PFR) single-target selection changes
     targetSelected() {
       if (this.isMultiPartStatus) {
         this.$nextTick(() => this.generateMultipartJson());
@@ -332,6 +589,11 @@ export default {
           return this.isWorkstationSelected && this.isMultiPartStatus;
         }),
       },
+      selectedTargets: {
+        required: requiredIf(function () {
+          return this.isMultiPartStatus && !this.isPfrEnabled;
+        }),
+      },
       tftpFileAddress: {
         required: requiredIf(function () {
           return !this.isWorkstationSelected;
@@ -346,6 +608,19 @@ export default {
     getTimezoneOffset() {
       // Get timezone offset based on BMC's TimeZoneName
       return moment().tz(this.bmcTimeZone).format('Z');
+    },
+    setMultipartTargets() {
+      // Pre-select targets already reported busy by the BMC. The BMC lists
+      // them by id or uri, while selectedTargets holds the location uri.
+      const currentTargets =
+        this.$store.getters['firmware/httpPushUriTargetsValue'] || [];
+      this.selectedTargets = this.firmwareInventory
+        .filter(
+          (firmware) =>
+            currentTargets.includes(firmware.id) ||
+            currentTargets.includes(firmware.location),
+        )
+        .map((firmware) => firmware.location);
     },
     updateFirmwareInit() {
       this.$store.dispatch('firmware/getUpdateServiceSettings').then(() => {
@@ -367,8 +642,9 @@ export default {
           }
           this.multipartTargetOptions.push(options);
         });
-        // Set default target for multipart mode
+        // Legacy (PFR) multipart: set default target
         if (
+          this.isPfrEnabled &&
           this.isMultiPartStatus &&
           this.multipartTargetOptions.length > 0 &&
           !this.targetSelected
@@ -456,21 +732,35 @@ export default {
           'onGetApplyTimeSetValue',
           this.$store.getters['firmware/getApplyTimeSetValue'],
         );
+        // New multi-target (non-PFR) multipart: pre-select targets on load.
+        if (this.isNewMultipart) {
+          this.setMultipartTargets();
+          this.generateMultipartJson();
+        }
       });
     },
     generateMultipartJson() {
       if (!this.isMultiPartStatus) {
         return;
       }
-      const targets = [];
-      // For multipart, use the selected target directly from inventory
-      if (this.targetSelected) {
-        // Use the target directly as it comes from the API - no manual mapping needed
-        const targetUri = `/redfish/v1/UpdateService/FirmwareInventory/${this.targetSelected}`;
-        targets.push(targetUri);
+      let targets;
+      if (this.isPfrEnabled) {
+        // Legacy (PFR) multipart: single target from the dropdown selection.
+        targets = [];
+        if (this.targetSelected) {
+          targets.push(
+            `/redfish/v1/UpdateService/FirmwareInventory/${this.targetSelected}`,
+          );
+        }
+      } else {
+        // New multipart: the targets selected in the inventory table.
+        targets = [...this.selectedTargets];
       }
       const applyTime = this.applyTimeFormValue?.applyTimeMode;
-      if (targets.length > 0) {
+      const isValid = this.isPfrEnabled
+        ? targets.length > 0
+        : targets.length > 0 && applyTime;
+      if (isValid) {
         const jsonContent = {
           Targets: targets,
           '@Redfish.OperationApplyTime': applyTime,
@@ -635,9 +925,20 @@ export default {
         // Generate JSON for multipart before upload
         this.generateMultipartJson();
       }
-      const image = this.isMultiPartStatus
-        ? { UpdateFile: this.file, UpdateParameters: this.multiPartfile }
-        : this.file;
+      let image = this.file;
+      if (this.isMultiPartStatus) {
+        if (this.isPfrEnabled) {
+          // Legacy (PFR) multipart upload body.
+          image = {
+            UpdateFile: this.file,
+            UpdateParameters: this.multiPartfile,
+          };
+        } else {
+          image = new FormData();
+          image.append('UpdateParameters', this.multiPartfile);
+          image.append('UpdateFile', this.file);
+        }
+      }
 
       const multiPartValue = this.isMultiPartStatus;
       this.$store
@@ -745,9 +1046,11 @@ export default {
       }, 300);
     },
     onSubmitUpload() {
+      this.$emit('triggerApplyTimeValidation');
       if (this.isMultiPartStatus) {
+        this.generateMultipartJson();
         this.$v.$touch();
-        if (this.$v.$invalid) return;
+        if (this.$v.$invalid || this.isValidationStatus) return;
         this.$bvModal.show('modal-update-firmware');
       } else if (this.httpPushUriOptions == undefined) {
         this.$v.$touch();
@@ -896,7 +1199,10 @@ export default {
   },
 };
 </script>
-<style>
+
+<style scoped lang="scss">
+@import './Firmware.scss';
+
 .choose-images {
   padding-top: 15px;
   padding-bottom: 25px;
@@ -904,6 +1210,17 @@ export default {
 
 .workstation-upload-container {
   width: 100%;
+}
+
+.firmware-inventory-table {
+  ::v-deep td,
+  ::v-deep th {
+    vertical-align: middle;
+  }
+}
+
+.firmware-inventory-version {
+  overflow-wrap: anywhere;
 }
 
 .upload-files-row {

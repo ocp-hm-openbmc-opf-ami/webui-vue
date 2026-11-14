@@ -1,379 +1,588 @@
 <template>
-  <b-modal id="modal-user" ref="modal" size="lg" @hidden="resetForm">
+  <b-modal
+    id="modal-user"
+    ref="modal"
+    size="lg"
+    modal-class="user-management-modal redesigned"
+    data-test-id="modalUser-modal-user"
+    @hidden="resetForm"
+  >
     <template #modal-title>
-      <template v-if="newUser">
-        {{ $t('pageUserManagement.addUser') }}
-      </template>
-      <template v-else>
-        {{ $t('pageUserManagement.editUser') }}
-      </template>
+      <div class="modal-title-container d-flex align-items-center">
+        <span data-test-id="modalUser-title-modal">{{
+          newUser
+            ? $t('pageUserManagement.addUser')
+            : $t('pageUserManagement.editUser')
+        }}</span>
+        <b-icon-question-circle
+          v-b-tooltip.click
+          :title="$t('pageUserManagement.modal.helpToggle')"
+          data-test-id="modalUser-icon-helpToggle"
+          class="help-toggle-icon ml-2"
+          style="cursor: pointer; vertical-align: middle"
+          @click.stop="showHelp = !showHelp"
+        />
+      </div>
     </template>
+
     <b-form id="form-user" novalidate @submit.prevent="handleSubmit">
-      <b-container>
-        <!-- Manual unlock form control -->
-        <b-row v-if="!newUser && manualUnlockPolicy && user.Locked">
-          <b-col sm="9">
-            <alert :show="true" variant="warning" small>
-              <template v-if="!$v.form.manualUnlock.$dirty">
-                {{ $t('pageUserManagement.modal.accountLocked') }}
-              </template>
-            </alert>
-          </b-col>
-          <b-col sm="3">
-            <input
-              v-model="form.manualUnlock"
-              data-test-id="userManagement-input-manualUnlock"
-              type="hidden"
-              value="false"
-            />
-            <b-button
-              variant="primary"
-              :disabled="$v.form.manualUnlock.$dirty"
-              data-test-id="userManagement-button-manualUnlock"
-              @click="accountUnLock"
+      <div class="redesigned-modal-container">
+        <!-- Manual unlock alert -->
+        <div
+          v-if="!newUser && manualUnlockPolicy && user.Locked"
+          class="unlock-alert-section"
+        >
+          <alert
+            :show="true"
+            variant="warning"
+            small
+            data-test-id="modalUser-alert-accountLocked"
+          >
+            {{ $t('pageUserManagement.modal.accountLocked') }}
+          </alert>
+          <b-button
+            variant="primary"
+            size="sm"
+            data-test-id="userManagement-button-manualUnlock"
+            :disabled="$v.form.manualUnlock.$dirty"
+            @click="accountUnLock"
+          >
+            {{ $t('pageUserManagement.modal.unlock') }}
+          </b-button>
+        </div>
+
+        <!-- Basic Information Section -->
+        <div class="modal-section">
+          <div class="section-header">
+            <icon-information class="section-icon" />
+            <span
+              class="section-title"
+              data-test-id="modalUser-header-basicInformation"
+              >{{ $t('pageUserManagement.modal.basicInformation') }}</span
             >
-              {{ $t('pageUserManagement.modal.unlock') }}
-            </b-button>
-          </b-col>
-        </b-row>
-        <b-row>
-          <!-- first column start-->
-          <b-col lg="4">
-            <b-form-group :label="$t('pageUserManagement.modal.accountStatus')">
-              <b-form-radio
-                v-model="form.status"
-                name="user-status"
-                :value="true"
-                data-test-id="userManagement-radioButton-statusEnabled"
-                @input="$v.form.status.$touch()"
-              >
-                {{ $t('global.status.enabled') }}
-              </b-form-radio>
-              <b-form-radio
-                v-model="form.status"
-                name="user-status"
-                data-test-id="userManagement-radioButton-statusDisabled"
-                :value="false"
-                :disabled="
-                  (!newUser && originalUsername === disabled) ||
-                  globalPrivilege !== 'Administrator' ||
-                  checkDefaultUser()
-                "
-                @input="$v.form.status.$touch()"
-              >
-                {{ $t('global.status.disabled') }}
-              </b-form-radio>
-            </b-form-group>
-            <b-form-group
-              :label="$t('pageUserManagement.modal.passwordChangeRequired')"
-            >
-              <b-form-radio
-                v-model="form.PasswordChangeRequired"
-                name="Password-change-status"
-                :value="true"
-                data-test-id="userManagement-radioButton-statusEnabled"
-                :disabled="
-                  checkDefaultUser() || globalPrivilege !== 'Administrator'
-                "
-                @input="$v.form.PasswordChangeRequired.$touch()"
-              >
-                {{ $t('global.status.enabled') }}
-              </b-form-radio>
-              <b-form-radio
-                v-model="form.PasswordChangeRequired"
-                name="Password-change-status"
-                data-test-id="userManagement-radioButton-statusDisabled"
-                :value="false"
-                :disabled="
-                  checkDefaultUser() || globalPrivilege !== 'Administrator'
-                "
-                @input="$v.form.PasswordChangeRequired.$touch()"
-              >
-                {{ $t('global.status.disabled') }}
-              </b-form-radio>
-            </b-form-group>
-            <b-form-group
-              :label="$t('pageUserManagement.modal.snmpUserEnable')"
-            >
-              <b-form-radio
-                v-model="form.snmpUserEnable"
-                name="snmp-user-enable"
-                :value="true"
-                :disabled="
-                  checkDefaultUser() || globalPrivilege !== 'Administrator'
-                "
-                data-test-id="userManagement-radioButton-snmpUserEnable"
-                @input="$v.form.snmpUserEnable.$touch()"
-              >
-                {{ $t('global.status.enabled') }}
-              </b-form-radio>
-              <b-form-radio
-                v-model="form.snmpUserEnable"
-                name="snmp-user-enable"
-                data-test-id="userManagement-radioButton-snmpUserEnable"
-                :value="false"
-                @input="$v.form.snmpUserEnable.$touch()"
-              >
-                {{ $t('global.status.disabled') }}
-              </b-form-radio>
-            </b-form-group>
-            <b-form-group
-              v-if="!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')"
-              :label="$t('pageUserManagement.modal.vmediaAccess')"
-            >
-              <b-form-radio
-                v-model="form.vmediaAccess"
-                name="vmediaAccess-change-status"
-                :value="true"
-                data-test-id="userManagement-vmediaAccess-statusEnabled"
-                :disabled="
-                  checkDefaultUser() || globalPrivilege !== 'Administrator'
-                "
-                @input="$v.form.vmediaAccess.$touch()"
-              >
-                {{ $t('global.status.enabled') }}
-              </b-form-radio>
-              <b-form-radio
-                v-model="form.vmediaAccess"
-                name="vmediaAccess-change-status"
-                data-test-id="userManagement-vmediaAccess-statusDisabled"
-                :value="false"
-                :disabled="
-                  checkDefaultUser() || globalPrivilege !== 'Administrator'
-                "
-                @input="$v.form.vmediaAccess.$touch()"
-              >
-                {{ $t('global.status.disabled') }}
-              </b-form-radio>
-            </b-form-group>
-          </b-col>
-          <!-- first column End-->
-          <!-- second column start -->
-          <b-col lg="8">
-            <b-row>
-              <b-col lg="6">
-                <b-form-group
-                  :label="$t('pageUserManagement.modal.username')"
-                  label-for="username"
+          </div>
+
+          <div class="section-content">
+            <!-- First Row: Account Status, Username, Privilege -->
+            <div class="three-column-row">
+              <!-- Account Status -->
+              <div class="form-column">
+                <label
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalUser-label-accountStatus"
                 >
-                  <b-form-text id="username-help-block">
-                    {{ $t('pageUserManagement.modal.cannotStartWithANumber') }}
-                    <br />
-                    {{
-                      $t(
-                        'pageUserManagement.modal.noSpecialCharactersExceptUnderscore',
-                      )
-                    }}
-                  </b-form-text>
-                  <b-form-input
-                    id="username"
-                    v-model="form.username"
-                    type="text"
-                    aria-describedby="username-help-block"
-                    data-test-id="userManagement-input-username"
-                    :state="getValidationState($v.form.username)"
+                  <span>{{
+                    $t('pageUserManagement.modal.accountStatus')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageUserManagement.modal.accountStatusHelp')"
+                    data-test-id="modalUser-icon-accountStatusHelp"
+                    class="ml-1"
+                  />
+                </label>
+                <div
+                  class="radio-group-inline"
+                  data-test-id="modalUser-radioGroup-accountStatus"
+                >
+                  <b-form-radio
+                    v-model="form.status"
+                    name="user-status"
+                    :value="true"
+                    class="radio-option-inline"
+                    data-test-id="userManagement-radioButton-statusEnabled"
+                    @input="$v.form.status.$touch()"
+                  >
+                    {{ $t('global.status.enabled') }}
+                  </b-form-radio>
+                  <b-form-radio
+                    v-model="form.status"
+                    name="user-status"
+                    :value="false"
+                    class="radio-option-inline"
+                    data-test-id="userManagement-radioButton-statusDisabled"
                     :disabled="
                       (!newUser && originalUsername === disabled) ||
                       globalPrivilege !== 'Administrator' ||
                       checkDefaultUser()
                     "
-                    autocomplete="new-username"
-                    @input="$v.form.username.$touch()"
-                  />
-                  <b-form-invalid-feedback role="alert">
-                    <template v-if="!$v.form.username.required">
-                      {{ $t('global.form.fieldRequired') }}
-                    </template>
-                    <template v-else-if="!$v.form.username.maxLength">
-                      {{
-                        $t('global.form.lengthMustBeBetween', {
-                          min: 1,
-                          max: 16,
-                        })
-                      }}
-                    </template>
-                    <template v-else-if="!$v.form.username.pattern">
-                      {{ $t('global.form.invalidFormat') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
+                    @input="$v.form.status.$touch()"
+                  >
+                    {{ $t('global.status.disabled') }}
+                  </b-form-radio>
+                </div>
+              </div>
 
-              <b-col :style="changePasswordFieldStyle" lg="6">
-                <b-form-checkbox
-                  v-if="!newUser"
-                  id="changePassword"
-                  v-model="form.changePassword"
-                  :disabled="isCheckboxDisabled(form)"
+              <!-- Username -->
+              <div class="form-column">
+                <label
+                  for="username"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalUser-label-username"
                 >
-                  {{ $t('pageUserManagement.modal.changePassword') }}
-                </b-form-checkbox>
-                <b-form-group
-                  :label="$t('pageUserManagement.modal.userPassword')"
-                  label-for="password"
+                  <span>{{ $t('pageUserManagement.modal.username') }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageUserManagement.modal.usernameHelp')"
+                    data-test-id="modalUser-icon-usernameHelp"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-input
+                  id="username"
+                  v-model="form.username"
+                  type="text"
+                  size="sm"
+                  data-test-id="userManagement-input-username"
+                  :state="getValidationState($v.form.username)"
+                  :disabled="
+                    (!newUser && originalUsername === disabled) ||
+                    globalPrivilege !== 'Administrator' ||
+                    checkDefaultUser()
+                  "
+                  autocomplete="new-username"
+                  @input="$v.form.username.$touch()"
+                />
+                <div
+                  class="form-help-text"
+                  data-test-id="modalUser-text-usernameRules"
                 >
-                  <b-form-text id="password-help-block">
+                  {{ $t('pageUserManagement.modal.cannotStartWithANumber')
+                  }}<br />
+                  {{
+                    $t(
+                      'pageUserManagement.modal.noSpecialCharactersExceptUnderscore',
+                    )
+                  }}
+                </div>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalUser-text-usernameInvalid"
+                >
+                  <template v-if="!$v.form.username.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template v-else-if="!$v.form.username.maxLength">
+                    {{
+                      $t('global.form.lengthMustBeBetween', { min: 1, max: 16 })
+                    }}
+                  </template>
+                  <template v-else-if="!$v.form.username.pattern">
+                    {{ $t('global.form.invalidFormat') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Password Configuration Section -->
+        <div class="modal-section">
+          <div class="section-header">
+            <icon-password class="section-icon" />
+            <span
+              class="section-title"
+              data-test-id="modalUser-header-passwordConfiguration"
+              >{{ $t('pageUserManagement.modal.passwordConfiguration') }}</span
+            >
+          </div>
+
+          <div class="section-content">
+            <!-- Change Password Checkbox (for edit mode) -->
+            <div v-if="!newUser" class="checkbox-row">
+              <b-form-checkbox
+                id="changePassword"
+                v-model="form.changePassword"
+                data-test-id="modalUser-checkbox-changePassword"
+                class="change-password-checkbox"
+                :disabled="isCheckboxDisabled(form)"
+              >
+                {{ $t('pageUserManagement.modal.changePassword') }}
+              </b-form-checkbox>
+            </div>
+
+            <!-- Password Fields Row -->
+            <div class="two-column-row">
+              <!-- User Password -->
+              <div class="form-column">
+                <label
+                  for="password"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalUser-label-userPassword"
+                >
+                  <span>{{ $t('pageUserManagement.modal.userPassword') }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageUserManagement.modal.userPasswordHelp')"
+                    data-test-id="modalUser-icon-userPasswordHelp"
+                    class="ml-1"
+                  />
+                </label>
+                <div class="password-input-wrapper">
+                  <input-password-toggle
+                    data-test-id="modalUser-container-password"
+                  >
+                    <b-form-input
+                      id="password"
+                      v-model="form.password"
+                      type="password"
+                      size="sm"
+                      data-test-id="userManagement-input-password"
+                      :state="getValidationState($v.form.password)"
+                      :disabled="!newUser && !form.changePassword"
+                      autocomplete="new-password"
+                      @input="$v.form.password.$touch()"
+                    />
+                  </input-password-toggle>
+                </div>
+                <div
+                  class="form-help-text"
+                  data-test-id="modalUser-text-passwordLength"
+                >
+                  {{
+                    $t('pageUserManagement.modal.passwordMustBeBetween', {
+                      min: passwordRequirements.minLength,
+                      max: passwordRequirements.maxLength,
+                    })
+                  }}
+                </div>
+                <b-form-invalid-feedback
+                  :state="getValidationState($v.form.password)"
+                  role="alert"
+                  data-test-id="modalUser-text-passwordInvalid"
+                >
+                  <template v-if="!$v.form.password.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template
+                    v-else-if="
+                      !$v.form.password.minLength || !$v.form.password.maxLength
+                    "
+                  >
                     {{
                       $t('pageUserManagement.modal.passwordMustBeBetween', {
                         min: passwordRequirements.minLength,
                         max: passwordRequirements.maxLength,
                       })
                     }}
-                  </b-form-text>
-                  <input-password-toggle>
-                    <b-form-input
-                      id="password"
-                      v-model="form.password"
-                      type="password"
-                      data-test-id="userManagement-input-password"
-                      aria-describedby="password-help-block"
-                      :state="getValidationState($v.form.password)"
-                      class="form-control-with-button"
-                      :style="passwordInputFieldStyle"
-                      :disabled="!newUser && !form.changePassword"
-                      autocomplete="new-password"
-                      @input="$v.form.password.$touch()"
-                    />
-                    <b-form-invalid-feedback role="alert">
-                      <template v-if="!$v.form.password.required">
-                        {{ $t('global.form.fieldRequired') }}
-                      </template>
-                      <template
-                        v-else-if="
-                          !$v.form.password.minLength ||
-                          !$v.form.password.maxLength
-                        "
-                      >
-                        {{
-                          $t('pageUserManagement.modal.passwordMustBeBetween', {
-                            min: passwordRequirements.minLength,
-                            max: passwordRequirements.maxLength,
-                          })
-                        }}
-                      </template>
-                      <template v-else-if="!$v.form.password.pattern">
-                        {{ $t('global.form.invalidFormat') }}
-                      </template>
-                    </b-form-invalid-feedback>
-                  </input-password-toggle>
-                </b-form-group>
-              </b-col>
-            </b-row>
-            <b-row>
-              <!-- <b-col lg="6">
-                <b-form-group
-                  :label="$t('pageUserManagement.modal.privilege')"
-                  label-for="privilege"
-                >
-                  <b-form-select
-                    id="privilege"
-                    v-model="form.privilege"
-                    :options="privilegeTypes"
-                    data-test-id="userManagement-select-privilege"
-                    :state="getValidationState($v.form.privilege)"
-                    :disabled="
-                      (!newUser && originalUsername === 'root') ||
-                      globalPrivilege !== 'Administrator'
-                    "
-                    @input="$v.form.privilege.$touch()"
-                  >
-                    <template #first>
-                      <b-form-select-option :value="null" disabled>
-                        {{ $t('global.form.selectAnOption') }}
-                      </b-form-select-option>
-                    </template>
-                  </b-form-select>
-                  <b-form-invalid-feedback role="alert">
-                    <template v-if="!$v.form.privilege.required">
-                      {{ $t('global.form.fieldRequired') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col> -->
+                  </template>
+                  <template v-else-if="!$v.form.password.pattern">
+                    {{ $t('global.form.invalidFormat') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
 
-              <b-col lg="6">
-                <b-form-group
-                  :label="$t('pageUserManagement.modal.confirmUserPassword')"
-                  label-for="password-confirmation"
+              <!-- Confirm User Password -->
+              <div class="form-column">
+                <label
+                  for="password-confirmation"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalUser-label-confirmUserPassword"
                 >
-                  <input-password-toggle>
+                  <span>{{
+                    $t('pageUserManagement.modal.confirmUserPassword')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="
+                      $t('pageUserManagement.modal.confirmUserPasswordHelp')
+                    "
+                    data-test-id="modalUser-icon-confirmUserPasswordHelp"
+                    class="ml-1"
+                  />
+                </label>
+                <div class="password-input-wrapper">
+                  <input-password-toggle
+                    data-test-id="modalUser-container-passwordConfirmation"
+                  >
                     <b-form-input
                       id="password-confirmation"
                       v-model="form.passwordConfirmation"
-                      data-test-id="userManagement-input-passwordConfirmation"
                       type="password"
+                      size="sm"
+                      data-test-id="userManagement-input-passwordConfirmation"
                       :state="getValidationState($v.form.passwordConfirmation)"
-                      class="form-control-with-button"
                       :disabled="!newUser && !form.changePassword"
                       autocomplete="new-password"
                       @input="$v.form.passwordConfirmation.$touch()"
                     />
-                    <b-form-invalid-feedback role="alert">
-                      <template v-if="!$v.form.passwordConfirmation.required">
-                        {{ $t('global.form.fieldRequired') }}
-                      </template>
-                      <template
-                        v-else-if="
-                          !$v.form.passwordConfirmation.minLength ||
-                          !$v.form.passwordConfirmation.maxLength
-                        "
-                      >
-                        {{
-                          $t('pageUserManagement.modal.passwordMustBeBetween', {
-                            min: passwordRequirements.minLength,
-                            max: passwordRequirements.maxLength,
-                          })
-                        }}
-                      </template>
-                      <template
-                        v-else-if="!$v.form.passwordConfirmation.sameAsPassword"
-                      >
-                        {{ $t('pageUserManagement.modal.passwordsDoNotMatch') }}
-                      </template>
-                    </b-form-invalid-feedback>
                   </input-password-toggle>
-                </b-form-group>
-              </b-col>
-            </b-row>
-            <b-row>
-              <b-col lg="6">
-                <b-form-group
-                  :label="$t('pageUserManagement.modal.email')"
-                  label-for="email"
+                </div>
+                <b-form-invalid-feedback
+                  :state="getValidationState($v.form.passwordConfirmation)"
+                  role="alert"
+                  data-test-id="modalUser-text-passwordConfirmationInvalid"
                 >
-                  <b-form-text id="email-help-block">
-                    {{ $t('pageUserManagement.modal.emailOptional') }}
-                  </b-form-text>
-                  <b-form-input
-                    id="email"
-                    v-model="form.email"
-                    type="email"
-                    data-test-id="userManagement-input-email"
-                    aria-describedby="email-help-block"
-                    :state="getValidationState($v.form.email)"
-                    autocomplete="email"
-                    @input="$v.form.email.$touch()"
+                  <template v-if="!$v.form.passwordConfirmation.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template
+                    v-else-if="
+                      !$v.form.passwordConfirmation.minLength ||
+                      !$v.form.passwordConfirmation.maxLength
+                    "
+                  >
+                    {{
+                      $t('pageUserManagement.modal.passwordMustBeBetween', {
+                        min: passwordRequirements.minLength,
+                        max: passwordRequirements.maxLength,
+                      })
+                    }}
+                  </template>
+                  <template
+                    v-else-if="!$v.form.passwordConfirmation.sameAsPassword"
+                  >
+                    {{ $t('pageUserManagement.modal.passwordsDoNotMatch') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+
+            <!-- Email Row -->
+            <div class="single-column-row">
+              <div class="form-column">
+                <label
+                  for="email"
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalUser-label-email"
+                >
+                  <span>{{ $t('pageUserManagement.modal.email') }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageUserManagement.modal.emailHelp')"
+                    data-test-id="modalUser-icon-emailHelp"
+                    class="ml-1"
                   />
-                  <b-form-invalid-feedback role="alert">
-                    <template v-if="!$v.form.email.email">
-                      {{ $t('pageUserManagement.modal.invalidEmailFormat') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
-            </b-row>
-            <b-row v-if="form.snmpUserEnable">
-              <b-col lg="6">
-                <b-form-group
-                  :label="$t('pageUserManagement.modal.encryption')"
-                  label-for="encryption"
+                </label>
+                <b-form-input
+                  id="email"
+                  v-model="form.email"
+                  type="email"
+                  data-test-id="userManagement-input-email"
+                  aria-describedby="email-help-block"
+                  :state="getValidationState($v.form.email)"
+                  autocomplete="email"
+                  @input="$v.form.email.$touch()"
+                />
+                <div
+                  class="form-help-text"
+                  data-test-id="modalUser-text-emailOptional"
                 >
+                  {{ $t('pageUserManagement.modal.emailOptional') }}
+                </div>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalUser-text-emailInvalid"
+                >
+                  <template v-if="!$v.form.email.email">
+                    {{ $t('pageUserManagement.modal.invalidEmailFormat') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Settings Section -->
+        <div class="modal-section">
+          <div class="section-header">
+            <icon-settings class="section-icon" />
+            <span
+              class="section-title"
+              data-test-id="modalUser-header-userSettings"
+              >{{ $t('pageUserManagement.modal.userSettings') }}</span
+            >
+          </div>
+
+          <div class="section-content">
+            <!-- Settings Row -->
+            <div class="three-column-row settings-row">
+              <!-- Password Change Required -->
+              <div class="form-column">
+                <label
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalUser-label-passwordChangeRequired"
+                >
+                  <span>{{
+                    $t('pageUserManagement.modal.passwordChangeRequired')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="
+                      $t('pageUserManagement.modal.passwordChangeRequiredHelp')
+                    "
+                    data-test-id="modalUser-icon-passwordChangeRequiredHelp"
+                    class="ml-1"
+                  />
+                </label>
+                <div
+                  class="radio-group-inline"
+                  data-test-id="modalUser-radioGroup-passwordChangeRequired"
+                >
+                  <b-form-radio
+                    v-model="form.PasswordChangeRequired"
+                    name="password-change-status"
+                    :value="true"
+                    class="radio-option-inline"
+                    data-test-id="userManagement-radioButton-passwordChangeRequiredEnabled"
+                    :disabled="
+                      checkDefaultUser() || globalPrivilege !== 'Administrator'
+                    "
+                    @input="$v.form.PasswordChangeRequired.$touch()"
+                  >
+                    {{ $t('global.status.enabled') }}
+                  </b-form-radio>
+                  <b-form-radio
+                    v-model="form.PasswordChangeRequired"
+                    name="password-change-status"
+                    :value="false"
+                    class="radio-option-inline"
+                    data-test-id="userManagement-radioButton-passwordChangeRequiredDisabled"
+                    :disabled="
+                      checkDefaultUser() || globalPrivilege !== 'Administrator'
+                    "
+                    @input="$v.form.PasswordChangeRequired.$touch()"
+                  >
+                    {{ $t('global.status.disabled') }}
+                  </b-form-radio>
+                </div>
+              </div>
+
+              <!-- VMedia Access -->
+              <div
+                v-if="!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')"
+                class="form-column"
+              >
+                <label
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalUser-label-vmediaAccess"
+                >
+                  <span>{{ $t('pageUserManagement.modal.vmediaAccess') }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageUserManagement.modal.vmediaAccessHelp')"
+                    data-test-id="modalUser-icon-vmediaAccessHelp"
+                    class="ml-1"
+                  />
+                </label>
+                <div
+                  class="radio-group-inline"
+                  data-test-id="modalUser-radioGroup-vmediaAccess"
+                >
+                  <b-form-radio
+                    v-model="form.vmediaAccess"
+                    name="vmedia-access"
+                    :value="true"
+                    class="radio-option-inline"
+                    data-test-id="userManagement-vmediaAccess-statusEnabled"
+                    :disabled="
+                      checkDefaultUser() || globalPrivilege !== 'Administrator'
+                    "
+                    @input="$v.form.vmediaAccess.$touch()"
+                  >
+                    {{ $t('global.status.enabled') }}
+                  </b-form-radio>
+                  <b-form-radio
+                    v-model="form.vmediaAccess"
+                    name="vmedia-access"
+                    :value="false"
+                    class="radio-option-inline"
+                    data-test-id="userManagement-vmediaAccess-statusDisabled"
+                    :disabled="
+                      checkDefaultUser() || globalPrivilege !== 'Administrator'
+                    "
+                    @input="$v.form.vmediaAccess.$touch()"
+                  >
+                    {{ $t('global.status.disabled') }}
+                  </b-form-radio>
+                </div>
+              </div>
+
+              <!-- Enable SNMP User -->
+              <div class="form-column">
+                <label
+                  class="form-label d-flex align-items-center"
+                  data-test-id="modalUser-label-snmpUserEnable"
+                >
+                  <span>{{
+                    $t('pageUserManagement.modal.snmpUserEnable')
+                  }}</span>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageUserManagement.modal.snmpUserEnableHelp')"
+                    data-test-id="modalUser-icon-snmpUserEnableHelp"
+                    class="ml-1"
+                  />
+                </label>
+                <div
+                  class="radio-group-inline"
+                  data-test-id="modalUser-radioGroup-snmpUserEnable"
+                >
+                  <b-form-radio
+                    v-model="form.snmpUserEnable"
+                    name="snmp-user-enable"
+                    :value="true"
+                    class="radio-option-inline"
+                    data-test-id="userManagement-radioButton-snmpUserEnable"
+                    :disabled="
+                      checkDefaultUser() || globalPrivilege !== 'Administrator'
+                    "
+                    @input="$v.form.snmpUserEnable.$touch()"
+                  >
+                    {{ $t('global.status.enabled') }}
+                  </b-form-radio>
+                  <b-form-radio
+                    v-model="form.snmpUserEnable"
+                    name="snmp-user-enable"
+                    :value="false"
+                    class="radio-option-inline"
+                    data-test-id="userManagement-radioButton-snmpUserDisable"
+                    :disabled="
+                      checkDefaultUser() || globalPrivilege !== 'Administrator'
+                    "
+                    @input="$v.form.snmpUserEnable.$touch()"
+                  >
+                    {{ $t('global.status.disabled') }}
+                  </b-form-radio>
+                </div>
+              </div>
+            </div>
+
+            <!-- SNMP Configuration (conditional) -->
+            <div v-if="form.snmpUserEnable" class="snmp-config-section">
+              <div class="three-column-row">
+                <!-- Encryption -->
+                <div class="form-column">
+                  <label
+                    for="encryption"
+                    class="form-label d-flex align-items-center"
+                    data-test-id="modalUser-label-encryption"
+                  >
+                    <span>{{ $t('pageUserManagement.modal.encryption') }}</span>
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="$t('pageUserManagement.modal.encryptionHelp')"
+                      data-test-id="modalUser-icon-encryptionHelp"
+                      class="ml-1"
+                    />
+                  </label>
                   <b-form-select
                     id="encryption"
                     v-model="form.encryption"
                     :options="encryptionType"
+                    size="sm"
                     data-test-id="userManagement-input-encryption"
                     :state="getValidationState($v.form.encryption)"
+                    :disabled="globalPrivilege !== 'Administrator'"
                     @input="$v.form.encryption.$touch()"
                   >
                     <template #first>
@@ -382,52 +591,40 @@
                       </b-form-select-option>
                     </template>
                   </b-form-select>
-                  <b-form-invalid-feedback role="alert">
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="modalUser-text-encryptionInvalid"
+                  >
                     <template v-if="!$v.form.encryption.required">
                       {{ $t('global.form.fieldRequired') }}
                     </template>
                   </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
-              <b-col lg="6">
-                <b-form-group
-                  :label="$t('pageUserManagement.modal.readWritePermission')"
-                  label-for="readWritePermission"
-                >
-                  <b-form-select
-                    id="readWritePermission"
-                    v-model="form.readWritePermission"
-                    :options="readWritePermissionType"
-                    data-test-id="userManagement-input-readWritePermission"
-                    :state="getValidationState($v.form.readWritePermission)"
-                    @input="$v.form.readWritePermission.$touch()"
+                </div>
+
+                <!-- Algorithm -->
+                <div class="form-column">
+                  <label
+                    for="algorithm"
+                    class="form-label d-flex align-items-center"
+                    data-test-id="modalUser-label-algorithm"
                   >
-                    <template #first>
-                      <b-form-select-option :value="null" disabled>
-                        {{ $t('global.form.selectAnOption') }}
-                      </b-form-select-option>
-                    </template>
-                  </b-form-select>
-                  <b-form-invalid-feedback role="alert">
-                    <template v-if="!$v.form.readWritePermission.required">
-                      {{ $t('global.form.fieldRequired') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
-            </b-row>
-            <b-row v-if="form.snmpUserEnable">
-              <b-col lg="6">
-                <b-form-group
-                  :label="$t('pageUserManagement.modal.algorithm')"
-                  label-for="algorithm"
-                >
+                    <span>{{ $t('pageUserManagement.modal.algorithm') }}</span>
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="$t('pageUserManagement.modal.algorithmHelp')"
+                      data-test-id="modalUser-icon-algorithmHelp"
+                      class="ml-1"
+                    />
+                  </label>
                   <b-form-select
                     id="algorithm"
                     v-model="form.algorithm"
                     :options="algorithmType"
+                    size="sm"
                     data-test-id="userManagement-input-algorithm"
                     :state="getValidationState($v.form.algorithm)"
+                    :disabled="globalPrivilege !== 'Administrator'"
                     @input="$v.form.algorithm.$touch()"
                   >
                     <template #first>
@@ -436,119 +633,197 @@
                       </b-form-select-option>
                     </template>
                   </b-form-select>
-                  <b-form-invalid-feedback role="alert">
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="modalUser-text-algorithmInvalid"
+                  >
                     <template v-if="!$v.form.algorithm.required">
                       {{ $t('global.form.fieldRequired') }}
                     </template>
                   </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
-            </b-row>
-            <b-row>
-              <!-- <b-col lg="6">
-                <b-form-checkbox
-                  :id="'channelAccess' + index"
-                  v-model="form.channelAccess[index]"
-                >
-                  {{ $t('pageUserManagement.modal.channel') }}
-                  {{ channelListAccess }}
-                </b-form-checkbox>
-              </b-col> -->
-              <b-col
+                </div>
+
+                <!-- Read/Write Permission -->
+                <div class="form-column">
+                  <label
+                    for="readWritePermission"
+                    class="form-label d-flex align-items-center"
+                    data-test-id="modalUser-label-readWritePermission"
+                  >
+                    <span>{{
+                      $t('pageUserManagement.modal.readWritePermission')
+                    }}</span>
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="
+                        $t('pageUserManagement.modal.readWritePermissionHelp')
+                      "
+                      data-test-id="modalUser-icon-readWritePermissionHelp"
+                      class="ml-1"
+                    />
+                  </label>
+                  <b-form-select
+                    id="readWritePermission"
+                    v-model="form.readWritePermission"
+                    :options="readWritePermissionType"
+                    size="sm"
+                    data-test-id="userManagement-input-readWritePermission"
+                    :state="getValidationState($v.form.readWritePermission)"
+                    :disabled="globalPrivilege !== 'Administrator'"
+                    @input="$v.form.readWritePermission.$touch()"
+                  >
+                  </b-form-select>
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="modalUser-text-readWritePermissionInvalid"
+                  >
+                    <template v-if="!$v.form.readWritePermission.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Channel Privileges Section -->
+        <div
+          v-if="networkChannelList && networkChannelList.length"
+          class="modal-section"
+        >
+          <div class="section-header">
+            <icon-lock class="section-icon" />
+            <span
+              class="section-title"
+              data-test-id="modalUser-header-channelPrivileges"
+              >{{ $t('pageUserManagement.modal.channelPrivileges') }}</span
+            >
+            <b-icon-question-circle
+              v-if="showHelp"
+              v-b-tooltip.hover
+              :title="$t('pageUserManagement.modal.channelPrivilegesHelp')"
+              data-test-id="modalUser-icon-channelPrivilegesHelp"
+              class="ml-1"
+            />
+          </div>
+
+          <div class="section-content">
+            <div class="channel-privileges-grid">
+              <div
                 v-for="(channelListAccess, index) in networkChannelList"
                 :key="index"
-                lg="6"
+                class="channel-privilege-item"
               >
-                <b-form-checkbox
-                  :id="'channelAccess' + index"
-                  v-model="form.channelAccess[index]"
-                  :disabled="
-                    (!newUser && checkDefaultUser()) ||
-                    globalPrivilege !== 'Administrator'
-                  "
-                >
-                  {{
-                    $t('pageUserManagement.modal.privilege') +
-                    '(' +
-                    $t('pageUserManagement.modal.channel') +
-                    ' ' +
-                    channelListAccess.ChannelId +
-                    ')'
-                  }}
-                </b-form-checkbox>
-                <b-form-group label="" label-for="privilege">
-                  <b-form-select
-                    :id="'channelList_' + index"
-                    v-model="form.channelList[index]"
-                    :options="privilegeTypes"
-                    :state="
-                      $v.form.channelList.$each &&
-                      $v.form.channelList.$each[index]
-                        ? getValidationState($v.form.channelList.$each[index])
-                        : null
-                    "
-                    data-test-id="userManagement-select-channelList"
+                <div class="d-flex align-items-center mb-2">
+                  <b-form-checkbox
+                    :id="'channelAccess' + index"
+                    v-model="form.channelAccess[index]"
+                    :data-test-id="`modalUser-checkbox-index-${index}`"
                     :disabled="
                       (!newUser && checkDefaultUser()) ||
                       globalPrivilege !== 'Administrator'
                     "
-                    @input="
+                    class="channel-checkbox"
+                  >
+                    {{ $t('pageUserManagement.modal.privilege') }}
+                    ({{ $t('pageUserManagement.modal.channel') }}
+                    {{ channelListAccess.ChannelId }})
+                  </b-form-checkbox>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageUserManagement.modal.channelPrivilegeHelp')"
+                    :data-test-id="`modalUser-icon-channelPrivilegeHelp-${index}`"
+                    class="ml-1"
+                  />
+                </div>
+                <b-form-select
+                  :id="'channelList_' + index"
+                  v-model="form.channelList[index]"
+                  :options="privilegeTypes"
+                  size="sm"
+                  :state="
+                    $v.form.channelList.$each &&
+                    $v.form.channelList.$each[index]
+                      ? getValidationState($v.form.channelList.$each[index])
+                      : null
+                  "
+                  :data-test-id="`userManagement-select-channelList-${index}`"
+                  :disabled="
+                    (!newUser && checkDefaultUser()) ||
+                    globalPrivilege !== 'Administrator'
+                  "
+                  class="channel-privilege-select"
+                  @input="
+                    $v.form.channelList.$each &&
+                    $v.form.channelList.$each[index]
+                      ? $v.form.channelList.$each[index].$touch()
+                      : ''
+                  "
+                >
+                  <template #first>
+                    <b-form-select-option :value="null" disabled>
+                      {{ $t('global.form.selectAnOption') }}
+                    </b-form-select-option>
+                  </template>
+                </b-form-select>
+                <b-form-invalid-feedback
+                  role="alert"
+                  :data-test-id="`modalUser-text-channelListInvalid-${index}`"
+                >
+                  <template
+                    v-if="
                       $v.form.channelList.$each &&
-                      $v.form.channelList.$each[index]
-                        ? $v.form.channelList.$each[index].$touch()
-                        : ''
+                      $v.form.channelList.$each[index] &&
+                      !$v.form.channelList.$each[index].required
                     "
                   >
-                  </b-form-select>
-                  <b-form-invalid-feedback role="alert">
-                    <template
-                      v-if="
-                        $v.form.channelList.$each &&
-                        $v.form.channelList.$each[index] &&
-                        !$v.form.channelList.$each[index].required
-                      "
-                    >
-                      {{ $t('global.form.fieldRequired') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
-            </b-row>
-          </b-col>
-          <!-- second column End -->
-        </b-row>
-      </b-container>
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </b-form>
+
     <template #modal-footer="{ cancel }">
-      <b-button
-        variant="secondary"
-        data-test-id="userManagement-button-cancel"
-        @click="cancel()"
-      >
-        <icon-cancel />
-        {{ $t('global.action.cancel') }}
-      </b-button>
-      <b-button
-        form="form-user"
-        data-test-id="userManagement-button-submit"
-        type="submit"
-        variant="primary"
-        @click="onOk"
-      >
-        <template v-if="newUser">
-          <icon-add />
-          {{ $t('pageUserManagement.addUser') }}
-        </template>
-        <template v-else>
-          <icon-save />
-          {{ $t('global.action.save') }}
-        </template>
-      </b-button>
+      <div class="redesigned-modal-footer">
+        <b-button
+          variant="secondary"
+          data-test-id="userManagement-button-cancel"
+          @click="cancel()"
+        >
+          <icon-cancel />
+          {{ $t('global.action.cancel') }}
+        </b-button>
+        <b-button
+          form="form-user"
+          data-test-id="userManagement-button-submit"
+          type="submit"
+          variant="primary"
+          :disabled="globalPrivilege !== 'Administrator'"
+          @click="onOk"
+        >
+          <template v-if="newUser">
+            <icon-add />
+            {{ $t('pageUserManagement.addUser') }}
+          </template>
+          <template v-else>
+            <icon-save />
+            {{ $t('global.action.save') }}
+          </template>
+        </b-button>
+      </div>
     </template>
   </b-modal>
 </template>
 
 <script>
+import { BIconQuestionCircle } from 'bootstrap-vue';
 import {
   required,
   maxLength,
@@ -566,9 +841,24 @@ import IconSave from '@carbon/icons-vue/es/save/20';
 import IconCancel from '@carbon/icons-vue/es/rule--cancelled/20';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
 import FeatureMixin from '@/components/Mixins/FeatureMixin';
+import IconInformation from '@carbon/icons-vue/es/information/20';
+import IconPassword from '@carbon/icons-vue/es/password/20';
+import IconSettings from '@carbon/icons-vue/es/settings/20';
+import IconLock from '@carbon/icons-vue/es/locked/20';
 
 export default {
-  components: { Alert, InputPasswordToggle, IconSave, IconCancel, IconAdd },
+  components: {
+    Alert,
+    InputPasswordToggle,
+    IconSave,
+    IconCancel,
+    IconAdd,
+    IconInformation,
+    IconPassword,
+    IconSettings,
+    IconLock,
+    BIconQuestionCircle,
+  },
   mixins: [VuelidateMixin, BVToastMixin, FeatureMixin],
   props: {
     user: {
@@ -582,6 +872,7 @@ export default {
   },
   data() {
     return {
+      showHelp: false,
       originalUsername: '',
       form: {
         status: true,
@@ -683,6 +974,7 @@ export default {
       this.originalUsername = value.username;
       this.form.username = value.username;
       this.form.status = value.Enabled;
+      this.form.privilege = value.privilege;
       this.form.PasswordChangeRequired = value.PasswordChangeRequired;
       this.form.vmediaAccess = value.AccountTypes
         ? value.AccountTypes.includes('VirtualMedia')
@@ -738,6 +1030,7 @@ export default {
           maxLength: maxLength(16),
           pattern: helpers.regex('pattern', /^[a-zA-Z_][a-zA-Z_0-9]*$/),
         },
+        privilege: {},
         password: {
           required: requiredIf(function () {
             return (
@@ -849,6 +1142,7 @@ export default {
         if (this.$v.$invalid || this.privilegeValidation()) return;
         userData.username = this.form.username;
         userData.status = this.form.status;
+        userData.privilege = this.form.privilege;
         userData.PasswordChangeRequired = this.form.PasswordChangeRequired;
         userData.accountTypes = this.dynamicAccountTypes;
         userData.password = this.form.password;
@@ -868,6 +1162,9 @@ export default {
         }
         if (this.$v.form.username.$dirty) {
           userData.username = this.form.username;
+        }
+        if (this.$v.form.privilege.$dirty) {
+          userData.privilege = this.form.privilege;
         }
         if (this.$v.form.PasswordChangeRequired.$dirty) {
           userData.PasswordChangeRequired = this.form.PasswordChangeRequired;
@@ -923,6 +1220,7 @@ export default {
       this.form.originalUsername = '';
       this.form.status = true;
       this.form.username = '';
+      this.form.privilege = null;
       this.form.PasswordChangeRequired = false;
       this.form.vmediaAccess = true;
       this.form.password = '';
@@ -1000,8 +1298,7 @@ export default {
   },
 };
 </script>
-<style scoped>
-.form-change-password {
-  transform: translateY(-4px);
-}
+
+<style lang="scss" scoped>
+@import './UserManagement.scss';
 </style>

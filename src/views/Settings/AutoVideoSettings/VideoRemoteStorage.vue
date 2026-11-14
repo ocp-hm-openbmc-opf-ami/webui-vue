@@ -1,41 +1,155 @@
-<template>
-  <div>
-    <page-section>
-      <b-row>
-        <b-col xl="6">
-          <b-row>
-            <b-col sm="6">
-              <b-form-group>
-                <b-form-checkbox
-                  v-model="videoRemote.RecordToRemote"
-                  :disabled="isButtonDisable"
+﻿<template>
+  <div class="video-remote-container">
+    <div
+      class="video-remote-card"
+      data-test-id="videoRemoteStorage-card-videoRemote"
+    >
+      <div class="video-remote-card-header">
+        <h3
+          class="video-remote-card-title"
+          data-test-id="videoRemoteStorage-text-title"
+        >
+          <icon-cloud />
+          {{ $t('pageVideo.videoRemote') }}
+        </h3>
+      </div>
+      <div class="video-remote-card-body">
+        <!-- Enable Remote Recording -->
+        <div class="remote-enable-section d-flex justify-content-between">
+          <label
+            class="remote-enable-label d-flex align-items-center"
+            data-test-id="videoRemoteStorage-label-recordVideotoRemoteServer"
+          >
+            {{ $t('pageVideo.videoRemoteSettings.recordVideotoRemoteServer') }}
+            <b-icon-question-circle
+              v-if="showHelp"
+              v-b-tooltip.hover
+              :title="
+                $t(
+                  'pageVideo.videoRemoteSettings.recordVideoToRemoteServerHelp',
+                )
+              "
+              class="help-icon ml-2"
+              data-test-id="videoRemoteStorage-icon-recordVideoToRemoteServerHelp"
+            />
+
+            <b-form-checkbox
+              v-model="videoRemote.RecordToRemote"
+              data-test-id="videoRemoteStorage-checkbox-RecordToRemote"
+              switch
+              class="form-check-switch ml-2"
+              :disabled="isButtonDisable"
+            >
+              <span
+                v-if="videoRemote.RecordToRemote"
+                class="text-success font-weight-bold"
+                data-test-id="videoRemoteStorage-status-recordToRemoteEnabled"
+              >
+                {{ $t('global.status.enabled') }}
+              </span>
+              <span
+                v-else
+                class="text-muted"
+                data-test-id="videoRemoteStorage-status-recordToRemoteDisabled"
+              >
+                {{ $t('global.status.disabled') }}
+              </span>
+            </b-form-checkbox>
+          </label>
+          <!-- Share Type Configuration -->
+          <div class="d-flex justify-content-between">
+            <label
+              class="remote-enable-label mt-2 d-flex align-items-center"
+              data-test-id="videoRemoteStorage-label-videoRemoteShareType"
+            >
+              <icon-share />
+              {{ $t('pageVideo.videoRemoteSettings.videoRemoteShareType') }}
+              <b-icon-question-circle
+                v-if="showHelp"
+                v-b-tooltip.hover
+                :title="
+                  $t('pageVideo.videoRemoteSettings.videoRemoteShareTypeHelp')
+                "
+                class="help-icon ml-2"
+                data-test-id="videoRemoteStorage-icon-videoRemoteShareTypeHelp"
+              />
+            </label>
+            <div class="share-type-options">
+              <b-form-radio-group
+                v-model="videoRemote.ShareType"
+                data-test-id="videoRemoteStorage-radioGroup-shareType"
+                :disabled="isButtonDisable || !videoRemote.RecordToRemote"
+                class="d-flex align-items-center mt-2"
+              >
+                <b-form-radio
+                  value="nfs"
+                  data-test-id="video-videoRemoteSettings-sharetype-nfs"
+                  class="mr-3"
+                >
+                  {{ $t('pageVideo.videoRemoteSettings.nfs') }}
+                </b-form-radio>
+                <b-form-radio
+                  value="cifs"
+                  data-test-id="video-videoRemoteSettings-sharetype-cifs"
+                >
+                  {{ $t('pageVideo.videoRemoteSettings.cifs') }}
+                </b-form-radio>
+              </b-form-radio-group>
+            </div>
+          </div>
+        </div>
+
+        <div class="remote-settings-grid">
+          <div class="row">
+            <!-- Maximum Dumps -->
+            <div class="col-lg-3">
+              <div
+                class="remote-setting-item"
+                :class="{ disabled: !videoRemote.RecordToRemote }"
+              >
+                <label
+                  class="remote-setting-label d-flex align-items-center"
+                  data-test-id="videoRemoteStorage-label-videoRemoteMaximumDumps"
                 >
                   {{
-                    $t(
-                      'pageVideo.videoRemoteSettings.recordVideotoRemoteServer',
-                    )
+                    $t('pageVideo.videoRemoteSettings.videoRemoteMaximumDumps')
                   }}
-                </b-form-checkbox>
-              </b-form-group>
-            </b-col>
-          </b-row>
-          <b-row>
-            <b-col sm="6">
-              <b-form-group
-                :label="
-                  $t('pageVideo.videoRemoteSettings.videoRemoteMaximumDumps')
-                "
-                label-for="videoRemoteMaximumDumps"
-              >
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="
+                      $t(
+                        'pageVideo.videoRemoteSettings.videoRemoteMaximumDumpsHelp',
+                      )
+                    "
+                    class="help-icon ml-2"
+                    data-test-id="videoRemoteStorage-icon-videoRemoteMaximumDumpsHelp"
+                  />
+                </label>
                 <b-form-input
                   id="videoRemoteMaximumDumps"
                   v-model="videoRemote.MaxDumps"
-                  :disabled="!videoRemote.RecordToRemote"
+                  data-test-id="videoRemoteStorage-input-videoRemoteMaximumDumps"
                   type="number"
-                  :state="getValidationState($v.videoRemote.MaxDumps)"
+                  :state="
+                    formSubmitted
+                      ? $v.videoRemote.MaxDumps.$error
+                        ? false
+                        : null
+                      : null
+                  "
+                  :disabled="!videoRemote.RecordToRemote || isButtonDisable"
                   @input="$v.videoRemote.MaxDumps.$touch()"
                 />
-                <b-form-invalid-feedback role="alert">
+                <b-form-invalid-feedback
+                  :state="
+                    formSubmitted && $v.videoRemote.MaxDumps.$error
+                      ? false
+                      : null
+                  "
+                  role="alert"
+                  data-test-id="videoRemoteStorage-text-maxDumpsInvalid"
+                >
                   <template v-if="!$v.videoRemote.MaxDumps.required">
                     {{ $t('global.form.fieldRequired') }}
                   </template>
@@ -48,24 +162,60 @@
                     {{ $t('pageVideo.form.maxDumpRangeRequired') }}
                   </template>
                 </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-            <b-col sm="6">
-              <b-form-group
-                :label="
-                  $t('pageVideo.videoRemoteSettings.videoRemoteMaximumDuration')
-                "
-                label-for="videoRemoteMaximumDuration"
+              </div>
+            </div>
+
+            <!-- Maximum Duration -->
+            <div class="col-lg-3">
+              <div
+                class="remote-setting-item"
+                :class="{ disabled: !videoRemote.RecordToRemote }"
               >
+                <label
+                  class="remote-setting-label d-flex align-items-center"
+                  data-test-id="videoRemoteStorage-label-videoRemoteMaximumDuration"
+                >
+                  {{
+                    $t(
+                      'pageVideo.videoRemoteSettings.videoRemoteMaximumDuration',
+                    )
+                  }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="
+                      $t(
+                        'pageVideo.videoRemoteSettings.videoRemoteMaximumDurationHelp',
+                      )
+                    "
+                    class="help-icon ml-2"
+                    data-test-id="videoRemoteStorage-icon-videoRemoteMaximumDurationHelp"
+                  />
+                </label>
                 <b-form-input
                   id="videoRemoteMaximumDuration"
                   v-model="videoRemote.MaxDuration"
-                  :disabled="!videoRemote.RecordToRemote"
+                  data-test-id="videoRemoteStorage-input-videoRemoteMaximumDuration"
                   type="number"
-                  :state="getValidationState($v.videoRemote.MaxDuration)"
+                  :state="
+                    formSubmitted
+                      ? $v.videoRemote.MaxDuration.$error
+                        ? false
+                        : null
+                      : null
+                  "
+                  :disabled="!videoRemote.RecordToRemote || isButtonDisable"
                   @input="$v.videoRemote.MaxDuration.$touch()"
                 />
-                <b-form-invalid-feedback role="alert">
+                <b-form-invalid-feedback
+                  :state="
+                    formSubmitted && $v.videoRemote.MaxDuration.$error
+                      ? false
+                      : null
+                  "
+                  role="alert"
+                  data-test-id="videoRemoteStorage-text-maxDurationInvalid"
+                >
                   <template v-if="!$v.videoRemote.MaxDuration.required">
                     {{ $t('global.form.fieldRequired') }}
                   </template>
@@ -78,26 +228,58 @@
                     {{ $t('pageVideo.form.maxDurationRangeRequired') }}
                   </template>
                 </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-          </b-row>
-          <b-row>
-            <b-col sm="6">
-              <b-form-group
-                :label="
-                  $t('pageVideo.videoRemoteSettings.videoRemoteMaximumSize')
-                "
-                label-for="videoRemoteMaximumSize"
+              </div>
+            </div>
+
+            <!-- Maximum Size -->
+            <div class="col-lg-3">
+              <div
+                class="remote-setting-item"
+                :class="{ disabled: !videoRemote.RecordToRemote }"
               >
+                <label
+                  class="remote-setting-label d-flex align-items-center"
+                  data-test-id="videoRemoteStorage-label-videoRemoteMaximumSize"
+                >
+                  {{
+                    $t('pageVideo.videoRemoteSettings.videoRemoteMaximumSize')
+                  }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="
+                      $t(
+                        'pageVideo.videoRemoteSettings.videoRemoteMaximumSizeHelp',
+                      )
+                    "
+                    class="help-icon ml-2"
+                    data-test-id="videoRemoteStorage-icon-videoRemoteMaximumSizeHelp"
+                  />
+                </label>
                 <b-form-input
                   id="videoRemoteMaximumSize"
                   v-model="videoRemote.MaxSize"
-                  :disabled="!videoRemote.RecordToRemote"
+                  data-test-id="videoRemoteStorage-input-videoRemoteMaximumSize"
                   type="number"
-                  :state="getValidationState($v.videoRemote.MaxSize)"
+                  :state="
+                    formSubmitted
+                      ? $v.videoRemote.MaxSize.$error
+                        ? false
+                        : null
+                      : null
+                  "
+                  :disabled="!videoRemote.RecordToRemote || isButtonDisable"
                   @input="$v.videoRemote.MaxSize.$touch()"
                 />
-                <b-form-invalid-feedback role="alert">
+                <b-form-invalid-feedback
+                  :state="
+                    formSubmitted && $v.videoRemote.MaxSize.$error
+                      ? false
+                      : null
+                  "
+                  role="alert"
+                  data-test-id="videoRemoteStorage-text-maxSizeInvalid"
+                >
                   <template v-if="!$v.videoRemote.MaxSize.required">
                     {{ $t('global.form.fieldRequired') }}
                   </template>
@@ -110,24 +292,58 @@
                     {{ $t('pageVideo.form.maxSizeRangeRequired') }}
                   </template>
                 </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-            <b-col sm="6">
-              <b-form-group
-                :label="
-                  $t('pageVideo.videoRemoteSettings.videoRemoteServerAddress')
-                "
-                label-for="videoRemoteServerAddress"
+              </div>
+            </div>
+
+            <!-- Server Address -->
+            <div class="col-lg-3">
+              <div
+                class="remote-setting-item"
+                :class="{ disabled: !videoRemote.RecordToRemote }"
               >
+                <label
+                  class="remote-setting-label d-flex align-items-center"
+                  data-test-id="videoRemoteStorage-label-videoRemoteServerAddress"
+                >
+                  {{
+                    $t('pageVideo.videoRemoteSettings.videoRemoteServerAddress')
+                  }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="
+                      $t(
+                        'pageVideo.videoRemoteSettings.videoRemoteServerAddressHelp',
+                      )
+                    "
+                    class="help-icon ml-2"
+                    data-test-id="videoRemoteStorage-icon-videoRemoteServerAddressHelp"
+                  />
+                </label>
                 <b-form-input
                   id="videoRemoteServerAddress"
                   v-model="videoRemote.ServerIP"
-                  :disabled="!videoRemote.RecordToRemote"
+                  data-test-id="videoRemoteStorage-input-videoRemoteServerAddress"
                   type="text"
-                  :state="getValidationState($v.videoRemote.ServerIP)"
+                  :state="
+                    formSubmitted
+                      ? $v.videoRemote.ServerIP.$error
+                        ? false
+                        : null
+                      : null
+                  "
+                  :disabled="!videoRemote.RecordToRemote || isButtonDisable"
                   @input="$v.videoRemote.ServerIP.$touch()"
                 />
-                <b-form-invalid-feedback role="alert">
+                <b-form-invalid-feedback
+                  :state="
+                    formSubmitted && $v.videoRemote.ServerIP.$error
+                      ? false
+                      : null
+                  "
+                  role="alert"
+                  data-test-id="videoRemoteStorage-text-serverIPInvalid"
+                >
                   <template v-if="!$v.videoRemote.ServerIP.required">
                     {{ $t('global.form.fieldRequired') }}
                   </template>
@@ -140,26 +356,58 @@
                     {{ $t('global.form.invalidValue') }}
                   </template>
                 </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-          </b-row>
-          <b-row>
-            <b-col sm="6">
-              <b-form-group
-                :label="
-                  $t('pageVideo.videoRemoteSettings.videoRemotePathInServer')
-                "
-                label-for="videoRemotePathInServer"
+              </div>
+            </div>
+
+            <!-- Path in Server -->
+            <div class="col-lg-3">
+              <div
+                class="remote-setting-item"
+                :class="{ disabled: !videoRemote.RecordToRemote }"
               >
+                <label
+                  class="remote-setting-label d-flex align-items-center"
+                  data-test-id="videoRemoteStorage-label-videoRemotePathInServer"
+                >
+                  {{
+                    $t('pageVideo.videoRemoteSettings.videoRemotePathInServer')
+                  }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="
+                      $t(
+                        'pageVideo.videoRemoteSettings.videoRemotePathInServerHelp',
+                      )
+                    "
+                    class="help-icon ml-2"
+                    data-test-id="videoRemoteStorage-icon-videoRemotePathInServerHelp"
+                  />
+                </label>
                 <b-form-input
                   id="videoRemotePathInServer"
                   v-model="videoRemote.PathInServer"
-                  :disabled="!videoRemote.RecordToRemote"
+                  data-test-id="videoRemoteStorage-input-videoRemotePathInServer"
                   type="text"
-                  :state="getValidationState($v.videoRemote.PathInServer)"
+                  :state="
+                    formSubmitted
+                      ? $v.videoRemote.PathInServer.$error
+                        ? false
+                        : null
+                      : null
+                  "
+                  :disabled="!videoRemote.RecordToRemote || isButtonDisable"
                   @input="$v.videoRemote.PathInServer.$touch()"
                 />
-                <b-form-invalid-feedback role="alert">
+                <b-form-invalid-feedback
+                  :state="
+                    formSubmitted && $v.videoRemote.PathInServer.$error
+                      ? false
+                      : null
+                  "
+                  role="alert"
+                  data-test-id="videoRemoteStorage-text-pathInServerInvalid"
+                >
                   <template v-if="!$v.videoRemote.PathInServer.required">
                     {{ $t('global.form.fieldRequired') }}
                   </template>
@@ -172,156 +420,201 @@
                     {{ $t('global.form.invalidValue') }}
                   </template>
                 </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-            <b-col sm="6">
-              <b-form-group
-                :label="
-                  $t('pageVideo.videoRemoteSettings.videoRemoteShareType')
-                "
-                label-for="videoRemoteShareType"
-              >
-                <b-form-radio-group v-model="videoRemote.ShareType" stacked>
-                  <b-form-row>
-                    <b-form-radio
-                      :disabled="!videoRemote.RecordToRemote"
-                      value="nfs"
-                      data-test-id="video-videoRemoteSettings-sharetype-nfs"
-                      class="mr-2"
-                    >
-                      {{ $t('pageVideo.videoRemoteSettings.nfs') }}
-                    </b-form-radio>
-                    <b-form-radio
-                      :disabled="!videoRemote.RecordToRemote"
-                      value="cifs"
-                      data-test-id="video-videoRemoteSettings-sharetype-cifs"
-                    >
-                      {{ $t('pageVideo.videoRemoteSettings.cifs') }}
-                    </b-form-radio>
-                  </b-form-row>
-                </b-form-radio-group>
-              </b-form-group>
-            </b-col>
-          </b-row>
-          <div v-if="videoRemote.ShareType == 'cifs'">
-            <b-row>
-              <b-col sm="6">
-                <b-form-group
-                  :label="$t('pageVideo.videoRemoteSettings.username')"
-                  label-for="username"
+              </div>
+            </div>
+            <!-- CIFS Authentication -->
+            <!-- Username -->
+            <div
+              v-if="
+                videoRemote.RecordToRemote && videoRemote.ShareType === 'cifs'
+              "
+              class="col-lg-3"
+            >
+              <div class="remote-setting-item">
+                <label
+                  class="remote-setting-label d-flex align-items-center"
+                  data-test-id="videoRemoteStorage-label-username"
                 >
-                  <b-form-input
-                    id="username"
-                    v-model="videoRemote.UserName"
-                    :disabled="
-                      !videoRemote.RecordToRemote ||
-                      videoRemote.ShareType != 'cifs'
-                    "
-                    type="text"
-                    :state="getValidationState($v.videoRemote.UserName)"
-                    @input="$v.videoRemote.UserName.$touch()"
+                  {{ $t('pageVideo.videoRemoteSettings.username') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageVideo.videoRemoteSettings.usernameHelp')"
+                    class="help-icon ml-2"
+                    data-test-id="videoRemoteStorage-icon-usernameHelp"
                   />
-                  <b-form-invalid-feedback role="alert">
-                    <template v-if="!$v.videoRemote.UserName.required">
-                      {{ $t('global.form.fieldRequired') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
-              <b-col sm="6">
-                <b-form-group
-                  :label="$t('pageVideo.videoRemoteSettings.password')"
-                  label-for="password"
+                </label>
+                <b-form-input
+                  id="username"
+                  v-model="videoRemote.UserName"
+                  data-test-id="videoRemoteStorage-input-username"
+                  type="text"
+                  :state="
+                    formSubmitted
+                      ? $v.videoRemote.UserName.$error
+                        ? false
+                        : null
+                      : null
+                  "
+                  :disabled="isButtonDisable"
+                  @input="$v.videoRemote.UserName.$touch()"
+                />
+                <b-form-invalid-feedback
+                  :state="
+                    formSubmitted && $v.videoRemote.UserName.$error
+                      ? false
+                      : null
+                  "
+                  role="alert"
+                  data-test-id="videoRemoteStorage-text-usernameInvalid"
                 >
-                  <b-form-input
-                    id="password"
-                    v-model="videoRemote.Password"
-                    :disabled="
-                      !videoRemote.RecordToRemote ||
-                      videoRemote.ShareType != 'cifs'
-                    "
-                    type="password"
-                    :state="getValidationState($v.videoRemote.Password)"
-                    @input="$v.videoRemote.Password.$touch()"
+                  <template v-if="!$v.videoRemote.UserName.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div
+              v-if="
+                videoRemote.RecordToRemote && videoRemote.ShareType === 'cifs'
+              "
+              class="col-lg-3"
+            >
+              <div class="remote-setting-item">
+                <label
+                  class="remote-setting-label d-flex align-items-center mt-1"
+                  data-test-id="videoRemoteStorage-label-password"
+                >
+                  {{ $t('pageVideo.videoRemoteSettings.password') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageVideo.videoRemoteSettings.passwordHelp')"
+                    class="help-icon ml-2"
+                    data-test-id="videoRemoteStorage-icon-passwordHelp"
                   />
-                  <b-form-invalid-feedback role="alert">
-                    <template v-if="!$v.videoRemote.Password.required">
-                      {{ $t('global.form.fieldRequired') }}
-                    </template>
-                  </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
-            </b-row>
+                </label>
+                <b-form-input
+                  id="password"
+                  v-model="videoRemote.Password"
+                  data-test-id="videoRemoteStorage-input-password"
+                  type="password"
+                  :state="
+                    formSubmitted
+                      ? $v.videoRemote.Password.$error
+                        ? false
+                        : null
+                      : null
+                  "
+                  :disabled="isButtonDisable"
+                  @input="$v.videoRemote.Password.$touch()"
+                />
+                <b-form-invalid-feedback
+                  :state="
+                    formSubmitted && $v.videoRemote.Password.$error
+                      ? false
+                      : null
+                  "
+                  role="alert"
+                  data-test-id="videoRemoteStorage-text-passwordInvalid"
+                >
+                  <template v-if="!$v.videoRemote.Password.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
           </div>
-          <b-row class="mt-4 mb-5">
-            <b-col>
-              <b-button
-                type="submit"
-                variant="primary"
-                :disabled="isButtonDisable"
-                @click="onOk"
-              >
-                <icon-save />
-                {{ $t('global.action.save') }}
-              </b-button>
-            </b-col>
-          </b-row>
-        </b-col>
-      </b-row>
-    </page-section>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <b-button
+            data-test-id="videoRemoteStorage-button-resetVideoRemoteStorageForm"
+            variant="secondary"
+            :disabled="isButtonDisable"
+            @click="resetVideoRemoteStorageForm"
+          >
+            {{ $t('global.action.cancel') }}
+          </b-button>
+          <b-button
+            data-test-id="videoRemoteStorage-button-submit"
+            variant="primary"
+            type="submit"
+            :disabled="isButtonDisable"
+            @click="onOk"
+          >
+            <icon-save />
+            {{ $t('global.action.save') }}
+          </b-button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
-import PageSection from '@/components/Global/PageSection';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
-import DataFormatterMixin from '@/components/Mixins/DataFormatterMixin';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
+import { requiredIf, helpers } from 'vuelidate/lib/validators';
 import { mapState } from 'vuex';
-
-import { requiredIf } from 'vuelidate/lib/validators';
 import IconSave from '@carbon/icons-vue/es/save/20';
+import IconCloud from '@carbon/icons-vue/es/cloud/20';
+import IconShare from '@carbon/icons-vue/es/share/20';
+
+const ipv4 = helpers.regex(
+  'ipv4',
+  /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/,
+);
+const hostnameOrFqdn = helpers.regex(
+  'hostnameOrFqdn',
+  /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/,
+);
 
 export default {
-  name: 'Videoremotestorage',
+  name: 'VideoRemoteStorage',
   components: {
-    PageSection,
     IconSave,
+    IconCloud,
+    IconShare,
   },
-  mixins: [BVToastMixin, DataFormatterMixin, VuelidateMixin, LoadingBarMixin],
+  mixins: [LoadingBarMixin, BVToastMixin, VuelidateMixin],
   props: {
-    tabIndex: {
-      type: Number,
-      default: 0,
-    },
     isButtonDisable: {
       required: true,
+      type: Boolean,
+      default: false,
+    },
+    showHelp: {
       type: Boolean,
       default: false,
     },
   },
   data() {
     return {
+      formSubmitted: false,
       videoRemote: {
         RecordToRemote: false,
-        MaxDumps: '',
-        MaxDuration: '',
-        MaxSize: '',
+        MaxDumps: 1,
+        MaxDuration: 1,
+        MaxSize: 1,
         ServerIP: '',
-        ShareType: '',
         PathInServer: '',
+        ShareType: 'nfs',
         UserName: '',
         Password: '',
       },
     };
   },
   computed: {
-    ...mapState('autoVideo', ['autoVideoRecordFeature']),
+    ...mapState('autoVideo', ['videoRemoteRecordConfiguration']),
   },
   watch: {
-    autoVideoRecordFeature() {
-      this.initVideoRemoteStorageValues();
+    videoRemoteRecordConfiguration() {
+      this.initVideoRemoteStorageSettings();
     },
   },
   validations() {
@@ -329,59 +622,46 @@ export default {
       videoRemote: {
         MaxDumps: {
           required: requiredIf(function () {
-            if (this.videoRemote.RecordToRemote) {
-              return true;
-            }
+            return this.videoRemote.RecordToRemote;
           }),
-          pattern: function (val) {
-            return this.validateFieldValue(val, 1);
-          },
+          pattern: helpers.regex('pattern', /^[1-9]\d*$/),
         },
         MaxDuration: {
           required: requiredIf(function () {
-            if (this.videoRemote.RecordToRemote) {
-              return true;
-            }
+            return this.videoRemote.RecordToRemote;
           }),
-          pattern: function (val) {
-            return this.validateFieldValue(val, 20);
-          },
+          pattern: helpers.regex('pattern', /^(?:[1-9]|1[0-9]|20)$/),
         },
         MaxSize: {
           required: requiredIf(function () {
-            if (this.videoRemote.RecordToRemote) {
-              return true;
-            }
+            return this.videoRemote.RecordToRemote;
           }),
           pattern: function (val) {
-            return this.validateFieldValue(val, 100);
+            if (!val) return true;
+            const numVal = parseInt(val);
+            return !isNaN(numVal) && numVal >= 1 && numVal <= 100;
           },
         },
         ServerIP: {
           required: requiredIf(function () {
-            if (this.videoRemote.RecordToRemote) {
-              return true;
-            }
+            return this.videoRemote.RecordToRemote;
           }),
-          pattern: function (val) {
-            return this.serverAddressvalidate(val);
+          pattern: function (value) {
+            if (!value) return true;
+            return ipv4(value) || hostnameOrFqdn(value);
           },
         },
         PathInServer: {
           required: requiredIf(function () {
-            if (this.videoRemote.RecordToRemote) {
-              return true;
-            }
+            return this.videoRemote.RecordToRemote;
           }),
-          pattern: function (val) {
-            return this.pathInServervalidate(val);
-          },
+          pattern: helpers.regex('pattern', /^[a-zA-Z0-9_./-]+$/),
         },
         UserName: {
           required: requiredIf(function () {
             return (
               this.videoRemote.RecordToRemote &&
-              this.videoRemote.ShareType == 'cifs'
+              this.videoRemote.ShareType === 'cifs'
             );
           }),
         },
@@ -389,22 +669,24 @@ export default {
           required: requiredIf(function () {
             return (
               this.videoRemote.RecordToRemote &&
-              this.videoRemote.ShareType == 'cifs'
+              this.videoRemote.ShareType === 'cifs'
             );
           }),
         },
       },
     };
   },
+  created() {
+    this.initVideoRemoteStorageSettings();
+  },
   methods: {
-    initVideoRemoteStorageValues() {
+    initVideoRemoteStorageSettings() {
       this.startLoader();
       this.$store
         .dispatch('autoVideo/getVideoRemoteStorage')
         .then(() => {
           const config =
             this.$store.getters['autoVideo/getVideoRemoteStorageValues'] || {};
-          this.$v.$reset();
           this.videoRemote = {
             RecordToRemote: config.RecordToRemote,
             MaxDumps: config.MaxDumps,
@@ -413,17 +695,26 @@ export default {
             ServerIP: config.ServerIP,
             ShareType: config.ShareType,
             PathInServer: config.PathInServer,
-            Password: config.Password,
-            UserName: config.UserName,
+            Password: '',
+            UserName: config.UserName ?? '',
           };
+          this.$nextTick(() => {
+            this.$v.$reset();
+            this.formSubmitted = false;
+          });
         })
         .finally(() => {
           this.endLoader();
         });
     },
+    resetVideoRemoteStorageForm() {
+      this.initVideoRemoteStorageSettings();
+    },
     onOk() {
+      this.formSubmitted = true;
       this.$v.$touch();
       if (this.$v.$invalid) return;
+
       let params = {};
       params = {
         RecordToRemote: this.videoRemote.RecordToRemote,
@@ -451,57 +742,20 @@ export default {
       this.$store
         .dispatch('autoVideo/setVideoRemoteStorage', params)
         .then((success) => {
-          this.initVideoRemoteStorageValues();
           this.successToast(success);
+          this.initVideoRemoteStorageSettings();
         })
         .catch(({ message }) => this.errorToast(message))
-        .finally(() => this.endLoader());
-    },
-    validateFieldValue(value, max) {
-      if (
-        this.videoRemote.RecordToRemote &&
-        !(/^[0-9]*$/.test(value) && value >= 1 && value <= max)
-      ) {
-        return false;
-      } else {
-        return true;
-      }
-    },
-    serverAddressvalidate(value) {
-      if (
-        this.videoRemote.RecordToRemote &&
-        (!/((^((([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]))$)|(^((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?$))/.test(
-          value,
-        ) ||
-          /^localhost$|^127(?:\.[0-9]+){0,2}\.[0-9]+$|^(?:0*\\:)*?:?0*1$/.test(
-            value,
-          ) ||
-          (value != undefined &&
-            value != null &&
-            (String(value).charAt(0) == '0' ||
-              '#255.255.255.0#0.24.56.4#255.255.255.255#'.indexOf(
-                '#' + value + '#',
-              ) > -1)) ||
-          value.trim() == '::') &&
-        !/^(?=.{1,253}\.?$)([a-z][a-z0-9\\-]{0,61}[a-z0-9]\.)+([a-z]{2,63}|xn--[a-z0-9\\-]{1,58}[a-z0-9])\.?$/i.test(
-          value,
-        )
-      ) {
-        return false;
-      } else {
-        return true;
-      }
-    },
-    pathInServervalidate(value) {
-      if (
-        this.videoRemote.RecordToRemote &&
-        !/^[a-zA-Z0-9/\-_.:\\]+$/.test(value)
-      ) {
-        return false;
-      } else {
-        return true;
-      }
+        .finally(() => {
+          this.endLoader();
+          this.formSubmitted = false;
+          this.$v.$reset();
+        });
     },
   },
 };
 </script>
+
+<style lang="scss" scoped>
+@import './VideoRemoteStorage.scss';
+</style>

@@ -26,6 +26,7 @@ import Vlan from '@/views/Settings/Vlan';
 import Overview from '@/views/Overview';
 import PostCodeLogs from '@/views/Logs/PostCodeLogs';
 import Sbmr from '@/views/Logs/SbmrLogs';
+import PldmLogs from '@/views/Logs/PldmLogs';
 import PowerRestorePolicy from '@/views/Settings/PowerRestorePolicy';
 import ProfileSettings from '@/views/ProfileSettings';
 import RebootBmc from '@/views/Operations/RebootBmc';
@@ -37,9 +38,11 @@ import ServerPowerOperations from '@/views/Operations/ServerPowerOperations';
 import Certificates from '@/views/SecurityAndAccess/Certificates';
 import VirtualMedia from '@/views/Operations/VirtualMedia';
 import i18n from '@/i18n';
+import { POWER_SHELF_LANDING_ROUTE } from '@/utilities/DefaultRoute';
 import Dumps from '@/views/Logs/Dumps';
 import SnmpSettings from '@/views/Settings/SNMP';
 import Tasks from '@/views/Operations/Task/Tasks.vue';
+import PfrInformation from '@/views/Operations/PfrInformation';
 import License from '@/views/Settings/License';
 import systemInventory from '@/views/SystemInventory/SystemInventory';
 import DDNS from '../../views/Settings/NetworkDDNS';
@@ -63,8 +66,14 @@ import RaidEventLog from '@/views/RAID/EventLog/RaidEventLog.vue';
 import ArrayDrives from '@/views/RAID/ArrayDrives/ArrayDrives.vue';
 import NvmeInformation from '@/views/NvmeInformation';
 import Nic from '@/views/Nic';
+import MemoryResilienceTechnology from '@/views/MemoryResilienceTechnology';
 import Radius from '@/views/SecurityAndAccess/Radius';
 import Power from '@/views/ResourceManagement/Power';
+import RackOverview from '@/views/RackManager/RackOverview.vue';
+import RackPowerControl from '@/views/RackManager/RackPowerControl.vue';
+import RackInventory from '@/views/RackManager/RackInventory.vue';
+import RackNodeDiscovery from '@/views/RackManager/RackNodeDiscovery.vue';
+import RackFirmware from '@/views/RackManager/RackFirmware.vue';
 import CUPS from '@/views/Settings/CUPS';
 import NodeManager from '@/views/Settings/NodeManager';
 import BackupAndRestore from '@/views/Operations/BackupAndRestore';
@@ -75,8 +84,15 @@ import Bond from '@/views/Settings/Bond';
 import FruInformation from '@/views/Fru';
 import DeviceOwnerTransfership from '@/views/Settings/DeviceOwnerTransfership/DeviceOwnerTransfership.vue';
 import SPDM from '@/views/Settings/SPDM/SPDM.vue';
-import PowerSupplyInventory from '@/views/PowerShelf';
-import PowerEquipment from '@/views/PowerShelf/PowerEquipment';
+import CduOverview from '@/views/Cdu/CduOverview';
+import CduEquipment from '@/views/Cdu/CduEquipment';
+import CduControlManager from '@/views/Cdu/CduControlManager';
+import CduHealth from '@/views/Cdu/CduHealth';
+import PowerManagement from '@/views/Powershelf/PowerManagement';
+import PowerShelfOverview from '@/views/Powershelf/PowerShelfOverview';
+import PowerSupply from '@/views/Powershelf/PowerSupply';
+
+const isCduEnabled = isFeatureEnabled('VUE_APP_ONETREE_CDU_ENABLED');
 
 const roles = {
   administrator: 'Administrator',
@@ -152,14 +168,24 @@ const routes = [
     },
     component: AppLayout,
     children: [
-      {
-        path: '',
-        name: 'overview',
-        component: Overview,
-        meta: {
-          title: i18n.t('appPageTitle.overview'),
-        },
-      },
+      ...(isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+        ? [{ path: '', redirect: POWER_SHELF_LANDING_ROUTE }]
+        : [
+            {
+              path: '',
+              name: 'overview',
+              component: isCduEnabled
+                ? CduOverview
+                : isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+                  ? RackOverview
+                  : Overview,
+              meta: {
+                title: isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+                  ? i18n.t('appPageTitle.rackOverview')
+                  : i18n.t('appPageTitle.overview'),
+              },
+            },
+          ]),
       {
         path: '/profile-settings',
         name: 'profile-settings',
@@ -185,14 +211,6 @@ const routes = [
         },
       },
       {
-        path: '/security-and-access/policies',
-        name: 'policies',
-        component: Policies,
-        meta: {
-          title: i18n.t('appPageTitle.policies'),
-        },
-      },
-      {
         path: '/security-and-access/certificates',
         name: 'certificates',
         component: Certificates,
@@ -214,30 +232,6 @@ const routes = [
         component: PreserveConfiguration,
         meta: {
           title: i18n.t('appPageTitle.preserve'),
-        },
-      },
-      {
-        path: '/pef/eventFilter',
-        name: 'eventFilter',
-        component: EventFilter,
-        meta: {
-          title: i18n.t('appPageTitle.eventFilter'),
-        },
-      },
-      {
-        path: '/pef/lan-destinations',
-        name: 'lan-destinations',
-        component: LanDestinations,
-        meta: {
-          title: i18n.t('appPageTitle.lanDestinations'),
-        },
-      },
-      {
-        path: '/pef/alert-policy',
-        name: 'alert-policy',
-        component: AlertPolicy,
-        meta: {
-          title: i18n.t('appPageTitle.alertPolicy'),
         },
       },
       {
@@ -281,6 +275,60 @@ const routes = [
     ],
   },
 ];
+if (
+  isFeatureEnabled('VUE_APP_ONETREE_INTEL_PFR_ENABLED') ||
+  isFeatureEnabled('VUE_APP_ONETREE_AMI_PFR_ENABLED')
+) {
+  routes[2].children.push({
+    path: '/operations/pfr-information',
+    name: 'pfr-information',
+    component: PfrInformation,
+    meta: {
+      title: i18n.t('appPageTitle.pfrInformation'),
+    },
+  });
+}
+if (
+  !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+  !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+) {
+  routes[2].children.push({
+    path: '/security-and-access/policies',
+    name: 'policies',
+    component: Policies,
+    meta: {
+      title: i18n.t('appPageTitle.policies'),
+    },
+  });
+}
+if (!isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')) {
+  routes[2].children.push(
+    {
+      path: '/pef/eventFilter',
+      name: 'eventFilter',
+      component: EventFilter,
+      meta: {
+        title: i18n.t('appPageTitle.eventFilter'),
+      },
+    },
+    {
+      path: '/pef/lan-destinations',
+      name: 'lan-destinations',
+      component: LanDestinations,
+      meta: {
+        title: i18n.t('appPageTitle.lanDestinations'),
+      },
+    },
+    {
+      path: '/pef/alert-policy',
+      name: 'alert-policy',
+      component: AlertPolicy,
+      meta: {
+        title: i18n.t('appPageTitle.alertPolicy'),
+      },
+    },
+  );
+}
 if (!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
   routes[2].children.push({
     path: '/settings/advanced-log',
@@ -291,7 +339,10 @@ if (!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
     },
   });
 }
-if (process.env.VUE_APP_ONETREE_FRU_ENABLED == 'true') {
+if (
+  process.env.VUE_APP_ONETREE_FRU_ENABLED == 'true' &&
+  !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+) {
   routes[2].children.push({
     path: '/fru',
     name: 'fru',
@@ -462,6 +513,16 @@ if (process.env.VUE_APP_ONETREE_NIC_ENABLED == 'true') {
     },
   });
 }
+if (process.env.VUE_APP_ONETREE_MRT_ENABLED == 'true') {
+  routes[2].children.push({
+    path: '/memory-resilience-technology',
+    name: 'memory-resilience-technology',
+    component: MemoryResilienceTechnology,
+    meta: {
+      title: i18n.t('appPageTitle.memoryResilienceTechnology'),
+    },
+  });
+}
 if (
   process.env.VUE_APP_ONETREE_RTP_ENABLED === 'true' &&
   !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
@@ -485,14 +546,51 @@ if (process.env.VUE_APP_ONETREE_RADIUS_CLIENT_ENABLED == 'true') {
     },
   });
 }
-routes[2].children.push({
-  path: '/resource-management/power',
-  name: 'power',
-  component: Power,
-  meta: {
-    title: i18n.t('appPageTitle.power'),
-  },
-});
+if (!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
+  routes[2].children.push({
+    path: '/resource-management/power',
+    name: 'power',
+    component: Power,
+    meta: {
+      title: i18n.t('appPageTitle.power'),
+    },
+  });
+}
+
+if (isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')) {
+  routes[2].children.push({
+    path: '/rack-manager/node-discovery',
+    name: 'rack-node-discovery',
+    component: RackNodeDiscovery,
+    meta: {
+      title: i18n.t('appPageTitle.rackNodeDiscovery'),
+    },
+  });
+  routes[2].children.push({
+    path: '/rack-manager/rack-power-control',
+    name: 'rack-power-control',
+    component: RackPowerControl,
+    meta: {
+      title: i18n.t('appPageTitle.rackPowerControl'),
+    },
+  });
+  routes[2].children.push({
+    path: '/rack-manager/rack-inventory',
+    name: 'rack-inventory',
+    component: RackInventory,
+    meta: {
+      title: 'Rack Inventory',
+    },
+  });
+  routes[2].children.push({
+    path: '/rack-manager/firmware',
+    name: 'rack-firmware',
+    component: RackFirmware,
+    meta: {
+      title: i18n.t('appPageTitle.rackFirmware'),
+    },
+  });
+}
 
 if (process.env.VUE_APP_ONETREE_INTELSIPACK_ENABLED == 'true') {
   routes[2].children.push({
@@ -517,11 +615,11 @@ if (process.env.VUE_APP_ONETREE_INTELSIPACK_ENABLED == 'true') {
 }
 if (process.env.VUE_APP_ONETREE_BACKUP_RESTORE_ENABLED == 'true') {
   routes[2].children.push({
-    path: '/operations/backup-and-restore',
+    path: '/operations/maintainance',
     name: 'backup-and-restore',
     component: BackupAndRestore,
     meta: {
-      title: i18n.t('appPageTitle.backupAndRestore'),
+      title: i18n.t('appPageTitle.maintenance'),
     },
   });
 }
@@ -658,11 +756,26 @@ if (process.env.VUE_APP_ONETREE_SEL_ENABLED == 'true') {
     name: 'event-logs',
     component: EventLogs,
     meta: {
-      title: i18n.t('appPageTitle.eventLogs'),
+      title: isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+        ? i18n.t('appNavigation.rackLog')
+        : i18n.t('appPageTitle.eventLogs'),
     },
   });
 }
-if (process.env.VUE_APP_ONETREE_SEL_ENABLED == 'true') {
+if (process.env.VUE_APP_ONETREE_PLDM_ENABLED == 'true') {
+  routes[2].children.push({
+    path: '/logs/pldm-logs',
+    name: 'pldm-logs',
+    component: PldmLogs,
+    meta: {
+      title: i18n.t('appPageTitle.pldmLogs'),
+    },
+  });
+}
+if (
+  process.env.VUE_APP_ONETREE_SEL_ENABLED == 'true' &&
+  !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+) {
   routes[2].children.push({
     path: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
       ? '/logs/power-shelf-event-logs'
@@ -674,7 +787,7 @@ if (process.env.VUE_APP_ONETREE_SEL_ENABLED == 'true') {
     meta: {
       title: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
         ? i18n.t('appPageTitle.psuAndPowerShelfSensorsEventLogs')
-        : i18n.t('appPageTitle.ipmiEventLog'),
+        : i18n.t('appPageTitle.ipmiEventLogs'),
     },
   });
 }
@@ -815,7 +928,10 @@ if (
     },
   });
 }
-if (process.env.VUE_APP_ONETREE_LICENSE_ENABLED == 'true') {
+if (
+  process.env.VUE_APP_ONETREE_LICENSE_ENABLED == 'true' &&
+  !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+) {
   routes[2].children.push({
     path: '/settings/license',
     name: 'License',
@@ -847,19 +963,61 @@ if (process.env.VUE_APP_ONETREE_GPGPU_ENABLED == 'true') {
 }
 if (isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
   routes[2].children.push({
-    path: '/power-shelf/power-supply-inventory',
-    name: 'power-supply-inventory',
-    component: PowerSupplyInventory,
+    path: '/power-shelf/overview',
+    name: 'power-shelf-overview',
+    component: PowerShelfOverview,
     meta: {
-      title: i18n.t('appPageTitle.powerSupplyInventory'),
+      title: i18n.t('appPageTitle.powerShelfOverview'),
     },
   });
   routes[2].children.push({
-    path: '/power-shelf/power-equipment',
-    name: 'power-equipment',
-    component: PowerEquipment,
+    path: '/power-shelf/power-management',
+    name: 'power-management',
+    component: PowerManagement,
     meta: {
-      title: i18n.t('appPageTitle.powerEquipment'),
+      title: i18n.t('appPageTitle.powerManagement'),
+    },
+  });
+  routes[2].children.push({
+    path: '/power-shelf/power-supply',
+    name: 'power-supply',
+    component: PowerSupply,
+    meta: {
+      title: i18n.t('appPageTitle.powerSupply'),
+    },
+  });
+  routes[2].children.push({
+    path: '/power-shelf/psu-detail/:psuId',
+    name: 'power-supply-detail',
+    component: PowerSupply,
+    meta: {
+      title: i18n.t('appPageTitle.powerSupply'),
+    },
+  });
+}
+if (isCduEnabled) {
+  routes[2].children.push({
+    path: '/cdu/equipment',
+    name: 'cdu-equipment',
+    component: CduEquipment,
+    meta: {
+      title: i18n.t('appPageTitle.cduEquipment'),
+    },
+  });
+  routes[2].children.push({
+    path: '/cdu/control-manager',
+    name: 'cdu-control-manager',
+    component: CduControlManager,
+    meta: {
+      title: i18n.t('appPageTitle.cduControlManager'),
+    },
+  });
+  routes[2].children.push({
+    path: '/cdu/health',
+    name: 'cdu-health',
+    component: CduHealth,
+    meta: {
+      title: i18n.t('appPageTitle.cduHealth'),
     },
   });
 }

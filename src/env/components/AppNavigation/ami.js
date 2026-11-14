@@ -1,4 +1,4 @@
-﻿import IconDashboard from '@carbon/icons-vue/es/dashboard/16';
+import IconDashboard from '@carbon/icons-vue/es/dashboard/16';
 import IconTextLinkAnalysis from '@carbon/icons-vue/es/text-link--analysis/16';
 import IconDataCheck from '@carbon/icons-vue/es/data--check/16';
 import IconSettingsAdjust from '@carbon/icons-vue/es/settings--adjust/16';
@@ -14,6 +14,10 @@ import IconTask from '@carbon/icons-vue/es/task/16';
 import Iconchip from '@carbon/icons-vue/es/chip/16';
 import IconInformation from '@carbon/icons-vue/es/information/16';
 import IconPower from '@carbon/icons-vue/es/power/16';
+import IconTemperature from '@carbon/icons-vue/es/temperature/16';
+import IconListBulleted from '@carbon/icons-vue/es/list--bulleted/16';
+import IconSearchLocate from '@carbon/icons-vue/es/search--locate/16';
+import IconFirmware from '@carbon/icons-vue/es/update-now/16';
 import RuntimeConfig from '@/utilities/RuntimeConfig';
 import { isFeatureEnabled } from '@/components/Mixins/FeatureMixin';
 
@@ -42,6 +46,10 @@ const AppNavigationMixin = {
     iconChip: Iconchip,
     iconInformation: IconInformation,
     iconPower: IconPower,
+    iconCdu: IconTemperature,
+    iconRackInventory: IconListBulleted,
+    iconNodeDiscovery: IconSearchLocate,
+    iconFirmware: IconFirmware,
   },
   data() {
     return this.renderNavigationItems();
@@ -73,36 +81,42 @@ const AppNavigationMixin = {
           label: this.$t('appNavigation.operations'),
           icon: 'iconControl',
           children: [
-            {
-              id: 'factory-default',
-              label: this.$t('appNavigation.factoryDefault'),
-              route: '/operations/factory-default',
-            },
-            {
-              id: 'preserve-configuration',
-              label: this.$t('appNavigation.preserveConfiguration'),
-              route: '/operations/preserve-configuration',
-            },
-            {
-              id: 'reboot-bmc',
-              label: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
-                ? this.$t('appNavigation.rebootPmc')
-                : this.$t('appNavigation.rebootBmc'),
-              route: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
-                ? '/operations/reboot-pmc'
-                : '/operations/reboot-bmc',
-            },
+            // {
+            //   id: 'factory-default',
+            //   label: this.$t('appNavigation.factoryDefault'),
+            //   route: '/operations/factory-default',
+            // },
+            // {
+            //   id: 'preserve-configuration',
+            //   label: this.$t('appNavigation.preserveConfiguration'),
+            //   route: '/operations/preserve-configuration',
+            // },
+            // {
+            //   id: 'reboot-bmc',
+            //   label: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+            //     ? this.$t('appNavigation.rebootPmc')
+            //     : this.$t('appNavigation.rebootBmc'),
+            //   route: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+            //     ? '/operations/reboot-pmc'
+            //     : '/operations/reboot-bmc',
+            // },
             {
               id: 'task',
               label: this.$t('appNavigation.tasks'),
               icon: 'iconTask',
               route: '/operations/tasks',
             },
-            {
-              id: 'firmware',
-              label: this.$t('appNavigation.firmware'),
-              route: '/operations/firmware',
-            },
+            ...(isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+              ? []
+              : [
+                  {
+                    id: 'firmware',
+                    label: this.$t(
+                      'pageAdapter.modal.firmwareUpdateConfirmationTitle',
+                    ),
+                    route: '/operations/firmware',
+                  },
+                ]),
           ],
         },
         {
@@ -151,7 +165,7 @@ const AppNavigationMixin = {
             },
             {
               id: 'ldap',
-              label: this.$t('appNavigation.ldap'),
+              label: this.$t('appNavigation.externalUsers'),
               route: '/security-and-access/ldap',
             },
             {
@@ -159,15 +173,33 @@ const AppNavigationMixin = {
               label: this.$t('appNavigation.userManagement'),
               route: '/security-and-access/user-management',
             },
-            {
-              id: 'policies',
-              label: this.$t('appNavigation.policies'),
-              route: '/security-and-access/policies',
-            },
+            ...(!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+            !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+              ? [
+                  {
+                    id: 'policies',
+                    label: this.$t('appNavigation.policies'),
+                    route: '/security-and-access/policies',
+                  },
+                ]
+              : []),
           ],
         },
       ];
-      if (!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
+      if (
+        isFeatureEnabled('VUE_APP_ONETREE_INTEL_PFR_ENABLED') ||
+        isFeatureEnabled('VUE_APP_ONETREE_AMI_PFR_ENABLED')
+      ) {
+        navigationItemsList.navigationItems[3].children.push({
+          id: 'pfr-information',
+          label: this.$t('appNavigation.pfrInformation'),
+          route: '/operations/pfr-information',
+        });
+      }
+      if (
+        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+      ) {
         navigationItemsList.navigationItems[4].children.push({
           id: 'advanced-log-settings',
           label: this.$t('appNavigation.advancedLogSettings'),
@@ -192,16 +224,17 @@ const AppNavigationMixin = {
           route: '/settings/firewall',
         });
       }
-      if (
-        process.env.VUE_APP_ONETREE_RTP_ENABLED === 'true' &&
-        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
-      ) {
-        navigationItemsList.navigationItems[4].children.push({
-          id: 'network-link',
-          label: this.$t('appNavigation.networkLink'),
-          route: '/settings/network-link',
-        });
-      }
+      // Network Link is now a tab inside Network Settings
+      // if (
+      //   process.env.VUE_APP_ONETREE_RTP_ENABLED === 'true' &&
+      //   !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+      // ) {
+      //   navigationItemsList.navigationItems[4].children.push({
+      //     id: 'network-link',
+      //     label: this.$t('appNavigation.networkLink'),
+      //     route: '/settings/network-link',
+      //   });
+      // }
       if (process.env.VUE_APP_ONETREE_NETWORK_ENABLED === 'true') {
         navigationItemsList.navigationItems[4].children.push({
           id: 'network',
@@ -209,38 +242,41 @@ const AppNavigationMixin = {
           route: '/settings/network',
         });
       }
-      if (
-        process.env.VUE_APP_ONETREE_NETWORK_ENABLED === 'true' &&
-        process.env.VUE_APP_ONETREE_RTP_ENABLED === 'true' &&
-        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
-      ) {
-        navigationItemsList.navigationItems[4].children.push({
-          id: 'network_ddns',
-          label: this.$t('appNavigation.networkDDNS'),
-          route: '/settings/network-ddns',
-        });
-      }
-      if (
-        process.env.VUE_APP_ONETREE_NETWORK_ENABLED === 'true' &&
-        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
-      ) {
-        navigationItemsList.navigationItems[4].children.push({
-          id: 'vlan',
-          label: this.$t('appNavigation.vlan'),
-          route: '/settings/vlan',
-        });
-      }
-      if (
-        process.env.VUE_APP_ONETREE_NETWORK_BONDING_SUPPORT_ENABLED ===
-          'true' &&
-        process.env.VUE_APP_ONETREE_RTP_ENABLED === 'true'
-      ) {
-        navigationItemsList.navigationItems[4].children.push({
-          id: 'network_bond',
-          label: this.$t('appNavigation.bond'),
-          route: '/settings/bond',
-        });
-      }
+      // Network DDNS is now a tab inside Network Settings
+      // if (
+      //   process.env.VUE_APP_ONETREE_NETWORK_ENABLED === 'true' &&
+      //   process.env.VUE_APP_ONETREE_RTP_ENABLED === 'true' &&
+      //   !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+      // ) {
+      //   navigationItemsList.navigationItems[4].children.push({
+      //     id: 'network_ddns',
+      //     label: this.$t('appNavigation.networkDDNS'),
+      //     route: '/settings/network-ddns',
+      //   });
+      // }
+      // VLAN is now a tab inside Network Settings
+      // if (
+      //   process.env.VUE_APP_ONETREE_NETWORK_ENABLED === 'true' &&
+      //   !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+      // ) {
+      //   navigationItemsList.navigationItems[4].children.push({
+      //     id: 'vlan',
+      //     label: this.$t('appNavigation.vlan'),
+      //     route: '/settings/vlan',
+      //   });
+      // }
+      // Network Bond is now a tab inside Network Settings
+      // if (
+      //   process.env.VUE_APP_ONETREE_NETWORK_BONDING_SUPPORT_ENABLED ===
+      //     'true' &&
+      //   process.env.VUE_APP_ONETREE_RTP_ENABLED === 'true'
+      // ) {
+      //   navigationItemsList.navigationItems[4].children.push({
+      //     id: 'network_bond',
+      //     label: this.$t('appNavigation.bond'),
+      //     route: '/settings/bond',
+      //   });
+      // }
       if (process.env.VUE_APP_ONETREE_INTELSIPACK_ENABLED === 'true') {
         navigationItemsList.navigationItems[4].children.push({
           id: 'cups',
@@ -258,14 +294,14 @@ const AppNavigationMixin = {
       if (process.env.VUE_APP_ONETREE_SMTP_ENABLED === 'true') {
         navigationItemsList.navigationItems[4].children.push({
           id: 'smtp',
-          label: this.$t('appNavigation.smtpSettings'),
+          label: this.$t('pageSnmp.modal.smtp'),
           route: '/settings/smtp',
         });
       }
       if (process.env.VUE_APP_ONETREE_SNMP_ENABLED === 'true') {
         navigationItemsList.navigationItems[4].children.push({
           id: 'snmp',
-          label: this.$t('appNavigation.snmpSettings'),
+          label: this.$t('pagePolicies.snmpProtocol'),
           route: '/settings/snmp',
         });
       }
@@ -276,21 +312,27 @@ const AppNavigationMixin = {
           route: '/settings/date-time',
         });
       }
-      if (!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
+      if (
+        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+      ) {
         if (!RuntimeConfig.isMultiHostEnabled()) {
           navigationItemsList.navigationItems[1].children.push({
             id: 'video-log',
-            label: this.$t('appNavigation.videoLog'),
+            label: this.$t('appNavigation.videoLogs'),
             route: '/logs/video-log',
           });
         }
       }
-      if (process.env.VUE_APP_ONETREE_SEL_ENABLED === 'true') {
+      if (
+        process.env.VUE_APP_ONETREE_SEL_ENABLED === 'true' &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+      ) {
         navigationItemsList.navigationItems[1].children.push({
           id: 'ipmi-event-log',
           label: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
             ? this.$t('appPageTitle.psuAndPowerShelfSensorsEventLogs')
-            : this.$t('appPageTitle.ipmiEventLog'),
+            : this.$t('appPageTitle.ipmiEventLogs'),
           route: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
             ? '/logs/power-shelf-event-logs'
             : '/logs/ipmi-event-logs',
@@ -306,8 +348,17 @@ const AppNavigationMixin = {
       if (process.env.VUE_APP_ONETREE_SEL_ENABLED === 'true') {
         navigationItemsList.navigationItems[1].children.push({
           id: 'event-logs',
-          label: this.$t('appNavigation.eventLogs'),
+          label: isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+            ? this.$t('appNavigation.rackLog')
+            : this.$t('appNavigation.eventLogs'),
           route: '/logs/event-logs',
+        });
+      }
+      if (process.env.VUE_APP_ONETREE_PLDM_ENABLED === 'true') {
+        navigationItemsList.navigationItems[1].children.push({
+          id: 'pldm-logs',
+          label: this.$t('appNavigation.pldmLogs'),
+          route: '/logs/pldm-logs',
         });
       }
       if (
@@ -340,7 +391,8 @@ const AppNavigationMixin = {
       }
       if (
         process.env.VUE_APP_OBMC_LEDS_ENABLED === 'true' &&
-        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
       ) {
         navigationItemsList.navigationItems[2].children.push({
           id: 'inventory',
@@ -358,11 +410,14 @@ const AppNavigationMixin = {
       if (process.env.VUE_APP_ONETREE_BACKUP_RESTORE_ENABLED === 'true') {
         navigationItemsList.navigationItems[3].children.push({
           id: 'backup-and-restore',
-          label: this.$t('appNavigation.backupAndRestore'),
-          route: '/operations/backup-and-restore',
+          label: this.$t('appNavigation.maintenance'),
+          route: '/operations/maintainance',
         });
       }
-      if (!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
+      if (
+        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+      ) {
         if (process.env.VUE_APP_ONETREE_KVM_ENABLED === 'true') {
           navigationItemsList.navigationItems[3].children.push({
             id: 'kvm',
@@ -440,6 +495,13 @@ const AppNavigationMixin = {
             label: this.$t('appNavigation.bsod'),
             route: '/settings/bsod',
           });
+          if (RuntimeConfig.isMultiHostEnabled()) {
+            navigationItemsList.navigationItems[4].children.push({
+              id: 'bsod1',
+              label: this.$t('appNavigation.bsod1'),
+              route: '/settings/bsod1',
+            });
+          }
         }
       }
 
@@ -450,14 +512,20 @@ const AppNavigationMixin = {
           route: '/settings/device-owner-transfership',
         });
       }
-      if (process.env.VUE_APP_ONETREE_LICENSE_ENABLED === 'true') {
+      if (
+        process.env.VUE_APP_ONETREE_LICENSE_ENABLED === 'true' &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+      ) {
         navigationItemsList.navigationItems[4].children.push({
           id: 'license',
           label: this.$t('appNavigation.license'),
           route: '/settings/license',
         });
       }
-      if (!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
+      if (
+        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+      ) {
         if (!RuntimeConfig.isMultiHostEnabled()) {
           navigationItemsList.navigationItems[4].children.push({
             id: 'auto-video-settings',
@@ -480,18 +548,23 @@ const AppNavigationMixin = {
           route: '/settings/spdm',
         });
       }
-      navigationItemsList.navigationItems.push({
-        id: 'resource-management',
-        label: this.$t('appNavigation.resourceManagement'),
-        icon: 'iconResourceManagement',
-        children: [
-          {
-            id: 'power',
-            label: this.$t('appNavigation.power'),
-            route: '/resource-management/power',
-          },
-        ],
-      });
+      if (
+        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+      ) {
+        navigationItemsList.navigationItems.push({
+          id: 'resource-management',
+          label: this.$t('appNavigation.resourceManagement'),
+          icon: 'iconResourceManagement',
+          children: [
+            {
+              id: 'power',
+              label: this.$t('appNavigation.power'),
+              route: '/resource-management/power',
+            },
+          ],
+        });
+      }
       if (
         process.env.VUE_APP_ONETREE_MSCCRAID_ENABLED === 'true' ||
         process.env.VUE_APP_ONETREE_BRCMRAID_ENABLED === 'true'
@@ -529,7 +602,10 @@ const AppNavigationMixin = {
           ],
         });
       }
-      if (process.env.VUE_APP_ONETREE_FRU_ENABLED === 'true') {
+      if (
+        process.env.VUE_APP_ONETREE_FRU_ENABLED === 'true' &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+      ) {
         navigationItemsList.navigationItems.push({
           id: 'fru',
           label: this.$t('appNavigation.fru'),
@@ -546,23 +622,32 @@ const AppNavigationMixin = {
         });
       }
       if (isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
-        navigationItemsList.navigationItems.push({
-          id: 'power-shelf',
-          label: this.$t('appNavigation.powerShelf'),
-          icon: 'iconPower',
-          children: [
-            {
-              id: 'power-supply-inventory',
-              label: this.$t('appNavigation.powerSupplyInventory'),
-              route: '/power-shelf/power-supply-inventory',
-            },
-            {
-              id: 'power-equipment',
-              label: this.$t('appNavigation.powerEquipment'),
-              route: '/power-shelf/power-equipment',
-            },
-          ],
-        });
+        // Remove overview and prepend PSM-specific top-level items
+        const overviewIdx = navigationItemsList.navigationItems.findIndex(
+          (item) => item.id === 'overview',
+        );
+        if (overviewIdx !== -1)
+          navigationItemsList.navigationItems.splice(overviewIdx, 1);
+        navigationItemsList.navigationItems.unshift(
+          {
+            id: 'power-shelf-overview',
+            label: this.$t('appNavigation.powerShelfOverview'),
+            icon: 'iconOverview',
+            route: '/power-shelf/overview',
+          },
+          {
+            id: 'power-management',
+            label: this.$t('appNavigation.powerManagement'),
+            icon: 'iconChip',
+            route: '/power-shelf/power-management',
+          },
+          {
+            id: 'power-supply',
+            label: this.$t('appNavigation.powerSupply'),
+            icon: 'iconPower',
+            route: '/power-shelf/power-supply',
+          },
+        );
       }
       if (
         process.env.VUE_APP_ONETREE_NVME_ENABLED === 'true' ||
@@ -583,9 +668,18 @@ const AppNavigationMixin = {
           route: '/nic',
         });
       }
+      if (process.env.VUE_APP_ONETREE_MRT_ENABLED === 'true') {
+        navigationItemsList.navigationItems.push({
+          id: 'memory-resilience-technology',
+          label: this.$t('appNavigation.memoryResilienceTechnology'),
+          route: '/memory-resilience-technology',
+          icon: 'iconInformation',
+        });
+      }
       if (
         process.env.VUE_APP_ONETREE_RTP_ENABLED === 'true' &&
-        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+        !isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED') &&
+        !isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
       ) {
         navigationItemsList.navigationItems.push({
           id: 'system-inventory',
@@ -594,15 +688,19 @@ const AppNavigationMixin = {
           icon: 'iconLogs',
         });
       }
-      if (process.env.VUE_APP_ONETREE_RADIUS_CLIENT_ENABLED === 'true') {
-        navigationItemsList.navigationItems[6].children.push({
-          id: 'radius',
-          label: this.$t('appNavigation.radius'),
-          route: '/security-and-access/radius',
-        });
-      }
+      // if (process.env.VUE_APP_ONETREE_RADIUS_CLIENT_ENABLED === 'true') {
+      //   navigationItemsList.navigationItems[6].children.push({
+      //     id: 'radius',
+      //     label: this.$t('appNavigation.radius'),
+      //     route: '/security-and-access/radius',
+      //   });
+      // }
       if (process.env.VUE_APP_ONETREE_SESSION_ENABLED === 'true') {
-        navigationItemsList.navigationItems[6].children.push({
+        // Index shifts when the PSM items replace Overview, so look it up by id.
+        const securityIdx = navigationItemsList.navigationItems.findIndex(
+          (item) => item.id === 'security-and-access',
+        );
+        navigationItemsList.navigationItems[securityIdx].children.push({
           id: 'sessions',
           label: this.$t('appNavigation.sessions'),
           route: '/security-and-access/sessions',
@@ -666,6 +764,88 @@ const AppNavigationMixin = {
           1,
         );
         navigationItemsList.navigationItems.splice(1, 0, powerShelfItem);
+      }
+
+      // Added last so the hard-coded child indexes above stay valid.
+      if (isFeatureEnabled('VUE_APP_ONETREE_CDU_ENABLED')) {
+        navigationItemsList.navigationItems.splice(1, 0, {
+          id: 'cdu',
+          label: this.$t('appNavigation.cdu'),
+          icon: 'iconCdu',
+          children: [
+            {
+              id: 'cdu-equipment',
+              label: this.$t('appNavigation.cduEquipment'),
+              route: '/cdu/equipment',
+            },
+            {
+              id: 'cdu-health',
+              label: this.$t('appNavigation.cduHealth'),
+              route: '/cdu/health',
+            },
+            {
+              id: 'cdu-control-manager',
+              label: this.$t('appNavigation.cduControlManager'),
+              route: '/cdu/control-manager',
+            },
+          ],
+        });
+      }
+
+      if (isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')) {
+        const pefIndex = navigationItemsList.navigationItems.findIndex(
+          (item) => item.id === 'platform-event-filter',
+        );
+        if (pefIndex !== -1) {
+          navigationItemsList.navigationItems.splice(pefIndex, 1);
+        }
+
+        // Collapse Logs to a single flat link to the Rack Logs page.
+        const logsIndex = navigationItemsList.navigationItems.findIndex(
+          (item) => item.id === 'logs',
+        );
+        if (logsIndex !== -1) {
+          navigationItemsList.navigationItems[logsIndex] = {
+            id: 'logs',
+            label: this.$t('appNavigation.rackLog'),
+            route: '/logs/event-logs',
+            icon: 'iconLogs',
+          };
+        }
+      }
+
+      if (isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')) {
+        const overviewIndex = navigationItemsList.navigationItems.findIndex(
+          (item) => item.id === 'overview',
+        );
+        navigationItemsList.navigationItems.splice(
+          overviewIndex + 1,
+          0,
+          {
+            id: 'rack-node-discovery',
+            label: this.$t('appNavigation.rackNodeDiscovery'),
+            route: '/rack-manager/node-discovery',
+            icon: 'iconNodeDiscovery',
+          },
+          {
+            id: 'rack-inventory',
+            label: this.$t('appNavigation.rackInventory'),
+            route: '/rack-manager/rack-inventory',
+            icon: 'iconRackInventory',
+          },
+          {
+            id: 'rack-power-control',
+            label: this.$t('appNavigation.rackPowerControl'),
+            route: '/rack-manager/rack-power-control',
+            icon: 'iconPower',
+          },
+          {
+            id: 'rack-firmware',
+            label: this.$t('appNavigation.rackFirmware'),
+            route: '/rack-manager/firmware',
+            icon: 'iconFirmware',
+          },
+        );
       }
 
       return navigationItemsList;

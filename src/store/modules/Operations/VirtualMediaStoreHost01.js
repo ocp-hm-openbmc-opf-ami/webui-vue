@@ -83,6 +83,7 @@ const VirtualMediaStoreHost01 = {
     slot1File: null,
     emmcMemoryData: null,
     localMediaList: [],
+    localMediaUploadInProgress: false,
   },
   getters: {
     proxyDevices: (state) => state.proxyDevices,
@@ -101,6 +102,7 @@ const VirtualMediaStoreHost01 = {
     },
     slot0File: (state) => state.slot0File,
     slot1File: (state) => state.slot1File,
+    localMediaUploadInProgress: (state) => state.localMediaUploadInProgress,
   },
   mutations: {
     setProxyDevicesData: (state, deviceData) =>
@@ -125,10 +127,13 @@ const VirtualMediaStoreHost01 = {
         }
       }
     },
+    resetSlotArray: (state) => (state.slotArray = []),
     setSlot0File: (state, file) => (state.slot0File = file),
     setSlot1File: (state, file) => (state.slot1File = file),
     setEmmcMemoryData: (state, data) => (state.emmcMemoryData = data),
     setLocalMediaList: (state, data) => (state.localMediaList = data),
+    setLocalMediaUploadInProgress: (state, inProgress) =>
+      (state.localMediaUploadInProgress = inProgress),
   },
   actions: {
     async getData({ commit, state }) {
@@ -149,7 +154,7 @@ const VirtualMediaStoreHost01 = {
       }
       commit('setMediaAlreadyRedirected', []);
       return await api
-        .get('/redfish/v1/Systems/system/VirtualMedia')
+        .get('/redfish/v1/Systems/system1/VirtualMedia')
         .then((response) =>
           response.data.Members.map(
             (virtualMedia) => virtualMedia['@odata.id'],
@@ -271,7 +276,7 @@ const VirtualMediaStoreHost01 = {
     async mountImage(_, { id, data }) {
       return await api
         .post(
-          `/redfish/v1/Systems/system/VirtualMedia/${id}/Actions/VirtualMedia.InsertMedia`,
+          `/redfish/v1/Systems/system1/VirtualMedia/${id}/Actions/VirtualMedia.InsertMedia`,
           data,
         )
         .catch((error) => {
@@ -335,7 +340,7 @@ const VirtualMediaStoreHost01 = {
     async unmountImage(_, id) {
       return await api
         .post(
-          `/redfish/v1/Systems/system/VirtualMedia/${id}/Actions/VirtualMedia.EjectMedia`,
+          `/redfish/v1/Systems/system1/VirtualMedia/${id}/Actions/VirtualMedia.EjectMedia`,
         )
         .catch((error) => {
           console.log('Unmount image:', error);
@@ -345,7 +350,7 @@ const VirtualMediaStoreHost01 = {
 
     async getEmmcMemoryData({ commit }) {
       try {
-        const response = await api.get('/redfish/v1/Systems/system');
+        const response = await api.get('/redfish/v1/Systems/system1');
         if (!response.data) {
           throw new Error(i18n.t('pageVirtualMedia.toast.apiCallFailed'));
         }
@@ -372,29 +377,34 @@ const VirtualMediaStoreHost01 = {
 
     async getLocalMediaList({ commit }) {
       return await api
-        .get('/redfish/v1/Systems/system/Oem/Ami/LocalMedia')
+        .get('/redfish/v1/Systems/system1/Oem/Ami/LocalMedia')
         .then((response) => {
           commit('setLocalMediaList', response.data);
           return response.data;
         });
     },
 
-    async uploadLocalMedia(_, { formData }) {
-      return await api
-        .post(
-          '/redfish/v1/Systems/system/Actions/Oem/AmiVirtualMedia.LocalMediaUpload',
-          formData,
+    async uploadLocalMedia({ commit }, { file }) {
+      commit('setLocalMediaUploadInProgress', true);
+      try {
+        return await api.post(
+          '/redfish/v1/Systems/system1/Actions/Oem/AmiVirtualMedia.LocalMediaUpload',
+          file,
           {
             headers: {
               Accept: 'application/json',
+              'Content-Type': 'application/octet-stream',
+              'X-File-Name': file.name,
             },
             transformRequest: [(data) => data],
           },
-        )
-        .catch((error) => {
-          console.log('Upload local media:', error);
-          throw error;
-        });
+        );
+      } catch (error) {
+        console.log('Upload local media:', error);
+        throw error;
+      } finally {
+        commit('setLocalMediaUploadInProgress', false);
+      }
     },
 
     async startLocalMediaRedirect(
@@ -403,15 +413,18 @@ const VirtualMediaStoreHost01 = {
     ) {
       return await api
         .post(
-          '/redfish/v1/Systems/system/Actions/Oem/AmiVirtualMedia.LocalMediaRedirect',
+          '/redfish/v1/Systems/system1/Actions/Oem/AmiVirtualMedia.LocalMediaRedirect',
           {
             LocalMedia: localMedia,
             WriteProtected: writeProtected,
           },
         )
-        .then(async () => {
-          await dispatch('getData');
-          await dispatch('getLocalMediaList');
+        .then(() => {
+          // Refresh in background so the caller can notify the user immediately.
+          Promise.all([
+            dispatch('getData'),
+            dispatch('getLocalMediaList'),
+          ]).catch((error) => console.log('Refresh after redirect:', error));
         })
         .catch((error) => {
           console.log('Start local media redirect:', error);
@@ -424,11 +437,14 @@ const VirtualMediaStoreHost01 = {
     async stopLocalMediaRedirect({ dispatch }) {
       return await api
         .post(
-          '/redfish/v1/Systems/system/Actions/Oem/AmiVirtualMedia.LocalMediaStopRedirect',
+          '/redfish/v1/Systems/system1/Actions/Oem/AmiVirtualMedia.LocalMediaStopRedirect',
         )
-        .then(async () => {
-          await dispatch('getData');
-          await dispatch('getLocalMediaList');
+        .then(() => {
+          // Refresh in background so the caller can notify the user immediately.
+          Promise.all([
+            dispatch('getData'),
+            dispatch('getLocalMediaList'),
+          ]).catch((error) => console.log('Refresh after stop:', error));
         })
         .catch((error) => {
           console.log('Stop local media redirect:', error);
@@ -447,7 +463,7 @@ const VirtualMediaStoreHost01 = {
 
     async getImageDetails(_, imageName) {
       return await api
-        .get(`/redfish/v1/Systems/system/Oem/Ami/LocalMedia/${imageName}`)
+        .get(`/redfish/v1/Systems/system1/Oem/Ami/LocalMedia/${imageName}`)
         .then((response) => response.data)
         .catch((error) => {
           console.log('Get image details:', error);

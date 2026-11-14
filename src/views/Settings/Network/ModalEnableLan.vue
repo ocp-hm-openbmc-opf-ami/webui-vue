@@ -2,13 +2,17 @@
   <b-modal
     id="modal-enable-lan"
     ref="modal"
+    data-test-id="modalEnableLan-modal-enableLan"
     :title="$t('pageNetwork.modal.enableLAN')"
     @hidden="resetForm"
   >
     <b-form id="enableLan-settings" @submit.prevent="handleSubmit">
       <b-row>
         <b-col sm="4">
-          <b-form-group :label="$t('pageNetwork.enableLAN')">
+          <b-form-group
+            data-test-id="modalEnableLan-label-enableLan"
+            :label="$t('pageNetwork.enableLAN')"
+          >
             <b-form-checkbox
               v-model="form.InterfaceEnabled"
               data-test-id="enableLAN"
@@ -19,6 +23,7 @@
         </b-col>
         <b-col sm="6">
           <b-form-group
+            data-test-id="modalEnableLan-label-lanInterface"
             :label="$t('pageNetwork.modal.lanInterface')"
             label-for="protocol"
           >
@@ -36,7 +41,10 @@
                 </b-form-select-option>
               </template></b-form-select
             >
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalEnableLan-alert-lanInterfaceInvalid"
+            >
               <template v-if="!$v.form.lanInterface.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -46,11 +54,16 @@
       </b-row>
     </b-form>
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
+      <b-button
+        data-test-id="modalEnableLan-button-cancel"
+        variant="secondary"
+        @click="cancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
       <b-button
+        data-test-id="modalEnableLan-button-submit"
         form="hostname-settings"
         type="submit"
         variant="primary"

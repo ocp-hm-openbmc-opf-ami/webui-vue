@@ -8,17 +8,20 @@
     @ok="$emit('ok')"
   >
     <template v-if="isSingleFileUploadEnabled">
-      <p>
+      <p data-test-id="firmwareModalUpdateFirmware-text-updateFirmwareInfo">
         {{ $t('pageFirmware.modal.updateFirmwareInfo') }}
       </p>
-      <p>
+      <p data-test-id="firmwareModalUpdateFirmware-text-updateFirmwareInfo2">
         {{
           $t('pageFirmware.modal.updateFirmwareInfo2', {
             running: runningBmcVersion,
           })
         }}
       </p>
-      <p class="m-0">
+      <p
+        class="m-0"
+        data-test-id="firmwareModalUpdateFirmware-text-updateFirmwareInfo3"
+      >
         {{ $t('pageFirmware.modal.updateFirmwareInfo3') }}
       </p>
     </template>

@@ -1,20 +1,60 @@
 <template>
-  <div>
-    <b-table
-      responsive="md"
-      hover
-      sticky-header
-      show-empty
-      :fields="storageControllerFields"
-      :empty-text="$t('global.table.emptyMessage')"
-      :items="storageControllersInfo"
-      head-variant="light"
-    ></b-table>
+  <div class="storage-container" data-test-id="storageController-container">
+    <!-- Storage Controller Table Card -->
+    <div
+      class="storage-table card"
+      data-test-id="storageController-card-storageControllerInfo"
+    >
+      <div
+        class="table-header"
+        data-test-id="storageController-header-storageControllerInfo"
+      >
+        <div>
+          <span
+            class="table-title"
+            data-test-id="storageController-title-storageControllerInfo"
+          >
+            <icon-storage />
+            {{
+              $t('pageSystemInventory.storage.storageControllerInfo') ||
+              'Storage Controller Information'
+            }}
+          </span>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper">
+        <b-table
+          data-test-id="storageController-table-storageControllerInfo"
+          hover
+          show-empty
+          :busy="$store.getters['global/isLoadingCompleted']"
+          :fields="storageControllerFields"
+          :items="storageControllersInfo"
+          :empty-text="$t('global.table.emptyMessage')"
+          class="storage-info-table"
+        >
+          <template #table-busy>
+            <div
+              class="text-center text-secondary my-2"
+              data-test-id="storageController-text-tableBusy"
+            >
+              <b-spinner class="align-middle"></b-spinner>
+              <strong>{{ $t('global.status.loading') }}</strong>
+            </div>
+          </template>
+        </b-table>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
+import { Chip20 as IconStorage } from '@carbon/icons-vue';
+
 export default {
+  components: {
+    IconStorage,
+  },
   data() {
     return {
       storageControllerFields: [
@@ -78,3 +118,5 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" src="./SystemInventory.scss"></style>

@@ -1,31 +1,53 @@
 <template>
-  <div class="login-container">
-    <div class="py-5">
-      <b-card class="card-cont my-5">
-        <b-container
-          class="containers logo-pos pa-5 rounded-circle d-inline-block"
-        >
-          <img
-            class="imges"
-            width="100px"
-            src="@/assets/images/login_form_company_logo.svg"
-            :alt="altLogo"
-          />
-        </b-container>
-        <h1 v-if="customizableGuiName" class="h4 mt-3 mb-3">
-          <img
-            class="img-margin"
-            width="350px"
-            src="@/assets/images/login_form_product_logo.svg"
-            alt="MegaRAC OneTree"
-          />
-        </h1>
-        <div>
-          <b-form>
-            <span>{{ $t('pageTfa.verificationCodeMessage') }}</span>
-            <br />
-            <br />
-            <input-password-toggle :isloginpage="true">
+  <div>
+    <div
+      class="ChangePassword-root"
+      data-test-id="twoFactorAuthentication-container-page"
+    >
+      <div
+        class="ChangePassword-main-card"
+        data-test-id="twoFactorAuthentication-card-main"
+      >
+        <div class="ChangePassword-illustration">
+          <div class="logo-stack">
+            <img
+              class="logo-illusion company"
+              src="@/assets/images/login_form_company_logo.svg"
+              :alt="altLogo"
+              data-test-id="twoFactorAuthentication-icon-companyLogo"
+            />
+            <img
+              class="logo-illusion product xlarge"
+              src="@/assets/images/login_form_product_logo.svg"
+              alt="MegaRAC OneTree"
+              data-test-id="twoFactorAuthentication-icon-productLogo"
+            />
+            <div class="product-description-container">
+              <span
+                class="product-description subtitle"
+                data-test-id="twoFactorAuthentication-text-productDescription"
+              >
+                Next-Generation BMC Solution
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="ChangePassword-card-wrap">
+          <b-form
+            class="form"
+            novalidate
+            data-test-id="twoFactorAuthentication-form-tfa"
+            @submit.prevent="changeTfa"
+          >
+            <p
+              class="tfa-message"
+              data-test-id="twoFactorAuthentication-text-verificationCodeMessage"
+            >
+              {{ $t('pageTfa.verificationCodeMessage') }}
+            </p>
+            <input-password-toggle
+              data-test-id="twoFactorAuthentication-container-passwordToggle"
+            >
               <b-form-input
                 id="tfa"
                 v-model="verificationCode"
@@ -34,13 +56,19 @@
                 maxlength="8"
                 class="form-control-with-button input"
                 :placeholder="$t('pageTfa.verificationCode')"
-                aria-describedby="login-error-alert newtfa-required"
+                aria-describedby="newtfa-required"
                 data-test-id="login-input-newtfa"
+                autofocus="autofocus"
+                autocomplete="one-time-code"
                 :state="getValidationState($v.verificationCode)"
                 @input="$v.verificationCode.$touch()"
               >
               </b-form-input>
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                id="newtfa-required"
+                role="alert"
+                data-test-id="twoFactorAuthentication-text-verificationCodeError"
+              >
                 <template v-if="!$v.verificationCode.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -56,19 +84,24 @@
                 </template>
               </b-form-invalid-feedback>
             </input-password-toggle>
-            <div class="mb-2"></div>
             <b-button
-              class="mt-4 btns"
+              class="btns"
               type="submit"
               variant="primary"
               data-test-id="login-button-submit"
               :disabled="disableSubmitButton"
-              @click="changeTfa"
-              >{{ $t('pageTfa.submit') }}</b-button
             >
+              {{ $t('pageTfa.submit') }}
+            </b-button>
           </b-form>
         </div>
-      </b-card>
+      </div>
+      <div
+        class="copyright-text"
+        data-test-id="twoFactorAuthentication-text-copyright"
+      >
+        Copyright © {{ new Date().getFullYear() }} AMI
+      </div>
     </div>
   </div>
 </template>
@@ -138,78 +171,12 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.login-container {
-  background: gray('100');
-  display: flex;
-  flex-direction: column;
-  gap: $spacer * 2;
-  min-height: 100vh;
-  max-width: none !important;
-  justify-content: space-around;
+@import '../ChangePassword/ChangePassword.scss';
 
-  @include media-breakpoint-up('md') {
-    background: radial-gradient(circle, $blue 0%, #191c24 100%) !important;
-    flex-direction: row;
-  }
-}
-
-.card-cont {
-  width: min-content;
-  transform: translate(-50%, -50%);
-  top: 40%;
-  left: 50%;
-  border: #3f3f3f;
-  background: #ffffff;
-  box-shadow: 0 15px 25px rgb(0 0 0 / 60%);
-}
-
-.h4 {
-  padding-top: 7%;
-}
-
-.input {
-  width: 100%;
-  height: 50px;
-}
-
-.btns {
-  width: 100%;
-  height: 50px;
-}
-
-.valid {
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-
-.containers {
-  box-shadow: 0px 10px 40px -10px rgba(0, 0, 0, 0.7);
-  width: 130px;
-  height: 130px;
-  position: absolute;
-  top: -14%;
-  left: 110px;
-  background: #252323;
-}
-
-.logo-pos {
-  position: absolute;
-  top: -20%;
-  left: 34%;
-}
-
-.imges {
-  position: absolute;
-  top: 35%;
-  left: 13%;
-}
-
-.img-bmc {
-  position: absolute;
-  bottom: 2%;
-  right: 2%;
-}
-.img-margin {
-  margin: inherit;
+.tfa-message {
+  color: #232b38;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 1.2rem;
 }
 </style>

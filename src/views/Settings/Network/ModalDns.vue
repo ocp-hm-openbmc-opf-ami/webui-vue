@@ -2,6 +2,7 @@
   <b-modal
     id="modal-dns"
     ref="modal"
+    data-test-id="modalDns-modal-dns"
     :title="$t('pageNetwork.table.addDnsAddress')"
     @hidden="resetForm"
   >
@@ -9,17 +10,22 @@
       <b-row>
         <b-col sm="6">
           <b-form-group
+            data-test-id="modalDns-label-staticDns"
             :label="$t('pageNetwork.modal.staticDns')"
             label-for="staticDns"
           >
             <b-form-input
               id="staticDns"
               v-model="form.staticDns"
+              data-test-id="modalDns-input-staticDns"
               type="text"
               :state="getValidationState($v.form.staticDns)"
               @input="$v.form.staticDns.$touch()"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalDns-alert-staticDnsInvalid"
+            >
               <template v-if="!$v.form.staticDns.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -34,11 +40,16 @@
       </b-row>
     </b-form>
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
+      <b-button
+        data-test-id="modalDns-button-cancel"
+        variant="secondary"
+        @click="cancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
       <b-button
+        data-test-id="modalDns-button-submit"
         form="form-dns"
         type="submit"
         variant="primary"
@@ -64,6 +75,12 @@ export default {
     IconAdd,
   },
   mixins: [VuelidateMixin],
+  props: {
+    showFieldHelp: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       form: {
@@ -73,7 +90,7 @@ export default {
   },
   computed: {
     isAddDisabled() {
-      return this.$v.form.staticDns.$invalid;
+      return this.$v.$anyDirty && this.$v.$invalid;
     },
   },
   validations() {

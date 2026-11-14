@@ -2,6 +2,7 @@
   <b-modal
     id="modal-mac-address"
     ref="modal"
+    data-test-id="modalMacAddress-modal-macAddress"
     :title="$t('pageNetwork.modal.editMacAddressTitle')"
     @hidden="resetForm"
   >
@@ -9,6 +10,7 @@
       <b-row>
         <b-col sm="6">
           <b-form-group
+            data-test-id="modalMacAddress-label-macAddress"
             :label="$t('pageNetwork.macAddress')"
             label-for="macAddress"
           >
@@ -20,7 +22,10 @@
               :state="getValidationState($v.form.macAddress)"
               @change="$v.form.macAddress.$touch()"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalMacAddress-alert-macAddressInvalid"
+            >
               <div v-if="!$v.form.macAddress.required">
                 {{ $t('global.form.fieldRequired') }}
               </div>
@@ -33,11 +38,16 @@
       </b-row>
     </b-form>
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
+      <b-button
+        data-test-id="modalMacAddress-button-cancel"
+        variant="secondary"
+        @click="cancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
       <b-button
+        data-test-id="modalMacAddress-button-submit"
         form="mac-settings"
         type="submit"
         variant="primary"

@@ -10,7 +10,10 @@ const BVPaginationMixin = {
   },
   methods: {
     getTotalRowCount(count) {
-      return this.perPage === 0 ? 0 : count;
+      return this.perPage === 0 ? 1 : count;
+    },
+    getPaginationPerPage(count) {
+      return this.perPage === 0 ? Math.max(count, 1) : this.perPage;
     },
     getItemsPerPageOptions() {
       return [

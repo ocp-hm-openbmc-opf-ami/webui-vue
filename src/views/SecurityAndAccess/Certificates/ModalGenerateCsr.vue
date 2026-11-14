@@ -3,331 +3,483 @@
     <b-modal
       id="generate-csr"
       ref="modal"
+      data-test-id="modalGenerateCsr-modal-generateCsr"
       size="lg"
       no-stacking
-      :title="$t('pageCertificates.modal.generateACertificateSigningRequest')"
+      dialog-class="modal-csr"
+      content-class="modal-csr-content"
       @cancel="resetForm"
       @hidden="$v.$reset()"
     >
-      <b-form id="generate-csr-form" novalidate @submit.prevent="handleSubmit">
-        <b-container fluid>
-          <b-row>
-            <b-col lg="9">
-              <b-row>
-                <b-col lg="6">
-                  <b-form-group
-                    :label="$t('pageCertificates.modal.certificateType')"
-                    label-for="certificate-type"
-                  >
-                    <b-form-select
-                      id="certificate-type"
-                      v-model="form.certificateType"
-                      data-test-id="modalGenerateCsr-select-certificateType"
-                      :options="certificateOptions"
-                      :state="getValidationState($v.form.certificateType)"
-                      @input="$v.form.certificateType.$touch()"
-                    >
-                      <template #first>
-                        <b-form-select-option :value="null" disabled>
-                          {{ $t('global.form.selectAnOption') }}
-                        </b-form-select-option>
-                      </template>
-                    </b-form-select>
-                    <b-form-invalid-feedback role="alert">
-                      {{ $t('global.form.fieldRequired') }}
-                    </b-form-invalid-feedback>
-                  </b-form-group>
-                </b-col>
-                <b-col lg="6">
-                  <b-form-group
-                    :label="$t('pageCertificates.modal.country')"
-                    label-for="country"
-                  >
-                    <b-form-select
-                      id="country"
-                      v-model="form.country"
-                      data-test-id="modalGenerateCsr-select-country"
-                      :options="countryOptions"
-                      :state="getValidationState($v.form.country)"
-                      @input="$v.form.country.$touch()"
-                    >
-                      <template #first>
-                        <b-form-select-option :value="null" disabled>
-                          {{ $t('global.form.selectAnOption') }}
-                        </b-form-select-option>
-                      </template>
-                    </b-form-select>
-                    <b-form-invalid-feedback role="alert">
-                      {{ $t('global.form.fieldRequired') }}
-                    </b-form-invalid-feedback>
-                  </b-form-group>
-                </b-col>
-              </b-row>
-              <b-row>
-                <b-col lg="6">
-                  <b-form-group
-                    :label="$t('pageCertificates.modal.state')"
-                    label-for="state"
-                  >
-                    <b-form-input
-                      id="state"
-                      v-model="form.state"
-                      type="text"
-                      data-test-id="modalGenerateCsr-input-state"
-                      :state="getValidationState($v.form.state)"
-                    />
-                    <b-form-invalid-feedback role="alert">
-                      {{ $t('global.form.fieldRequired') }}
-                    </b-form-invalid-feedback>
-                  </b-form-group>
-                </b-col>
-                <b-col lg="6">
-                  <b-form-group
-                    :label="$t('pageCertificates.modal.city')"
-                    label-for="city"
-                  >
-                    <b-form-input
-                      id="city"
-                      v-model="form.city"
-                      type="text"
-                      data-test-id="modalGenerateCsr-input-city"
-                      :state="getValidationState($v.form.city)"
-                    />
-                    <b-form-invalid-feedback role="alert">
-                      {{ $t('global.form.fieldRequired') }}
-                    </b-form-invalid-feedback>
-                  </b-form-group>
-                </b-col>
-              </b-row>
-              <b-row>
-                <b-col lg="6">
-                  <b-form-group
-                    :label="$t('pageCertificates.modal.companyName')"
-                    label-for="company-name"
-                  >
-                    <b-form-input
-                      id="company-name"
-                      v-model="form.companyName"
-                      type="text"
-                      data-test-id="modalGenerateCsr-input-companyName"
-                      :state="getValidationState($v.form.companyName)"
-                    />
-                    <b-form-invalid-feedback role="alert">
-                      {{ $t('global.form.fieldRequired') }}
-                    </b-form-invalid-feedback>
-                  </b-form-group>
-                </b-col>
-                <b-col lg="6">
-                  <b-form-group
-                    :label="$t('pageCertificates.modal.companyUnit')"
-                    label-for="company-unit"
-                  >
-                    <b-form-input
-                      id="company-unit"
-                      v-model="form.companyUnit"
-                      type="text"
-                      data-test-id="modalGenerateCsr-input-companyUnit"
-                      :state="getValidationState($v.form.companyUnit)"
-                    />
-                    <b-form-invalid-feedback role="alert">
-                      {{ $t('global.form.fieldRequired') }}
-                    </b-form-invalid-feedback>
-                  </b-form-group>
-                </b-col>
-              </b-row>
-              <b-row>
-                <b-col lg="6">
-                  <b-form-group
-                    :label="$t('pageCertificates.modal.commonName')"
-                    label-for="common-name"
-                  >
-                    <b-form-input
-                      id="common-name"
-                      v-model="form.commonName"
-                      type="text"
-                      data-test-id="modalGenerateCsr-input-commonName"
-                      :state="getValidationState($v.form.commonName)"
-                    />
-                    <b-form-invalid-feedback role="alert">
-                      {{ $t('global.form.fieldRequired') }}
-                    </b-form-invalid-feedback>
-                  </b-form-group>
-                </b-col>
-                <b-col lg="6">
-                  <b-form-group label-for="challenge-password">
-                    <template #label>
-                      {{ $t('pageCertificates.modal.challengePassword') }} -
-                      <span class="form-text d-inline">
-                        {{ $t('global.form.optional') }}
-                      </span>
-                    </template>
-                    <b-form-input
-                      id="challenge-password"
-                      v-model="form.challengePassword"
-                      type="text"
-                      data-test-id="modalGenerateCsr-input-challengePassword"
-                    />
-                  </b-form-group>
-                </b-col>
-              </b-row>
-              <b-row>
-                <b-col lg="6">
-                  <b-form-group label-for="contact-person">
-                    <template #label>
-                      {{ $t('pageCertificates.modal.contactPerson') }} -
-                      <span class="form-text d-inline">
-                        {{ $t('global.form.optional') }}
-                      </span>
-                    </template>
-                    <b-form-input
-                      id="contact-person"
-                      v-model="form.contactPerson"
-                      type="text"
-                      data-test-id="modalGenerateCsr-input-contactPerson"
-                    />
-                  </b-form-group>
-                </b-col>
-                <b-col lg="6">
-                  <b-form-group label-for="email-address">
-                    <template #label>
-                      {{ $t('pageCertificates.modal.emailAddress') }} -
-                      <span class="form-text d-inline">
-                        {{ $t('global.form.optional') }}
-                      </span>
-                    </template>
-                    <b-form-input
-                      id="email-address"
-                      v-model="form.emailAddress"
-                      type="text"
-                      data-test-id="modalGenerateCsr-input-emailAddress"
-                    />
-                  </b-form-group>
-                </b-col>
-              </b-row>
-              <b-row>
-                <b-col lg="12">
-                  <b-form-group label-for="alternate-name">
-                    <template #label>
-                      {{ $t('pageCertificates.modal.alternateName') }} -
-                      <span class="form-text d-inline">
-                        {{ $t('global.form.optional') }}
-                      </span>
-                    </template>
-                    <b-form-text id="alternate-name-help-block">
-                      {{ $t('pageCertificates.modal.alternateNameHelperText') }}
-                    </b-form-text>
-                    <b-form-tags
-                      v-model="form.alternateName"
-                      :remove-on-delete="true"
-                      :tag-pills="true"
-                      input-id="alternate-name"
-                      size="lg"
-                      separator=" "
-                      :input-attrs="{
-                        'aria-describedby': 'alternate-name-help-block',
-                      }"
-                      :duplicate-tag-text="
-                        $t('pageCertificates.modal.duplicateAlternateName')
-                      "
-                      placeholder=""
-                      data-test-id="modalGenerateCsr-input-alternateName"
-                    >
-                      <template #add-button-text>
-                        <icon-add /> {{ $t('global.action.add') }}
-                      </template>
-                    </b-form-tags>
-                  </b-form-group>
-                </b-col>
-              </b-row>
-            </b-col>
-            <b-col lg="3">
-              <b-row>
-                <b-col lg="12">
-                  <p class="col-form-label">
-                    {{ $t('pageCertificates.modal.privateKey') }}
-                  </p>
-                  <b-form-group
-                    :label="$t('pageCertificates.modal.keyPairAlgorithm')"
-                    label-for="key-pair-algorithm"
-                  >
-                    <b-form-select
-                      id="key-pair-algorithm"
-                      v-model="form.keyPairAlgorithm"
-                      data-test-id="modalGenerateCsr-select-keyPairAlgorithm"
-                      :options="keyPairAlgorithmOptions"
-                      :state="getValidationState($v.form.keyPairAlgorithm)"
-                      @input="$v.form.keyPairAlgorithm.$touch()"
-                    >
-                      <template #first>
-                        <b-form-select-option :value="null" disabled>
-                          {{ $t('global.form.selectAnOption') }}
-                        </b-form-select-option>
-                      </template>
-                    </b-form-select>
-                    <b-form-invalid-feedback role="alert">
-                      {{ $t('global.form.fieldRequired') }}
-                    </b-form-invalid-feedback>
-                  </b-form-group>
-                </b-col>
-              </b-row>
-              <b-row>
-                <b-col lg="12">
-                  <template v-if="$v.form.keyPairAlgorithm.$model === 'EC'">
-                    <b-form-group
-                      :label="$t('pageCertificates.modal.keyCurveId')"
-                      label-for="key-curve-id"
-                    >
-                      <b-form-select
-                        id="key-curve-id"
-                        v-model="form.keyCurveId"
-                        data-test-id="modalGenerateCsr-select-keyCurveId"
-                        :options="keyCurveIdOptions"
-                        :state="getValidationState($v.form.keyCurveId)"
-                        @input="$v.form.keyCurveId.$touch()"
-                      >
-                        <template #first>
-                          <b-form-select-option :value="null" disabled>
-                            {{ $t('global.form.selectAnOption') }}
-                          </b-form-select-option>
-                        </template>
-                      </b-form-select>
-                      <b-form-invalid-feedback role="alert">
-                        {{ $t('global.form.fieldRequired') }}
-                      </b-form-invalid-feedback>
-                    </b-form-group>
+      <template #modal-title>
+        <span
+          class="section-title"
+          data-test-id="modalGenerateCsr-title-generateCsr"
+          >{{
+            $t('pageCertificates.modal.generateACertificateSigningRequest')
+          }}</span
+        >
+        <b-icon-question-circle
+          v-b-tooltip.click
+          data-test-id="modalGenerateCsr-icon-helpToggle"
+          :title="$t('pageCertificates.helpToggle')"
+          class="help-toggle-icon ml-2"
+          style="cursor: pointer; vertical-align: middle"
+          @click.stop="showHelp = !showHelp"
+        />
+      </template>
+      <b-form
+        id="generate-csr-form"
+        novalidate
+        data-test-id="modalGenerateCsr-container-generateCsrForm"
+        @submit.prevent="handleSubmit"
+      >
+        <!-- Basic Information Section -->
+        <div
+          class="card-section"
+          data-test-id="modalGenerateCsr-section-basicInformation"
+        >
+          <div
+            class="section-title"
+            data-test-id="modalGenerateCsr-title-basicInformation"
+          >
+            <icon-receipt />
+            {{ $t('pageCertificates.modal.basicInformation') }}
+          </div>
+          <div class="card-body">
+            <div class="form-row form-row-four-col">
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-certificateType">
+                  {{ $t('pageCertificates.modal.certificateType') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-certificateTypeHelp"
+                    :title="$t('pageCertificates.modal.certificateTypeHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-select
+                  v-model="form.certificateType"
+                  :options="certificateOptions"
+                  :state="getValidationState($v.form.certificateType)"
+                  data-test-id="modalGenerateCsr-select-certificateType"
+                  @input="$v.form.certificateType.$touch()"
+                >
+                  <template #first>
+                    <b-form-select-option :value="null" disabled>
+                      {{ $t('global.form.selectAnOption') }}
+                    </b-form-select-option>
                   </template>
-                  <template v-if="$v.form.keyPairAlgorithm.$model === 'RSA'">
-                    <b-form-group
-                      :label="$t('pageCertificates.modal.keyBitLength')"
-                      label-for="key-bit-length"
-                    >
-                      <b-form-select
-                        id="key-bit-length"
-                        v-model="form.keyBitLength"
-                        data-test-id="modalGenerateCsr-select-keyBitLength"
-                        :options="keyBitLengthOptions"
-                        :state="getValidationState($v.form.keyBitLength)"
-                        @input="$v.form.keyBitLength.$touch()"
-                      >
-                        <template #first>
-                          <b-form-select-option :value="null" disabled>
-                            {{ $t('global.form.selectAnOption') }}
-                          </b-form-select-option>
-                        </template>
-                      </b-form-select>
-                      <b-form-invalid-feedback role="alert">
-                        {{ $t('global.form.fieldRequired') }}
-                      </b-form-invalid-feedback>
-                    </b-form-group>
+                </b-form-select>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-certificateTypeInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-country">
+                  {{ $t('pageCertificates.modal.country') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-countryHelp"
+                    :title="$t('pageCertificates.modal.countryHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-select
+                  v-model="form.country"
+                  :options="countryOptions"
+                  :state="getValidationState($v.form.country)"
+                  data-test-id="modalGenerateCsr-select-country"
+                  @input="$v.form.country.$touch()"
+                >
+                  <template #first>
+                    <b-form-select-option :value="null" disabled>
+                      {{ $t('global.form.selectAnOption') }}
+                    </b-form-select-option>
                   </template>
-                </b-col>
-              </b-row>
-            </b-col>
-          </b-row>
-        </b-container>
+                </b-form-select>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-countryInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-state">
+                  {{ $t('pageCertificates.modal.state') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-stateHelp"
+                    :title="$t('pageCertificates.modal.stateHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-input
+                  v-model="form.state"
+                  type="text"
+                  :state="getValidationState($v.form.state)"
+                  data-test-id="modalGenerateCsr-input-state"
+                />
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-stateInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-city">
+                  {{ $t('pageCertificates.modal.city') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-cityHelp"
+                    :title="$t('pageCertificates.modal.cityHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-input
+                  v-model="form.city"
+                  type="text"
+                  :state="getValidationState($v.form.city)"
+                  data-test-id="modalGenerateCsr-input-city"
+                />
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-cityInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Organization Details Section -->
+        <div
+          class="card-section"
+          data-test-id="modalGenerateCsr-section-organizationDetails"
+        >
+          <div
+            class="section-title"
+            data-test-id="modalGenerateCsr-title-organizationDetails"
+          >
+            <icon-receipt />
+            <!-- {{
+              $t('pageCertificates.modal.organizationDetails') ||
+              'Organization Details'
+            }} -->
+            Organization Details
+          </div>
+          <div class="card-body">
+            <div class="form-row form-row-four-col">
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-companyName">
+                  {{ $t('pageCertificates.modal.companyName') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-companyNameHelp"
+                    :title="$t('pageCertificates.modal.companyNameHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-input
+                  v-model="form.companyName"
+                  type="text"
+                  :state="getValidationState($v.form.companyName)"
+                  data-test-id="modalGenerateCsr-input-companyName"
+                />
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-companyNameInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-companyUnit">
+                  {{ $t('pageCertificates.modal.companyUnit') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-companyUnitHelp"
+                    :title="$t('pageCertificates.modal.companyUnitHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-input
+                  v-model="form.companyUnit"
+                  type="text"
+                  :state="getValidationState($v.form.companyUnit)"
+                  data-test-id="modalGenerateCsr-input-companyUnit"
+                />
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-companyUnitInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-commonName">
+                  {{ $t('pageCertificates.modal.commonName') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-commonNameHelp"
+                    :title="$t('pageCertificates.modal.commonNameHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-input
+                  v-model="form.commonName"
+                  type="text"
+                  :state="getValidationState($v.form.commonName)"
+                  data-test-id="modalGenerateCsr-input-commonName"
+                />
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-commonNameInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+            <div class="form-row form-row-four-col">
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-challengePassword">
+                  {{ $t('pageCertificates.modal.challengePassword') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-challengePasswordHelp"
+                    :title="$t('pageCertificates.modal.challengePasswordHelp')"
+                    class="ml-1"
+                  />
+                  <span
+                    class="form-text"
+                    data-test-id="modalGenerateCsr-text-challengePasswordOptional"
+                  >
+                    {{ $t('global.form.optional') }}
+                  </span>
+                </label>
+                <b-form-input
+                  v-model="form.challengePassword"
+                  type="text"
+                  data-test-id="modalGenerateCsr-input-challengePassword"
+                />
+              </div>
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-contactPerson">
+                  {{ $t('pageCertificates.modal.contactPerson') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-contactPersonHelp"
+                    :title="$t('pageCertificates.modal.contactPersonHelp')"
+                    class="ml-1"
+                  />
+                  <span
+                    class="form-text"
+                    data-test-id="modalGenerateCsr-text-contactPersonOptional"
+                  >
+                    {{ $t('global.form.optional') }}
+                  </span>
+                </label>
+                <b-form-input
+                  v-model="form.contactPerson"
+                  type="text"
+                  data-test-id="modalGenerateCsr-input-contactPerson"
+                />
+              </div>
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-emailAddress">
+                  {{ $t('pageCertificates.modal.emailAddress') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-emailAddressHelp"
+                    :title="$t('pageCertificates.modal.emailAddressHelp')"
+                    class="ml-1"
+                  />
+                  <span
+                    class="form-text"
+                    data-test-id="modalGenerateCsr-text-emailAddressOptional"
+                  >
+                    {{ $t('global.form.optional') }}
+                  </span>
+                </label>
+                <b-form-input
+                  v-model="form.emailAddress"
+                  type="text"
+                  data-test-id="modalGenerateCsr-input-emailAddress"
+                />
+              </div>
+              <div class="form-group" style="flex: 2">
+                <label data-test-id="modalGenerateCsr-label-alternateName">
+                  {{ $t('pageCertificates.modal.alternateName') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-alternateNameHelp"
+                    :title="$t('pageCertificates.modal.alternateNameHelp')"
+                    class="ml-1"
+                  />
+                  (
+                  {{ $t('pageCertificates.modal.alternateNameHelperText') }}
+                  )
+                  {{ $t('global.form.optional') }}
+                </label>
+                <b-form-tags
+                  v-model="form.alternateName"
+                  :remove-on-delete="true"
+                  :tag-pills="true"
+                  input-id="alternate-name"
+                  size="lg"
+                  separator=" "
+                  :input-attrs="{
+                    'aria-describedby': 'alternate-name-help-block',
+                  }"
+                  :duplicate-tag-text="
+                    $t('pageCertificates.modal.duplicateAlternateName')
+                  "
+                  placeholder=""
+                  data-test-id="modalGenerateCsr-input-alternateName"
+                >
+                  <template #add-button-text>
+                    <icon-add /> {{ $t('global.action.add') }}
+                  </template>
+                </b-form-tags>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Private Key Section -->
+        <div
+          class="card-section"
+          data-test-id="modalGenerateCsr-section-privateKey"
+        >
+          <div
+            class="section-title"
+            data-test-id="modalGenerateCsr-title-privateKey"
+          >
+            <icon-receipt />
+            {{ $t('pageCertificates.modal.privateKey') || 'Private Key' }}
+          </div>
+          <div class="card-body">
+            <div class="form-row form-row-four-col">
+              <div class="form-group">
+                <label data-test-id="modalGenerateCsr-label-keyPairAlgorithm">
+                  {{ $t('pageCertificates.modal.keyPairAlgorithm') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-keyPairAlgorithmHelp"
+                    :title="$t('pageCertificates.modal.keyPairAlgorithmHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-select
+                  v-model="form.keyPairAlgorithm"
+                  :options="keyPairAlgorithmOptions"
+                  :state="getValidationState($v.form.keyPairAlgorithm)"
+                  data-test-id="modalGenerateCsr-select-keyPairAlgorithm"
+                  @input="$v.form.keyPairAlgorithm.$touch()"
+                >
+                  <template #first>
+                    <b-form-select-option :value="null" disabled>
+                      {{ $t('global.form.selectAnOption') }}
+                    </b-form-select-option>
+                  </template>
+                </b-form-select>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-keyPairAlgorithmInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+              <div v-if="form.keyPairAlgorithm === 'EC'" class="form-group">
+                <label data-test-id="modalGenerateCsr-label-keyCurveId">
+                  {{ $t('pageCertificates.modal.keyCurveId') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-keyCurveIdHelp"
+                    :title="$t('pageCertificates.modal.keyCurveIdHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-select
+                  v-model="form.keyCurveId"
+                  :options="keyCurveIdOptions"
+                  :state="getValidationState($v.form.keyCurveId)"
+                  data-test-id="modalGenerateCsr-select-keyCurveId"
+                  @input="$v.form.keyCurveId.$touch()"
+                >
+                  <template #first>
+                    <b-form-select-option :value="null" disabled>
+                      {{ $t('global.form.selectAnOption') }}
+                    </b-form-select-option>
+                  </template>
+                </b-form-select>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-keyCurveIdInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+              <div v-if="form.keyPairAlgorithm === 'RSA'" class="form-group">
+                <label data-test-id="modalGenerateCsr-label-keyBitLength">
+                  {{ $t('pageCertificates.modal.keyBitLength') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalGenerateCsr-icon-keyBitLengthHelp"
+                    :title="$t('pageCertificates.modal.keyBitLengthHelp')"
+                    class="ml-1"
+                  />
+                </label>
+                <b-form-select
+                  v-model="form.keyBitLength"
+                  :options="keyBitLengthOptions"
+                  :state="getValidationState($v.form.keyBitLength)"
+                  data-test-id="modalGenerateCsr-select-keyBitLength"
+                  @input="$v.form.keyBitLength.$touch()"
+                >
+                  <template #first>
+                    <b-form-select-option :value="null" disabled>
+                      {{ $t('global.form.selectAnOption') }}
+                    </b-form-select-option>
+                  </template>
+                </b-form-select>
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalGenerateCsr-text-keyBitLengthInvalid"
+                >
+                  {{ $t('global.form.fieldRequired') }}
+                </b-form-invalid-feedback>
+              </div>
+            </div>
+          </div>
+        </div>
       </b-form>
       <template #modal-footer="{ cancel }">
-        <b-button variant="secondary" @click="cancel()">
+        <b-button
+          data-test-id="modalGenerateCsr-button-cancel"
+          variant="secondary"
+          @click="cancel()"
+        >
           <icon-cancel />
           {{ $t('global.action.cancel') }}
         </b-button>
@@ -345,14 +497,21 @@
     </b-modal>
     <b-modal
       id="csr-string"
+      data-test-id="modalGenerateCsr-modal-csrString"
       no-stacking
       size="lg"
       :title="$t('pageCertificates.modal.certificateSigningRequest')"
+      dialog-class="modal-csr"
+      content-class="modal-csr-content"
       @hidden="onHiddenCsrStringModal"
     >
       {{ csrString }}
       <template #modal-footer>
-        <b-btn variant="secondary" @click="copyCsrString">
+        <b-btn
+          variant="secondary"
+          data-test-id="modalGenerateCsr-button-copyCsrString"
+          @click="copyCsrString"
+        >
           <template v-if="csrStringCopied">
             <icon-checkmark />
             {{ $t('global.status.copied') }}
@@ -369,6 +528,7 @@
           "
           download="certificate.csr"
           class="btn btn-primary"
+          data-test-id="modalGenerateCsr-link-downloadCsr"
         >
           <icon-download />
           {{ $t('global.action.download') }}
@@ -405,6 +565,7 @@ export default {
   mixins: [BVToastMixin, VuelidateMixin],
   data() {
     return {
+      showHelp: false,
       form: {
         certificateType: null,
         country: null,
@@ -453,12 +614,12 @@ export default {
       alternateName: {},
       keyPairAlgorithm: { required },
       keyCurveId: {
-        reuired: requiredIf(function (form) {
+        required: requiredIf(function (form) {
           return form.keyPairAlgorithm === 'EC';
         }),
       },
       keyBitLength: {
-        reuired: requiredIf(function (form) {
+        required: requiredIf(function (form) {
           return form.keyPairAlgorithm === 'RSA';
         }),
       },
@@ -509,3 +670,5 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" src="./Certificates.scss"></style>

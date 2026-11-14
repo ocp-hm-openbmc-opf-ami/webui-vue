@@ -17,50 +17,52 @@ const TaskStore = {
   },
   actions: {
     async getTaskData({ commit }) {
-      return await api
-        .get('/redfish/v1/TaskService')
-        .then((response) => {
-          api
-            .get(response.data.Tasks['@odata.id'])
-            .then((response) =>
-              response.data.Members.map((uri) => uri['@odata.id']),
-            )
-            .then((uri) =>
-              api.all(uri.map((taskInterface) => api.get(taskInterface))),
-            )
-            .then((taskList) => {
-              const taskData = taskList.map((list) => {
-                const Id = list.data.Id;
-                const EndTime =
-                  list.data.TaskState === 'New'
-                    ? 'NA'
-                    : UtcDateTimeMixin.methods.createDateWithISOString(
-                        list.data.EndTime,
-                      );
-                const StartTime =
-                  UtcDateTimeMixin.methods.createDateWithISOString(
-                    list.data.StartTime,
-                  );
-                const Name = list.data.Name;
-                const PercentComplete = list.data.PercentComplete;
-                const HttpOperation = list.data.Payload.HttpOperation;
-                const TargetUri = list.data.Payload.TargetUri;
-                const state = list.data.TaskState;
-                return {
-                  Id: Id,
-                  Name: Name,
-                  StartTime: StartTime,
-                  EndTime: EndTime,
-                  PercentComplete: PercentComplete,
-                  HttpOperation: HttpOperation,
-                  TargetUri: TargetUri,
-                  state: state,
-                };
-              });
-              commit('setTaskData', taskData);
-            });
-        })
-        .catch((error) => console.log(error));
+      try {
+        const { data: service } = await api.get('/redfish/v1/TaskService');
+        // Tasks may be a single object or an array of collection refs
+        const taskCollections = Array.isArray(service.Tasks)
+          ? service.Tasks.map((t) => t['@odata.id'])
+          : [service.Tasks['@odata.id']];
+
+        const allTaskUris = [];
+        await Promise.all(
+          taskCollections.map(async (collectionUri) => {
+            try {
+              const { data } = await api.get(collectionUri);
+              const members = data.Members || [];
+              members.forEach((m) => allTaskUris.push(m['@odata.id']));
+            } catch (e) {
+              console.log('Error fetching task collection:', collectionUri, e);
+            }
+          }),
+        );
+
+        const taskResponses = await api.all(
+          allTaskUris.map((uri) => api.get(uri)),
+        );
+        const taskData = taskResponses.map((list) => {
+          return {
+            Id: list.data.Id,
+            Name: list.data.Name,
+            StartTime: UtcDateTimeMixin.methods.createDateWithISOString(
+              list.data.StartTime,
+            ),
+            EndTime:
+              list.data.TaskState === 'New'
+                ? 'NA'
+                : UtcDateTimeMixin.methods.createDateWithISOString(
+                    list.data.EndTime,
+                  ),
+            PercentComplete: list.data.PercentComplete,
+            HttpOperation: list.data.Payload?.HttpOperation,
+            TargetUri: list.data.Payload?.TargetUri,
+            state: list.data.TaskState,
+          };
+        });
+        commit('setTaskData', taskData);
+      } catch (error) {
+        console.log(error);
+      }
     },
     async deleteTask({ dispatch }, Id) {
       return await api

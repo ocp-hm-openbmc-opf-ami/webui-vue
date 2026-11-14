@@ -33,7 +33,7 @@ const AutoVideoStore = {
         .get('/redfish/v1/Managers/' + store.getters['global/managerInstance'])
         .then(({ data }) => {
           state.autoVideoSettingsURL =
-            data.Oem?.Ami?.AutoVideoSettings['@odata.id'];
+            data.Oem?.Ami?.AutoVideoSettings?.['@odata.id'];
         })
         .then(() => api.get(state.autoVideoSettingsURL))
         .then((autoVideoRecordFeature) => {
@@ -43,7 +43,7 @@ const AutoVideoStore = {
     },
     async getVideoTriggerSettings({ commit, state }) {
       return await api
-        .get(state.autoVideoRecordFeature.VideoTriggerSetting['@odata.id'])
+        .get(state.autoVideoRecordFeature?.VideoTriggerSetting?.['@odata.id'])
         .then(({ data }) => {
           commit('setVideoTriggerValues', data);
         })
@@ -53,7 +53,7 @@ const AutoVideoStore = {
     },
     async getVideoRemoteStorage({ commit, state }) {
       return await api
-        .get(state.autoVideoRecordFeature.RemoteVideoStorage['@odata.id'])
+        .get(state.autoVideoRecordFeature?.RemoteVideoStorage?.['@odata.id'])
         .then(({ data }) => {
           commit('setVideoRemoteStorageValues', data);
         })

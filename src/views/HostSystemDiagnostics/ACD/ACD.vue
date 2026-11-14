@@ -1,102 +1,159 @@
 <template>
-  <b-container fluid="xl">
-    <page-title :description="$t('pageAutonomousCrashDump.pageDescription')" />
-    <b-row>
-      <b-col>
-        <b-table
-          id="table-AutonomousCrashDump"
-          ref="table"
-          responsive="md"
-          no-select-on-click
-          hover
-          show-empty
-          :busy="isBusy"
-          :fields="fields"
-          :items="allConnections"
-          :empty-text="emptyTableText"
-          @row-selected="onRowSelected($event, allConnections.length)"
-        >
-          <template #cell(date)="{ value }">
-            <span class="mb-0">{{ value | formatDate }}</span>
-            <span class="mb-0 pl-1">{{ value | formatTime }}</span>
-          </template>
-          <!-- Fixed the issue by moving the class to the actual element -->
-          <template #cell(actions)="row">
-            <div class="ml-3">
-              <table-row-action
-                v-for="(action, index) in row.item.actions"
-                :key="index"
-                :value="action.value"
-                :title="action.title"
-                :row-data="row.item"
-                @click-table-action="onTableRowAction($event, row.item)"
-                ><template #icon>
-                  <icon-view
-                    v-if="action.value === 'view'"
-                    :data-test-id="`AutonomousCrashDump-tableRowAction-view-${index}`"
-                    @click="onClickView(row.item)"
-                  />
-                </template>
-              </table-row-action>
-            </div>
-          </template>
-        </b-table>
-      </b-col>
-    </b-row>
-    <b-row>
-      <b-col class="text-right display">
-        <b-form-group
-          id="fieldset-horizontal"
-          class="display"
-          label-align-sm="left"
-          :label="$t('pageAutonomousCrashDump.acd')"
-        >
+  <b-container fluid="xl" class="acd-container">
+    <!-- Header Card -->
+    <div class="acd-header card" data-test-id="aCD-header-page">
+      <div class="header-content">
+        <div class="header-title-row">
+          <page-title
+            :description="$t('pageAutonomousCrashDump.pageDescription')"
+          />
+          <b-icon-question-circle
+            v-b-tooltip.click
+            :title="$t('pageAutonomousCrashDump.helpToggle')"
+            class="help-toggle-icon ml-2"
+            font-scale="1"
+            data-test-id="aCD-icon-helpToggle"
+            @click="showHelp = !showHelp"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Crash Dump Files Table Card -->
+    <div class="acd-table card" data-test-id="aCD-card-crashDumpFiles">
+      <div class="table-header" data-test-id="aCD-header-crashDumpFiles">
+        <div>
+          <span class="table-title" data-test-id="aCD-title-crashDumpFiles">
+            <icon-document />
+            {{ $t('pageAutonomousCrashDump.crashDumpFiles') }}
+            <b-icon-question-circle
+              v-if="showHelp"
+              v-b-tooltip.hover
+              :title="$t('pageAutonomousCrashDump.help.crashDumpFilesInfo')"
+              class="ml-1"
+              data-test-id="aCD-icon-crashDumpFilesInfo"
+            />
+          </span>
+        </div>
+        <div class="header-actions">
+          <!-- ACD Server Toggle -->
           <b-form-checkbox
             id="Acdswitch"
             v-model="Acdstate"
-            class="display"
-            date-test-id="AutonomousCrashDump-toggle-ACDstate"
+            data-test-id="aCD-checkbox-Acdswitch"
+            class="acd-switch custom-control custom-switch"
             switch
             :disabled="polling === 'Running' || isButtonDisable"
             @change="changeAcdServer"
           >
-            <span class="sr-only display">
+            <span class="acd-switch-label" data-test-id="aCD-label-Acdswitch">
               {{ $t('pageAutonomousCrashDump.acd') }}
             </span>
-            <span v-if="Acdstate">
-              {{ $t('global.status.enabled') }}
-            </span>
-            <span v-else>{{ $t('global.status.disabled') }}</span>
           </b-form-checkbox>
+
           <b-button
             id="downloadlog"
-            title="Download logs"
-            class="btn"
-            variant="primary"
+            data-test-id="aCD-button-downloadlog"
+            variant="secondary"
+            class="header-btn secondary"
             :disabled="allConnections.length === 0"
             @click="downloadZipFile"
-            ><icon-download />{{
-              $t('pageAutonomousCrashDump.action.download')
-            }}</b-button
           >
-          <b-tooltip target="downloadlog" triggers> </b-tooltip>
-        </b-form-group>
-        <b-button
-          v-if="Hidebuttons && polling != 'Running'"
-          id="toolbtn"
-          title="Click to Generate the logs"
-          variant="primary"
-          :disabled="isButtonDisable"
-          @click="createCrashDump"
-          ><icon-add />{{
-            $t('pageAutonomousCrashDump.action.generate')
-          }}</b-button
+            <icon-download />
+            {{ $t('pageAutonomousCrashDump.action.download') }}
+          </b-button>
+          <b-button
+            v-if="Hidebuttons && polling != 'Running'"
+            id="toolbtn"
+            data-test-id="aCD-button-toolbtn"
+            variant="primary"
+            class="header-btn primary"
+            :disabled="isButtonDisable"
+            @click="createCrashDump"
+          >
+            <icon-add />
+            {{ $t('pageAutonomousCrashDump.action.generate') }}
+          </b-button>
+        </div>
+      </div>
+
+      <!-- Configuration Content -->
+      <div class="config-content">
+        <!-- Generation Status -->
+        <div
+          v-if="polling === 'Running' || Hidebuttons === false"
+          class="config-row"
+          data-test-id="aCD-section-generationStatus"
         >
-        <b-tooltip :disabled="Hidebuttons === false" target="toolbtn" triggers>
-        </b-tooltip>
-        <loader v-if="polling === 'Running' || Hidebuttons === false"></loader>
-      </b-col>
-    </b-row>
+          <dl>
+            <dt
+              class="d-flex align-items-center"
+              data-test-id="aCD-label-generationStatus"
+            >
+              {{ $t('pageAutonomousCrashDump.generationStatus') }}:
+              <b-icon-question-circle
+                v-if="showHelp"
+                v-b-tooltip.hover
+                :title="$t('pageAutonomousCrashDump.help.generationStatusInfo')"
+                class="ml-1"
+                data-test-id="aCD-icon-generationStatusInfo"
+              />
+            </dt>
+            <dd data-test-id="aCD-value-generationStatus">
+              <div class="d-flex align-items-center">
+                <loader></loader>
+              </div>
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      <b-table
+        id="table-AutonomousCrashDump"
+        ref="table"
+        responsive="md"
+        no-select-on-click
+        hover
+        show-empty
+        :busy="isBusy"
+        :fields="fields"
+        :items="allConnections"
+        :empty-text="emptyTableText"
+        class="acd-files-table"
+        data-test-id="aCD-table-crashDumpFiles"
+        @row-selected="onRowSelected($event, allConnections.length)"
+      >
+        <template #cell(date)="{ value, index }">
+          <span class="mb-0" :data-test-id="`aCD-cell-date-${index}`">{{
+            value | formatDate
+          }}</span>
+          <span class="mb-0 pl-1" :data-test-id="`aCD-cell-time-${index}`">{{
+            value | formatTime
+          }}</span>
+        </template>
+        <template #cell(actions)="row">
+          <div class="ml-3">
+            <table-row-action
+              v-for="(action, index) in row.item.actions"
+              :key="index"
+              :value="action.value"
+              :title="action.title"
+              :row-data="row.item"
+              :data-test-id="`aCD-button-${action.value}Row-${row.index}`"
+              @click-table-action="onTableRowAction($event, row.item)"
+              ><template #icon>
+                <icon-view
+                  v-if="action.value === 'view'"
+                  :data-test-id="`AutonomousCrashDump-tableRowAction-view-${index}-${row.index}`"
+                  @click="onClickView(row.item)"
+                />
+              </template>
+            </table-row-action>
+          </div>
+        </template>
+      </b-table>
+    </div>
+
     <modal-view :title="filename" :data="data"></modal-view>
   </b-container>
 </template>
@@ -108,6 +165,7 @@ import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
 import IconView from '@carbon/icons-vue/es/view/20';
+import IconDocument from '@carbon/icons-vue/es/document/20';
 import ModalView from './AcdModalview.vue';
 import Loader from '@/components/Global/Loader';
 import { saveAs } from 'file-saver';
@@ -122,6 +180,7 @@ export default {
     TableRowAction,
     IconView,
     IconAdd,
+    IconDocument,
     ModalView,
     Loader,
     IconDownload,
@@ -139,6 +198,7 @@ export default {
       filename: '',
       polling: null,
       Hidebuttons: true,
+      showHelp: false,
       emptyTableText: this.$t('global.table.emptyMessage'),
       data: {},
       allCrashDumpFiles: [],
@@ -331,18 +391,4 @@ export default {
 };
 </script>
 
-<style scoped lang="scss">
-#table-ACD {
-  td .btn-link {
-    width: auto !important;
-  }
-}
-
-.display {
-  display: inline-block !important;
-}
-
-.btn {
-  margin-left: 11px;
-}
-</style>
+<style lang="scss" src="./acd.scss"></style>

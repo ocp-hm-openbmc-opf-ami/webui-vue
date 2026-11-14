@@ -1,80 +1,104 @@
-<template>
-  <div>
-    <b-row>
-      <b-col xl="9">
-        <b-col xl="2" class="display_inline">
-          <span>{{ $t('pageSensors.sensorgraph.interval') }}</span>
-        </b-col>
-        <b-col xl="2" class="display_inline">
-          <b-form-group label-for="hInterval">
-            <b-form-select
-              id="hInterval"
-              v-model="form.historyIntervalValue"
-              :disabled="isButtonDisable"
-              class="input"
-              :options="historyIntervalOptions"
-              data-test-id="hInterval-option"
-            ></b-form-select>
-          </b-form-group>
-        </b-col>
-        <b-col xl="2" class="display_inline">
-          <span>{{ $t('pageSensors.sensorgraph.frame') }}</span>
-        </b-col>
-        <b-col xl="2" class="display_inline">
-          <b-form-group label-for="timeFrame">
-            <b-form-select
-              id="timeFrame"
-              v-model="form.timeFrame"
-              :disabled="isButtonDisable"
-              class="input"
-              :options="timeFrameOptions"
-              data-test-id="timeFrame-option"
-            ></b-form-select>
-          </b-form-group>
-        </b-col>
-        <b-col xl="2" class="display_inline">
-          <div class="text-right mb10">
-            <b-button
-              variant="primary"
-              :disabled="isButtonDisable"
-              @click="historyIntervalInit()"
+﻿<template>
+  <div class="sensor-graph-card" data-test-id="sensorGraph-card-graph">
+    <div class="sensor-graph-header" data-test-id="sensorGraph-header-graph">
+      <div class="sensor-graph-header-row">
+        <h2
+          class="sensor-graph-title"
+          data-test-id="sensorGraph-title-sensorName"
+        >
+          {{ itemData.Name }}
+        </h2>
+        <div class="sensor-graph-controls sensor-graph-controls-right">
+          <div class="sensor-graph-control-group">
+            <label
+              class="sensor-graph-label"
+              data-test-id="sensorGraph-label-interval"
+              >{{ $t('pageSensors.sensorgraph.interval') }}</label
             >
-              {{ $t('pageSensors.sensorgraph.displayGraph') }}
-            </b-button>
+            <b-dropdown
+              id="hInterval"
+              :text="String(form.historyIntervalValue)"
+              :disabled="isButtonDisable"
+              variant="light"
+              class="sensor-graph-select-dropdown"
+              toggle-class="sensor-graph-select"
+              data-test-id="hInterval-option"
+            >
+              <b-dropdown-item
+                v-for="option in historyIntervalOptions"
+                :key="option.value"
+                :data-test-id="`sensorGraph-dropdownItem-interval-${option.value}`"
+                @click="form.historyIntervalValue = option.value"
+              >
+                {{ option.text }}
+              </b-dropdown-item>
+            </b-dropdown>
           </div>
-        </b-col>
-      </b-col>
-      <b-col xl="2">
-        <div class="text-right mb10">
-          <b-button variant="primary" @click="initBack()">
+          <div class="sensor-graph-control-group">
+            <label
+              class="sensor-graph-label"
+              data-test-id="sensorGraph-label-frame"
+              >{{ $t('pageSensors.sensorgraph.frame') }}</label
+            >
+            <b-dropdown
+              id="timeFrame"
+              :text="String(form.timeFrame)"
+              :disabled="isButtonDisable"
+              variant="light"
+              class="sensor-graph-select-dropdown"
+              toggle-class="sensor-graph-select"
+              data-test-id="timeFrame-option"
+            >
+              <b-dropdown-item
+                v-for="option in timeFrameOptions"
+                :key="option.value"
+                :data-test-id="`sensorGraph-dropdownItem-frame-${option.value}`"
+                @click="form.timeFrame = option.value"
+              >
+                {{ option.text }}
+              </b-dropdown-item>
+            </b-dropdown>
+          </div>
+          <b-button
+            data-test-id="sensorGraph-button-historyIntervalInit"
+            class="sensor-graph-go-btn"
+            :disabled="isButtonDisable"
+            @click="historyIntervalInit()"
+          >
+            {{ $t('pageSensors.sensorgraph.displayGraph') }}
+          </b-button>
+          <b-button
+            data-test-id="sensorGraph-button-initBack"
+            class="sensor-graph-back-btn"
+            @click="initBack()"
+          >
             {{ $t('pageSensors.sensorgraph.back') }}
           </b-button>
         </div>
-      </b-col>
-    </b-row>
-    <b-row>
-      <b-col v-if="lineDataDone" xl="12">
-        <h2>{{ itemData.Name }}</h2>
-        <chart
-          v-if="lineDataDone"
-          :data="lineData"
-          :options="options"
-          :type="type"
-        />
-      </b-col>
-    </b-row>
-    <b-row v-if="powerConsumptionSensors.includes(itemData.Name)">
-      <b-col xl="12">
-        <b-table
-          responsive="md"
-          hover
-          :fields="fields"
-          :items="averageVal"
-          :empty-text="$t('global.table.emptyMessage')"
-        >
-        </b-table>
-      </b-col>
-    </b-row>
+      </div>
+    </div>
+    <div
+      class="sensor-graph-content"
+      data-test-id="sensorGraph-section-content"
+    >
+      <chart
+        v-if="lineDataDone"
+        :data="lineData"
+        :options="options"
+        :type="type"
+        data-test-id="sensorGraph-container-chart"
+      />
+      <b-table
+        v-if="powerConsumptionSensors.includes(itemData.Name)"
+        class="sensor-graph-table"
+        responsive="md"
+        hover
+        :fields="fields"
+        :items="averageVal"
+        :empty-text="$t('global.table.emptyMessage')"
+        data-test-id="sensorGraph-table-average"
+      ></b-table>
+    </div>
   </div>
 </template>
 <script>
@@ -358,8 +382,5 @@ export default {
   },
 };
 </script>
-<style scoped>
-.display_inline {
-  display: inline-block;
-}
-</style>
+
+<style lang="scss" scoped src="./Sensors.scss"></style>

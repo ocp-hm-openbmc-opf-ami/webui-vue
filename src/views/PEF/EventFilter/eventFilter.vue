@@ -1,232 +1,423 @@
 <template>
   <b-container fluid="xl">
-    <page-title :description="$t('pageEventFilter.pageDescription')" />
-    <b-form novalidate @submit.prevent="handleSubmit">
-      <div class="p-3">
-        <b-form-group
-          class="m-0"
-          :label="$t('pageEventFilter.sectionTitle')"
-          label-class="sr-only"
-          :disabled="loading"
+    <div class="event-filter-header" data-test-id="eventFilter-header-page">
+      <div class="event-filter-header-content">
+        <div class="d-flex align-items-center">
+          <h1 data-test-id="eventFilter-title-page">
+            {{ $t('appPageTitle.eventFilter') }}
+          </h1>
+          <b-icon-question-circle
+            v-b-tooltip.click
+            data-test-id="eventFilter-icon-helpToggle"
+            :title="$t('pageEventFilter.helpToggle')"
+            class="help-toggle-icon ml-2"
+            :class="{ 'help-active': showHelp }"
+            font-scale="1"
+            @click="showHelp = !showHelp"
+          />
+        </div>
+        <p
+          class="header-description"
+          data-test-id="eventFilter-text-pageDescription"
         >
-          <span class="mb20 inline__block">
-            {{ $t('pageEventFilter.retryLabelSettings') }}
-          </span>
-          <span class="inline__block">
-            <b-form-checkbox
-              v-model="retryEventStatus.retryEnableStatus"
-              data-test-id="alert-input-enable"
-              switch
-              :disabled="isButtonDisabled"
-            >
-            </b-form-checkbox>
-          </span>
-          <!-- <b-row>
-            <b-col md="9" lg="8" xl="9">
-              <b-form-group :label="$t('pageEventFilter.retryEvent')">
-              </b-form-group>
-            </b-col>
-          </b-row> -->
-          <b-row v-if="retryEventStatus.retryEnableStatus">
-            <b-col lg="3">
-              <b-form-group
-                :label="$t('pageEventFilter.alertLimits')"
-                label-for="alertLimits"
-              >
-                <b-form-input
-                  id="alertLimits"
-                  v-model="retryEventStatus.alertLimits"
-                  type="text"
-                  data-test-id="userManagement-input-alertLimits"
-                  aria-describedby="alertLimits-help-block"
-                  :state="getValidationState($v.retryEventStatus.alertLimits)"
-                  @blur="$v.retryEventStatus.alertLimits.$touch()"
-                />
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.retryEventStatus.alertLimits.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                  <template
-                    v-if="
-                      $v.retryEventStatus.alertLimits.required &&
-                      !$v.retryEventStatus.alertLimits.range
-                    "
-                  >
-                    {{ $t('pageEventFilter.form.maxAlertLimitRequired') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-            <b-col lg="3">
-              <b-form-group
-                :label="$t('pageEventFilter.retryCount')"
-                label-for="retryCount"
-              >
-                <b-form-input
-                  id="retryCount"
-                  v-model="retryEventStatus.retryCount"
-                  type="text"
-                  data-test-id="userManagement-input-retryCount"
-                  aria-describedby="retryCount-help-block"
-                  :state="getValidationState($v.retryEventStatus.retryCount)"
-                  @blur="$v.retryEventStatus.retryCount.$touch()"
-                />
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.retryEventStatus.retryCount.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                  <template
-                    v-if="
-                      $v.retryEventStatus.retryCount.required &&
-                      !$v.retryEventStatus.retryCount.range
-                    "
-                  >
-                    {{ $t('pageEventFilter.form.maxRetryCountRequired') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-            <!-- </b-row> -->
-            <!-- <b-row v-if="retryEnableStatus"> -->
-            <b-col lg="3">
-              <b-form-group
-                :label="$t('pageEventFilter.timeInterval')"
-                label-for="timeInterval"
-              >
-                <b-form-input
-                  id="timeInterval"
-                  v-model="retryEventStatus.timeInterval"
-                  type="text"
-                  data-test-id="userManagement-input-timeInterval"
-                  aria-describedby="timeInterval-help-block"
-                  :state="getValidationState($v.retryEventStatus.timeInterval)"
-                  @blur="$v.retryEventStatus.timeInterval.$touch()"
-                />
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.retryEventStatus.timeInterval.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                  <template
-                    v-if="
-                      $v.retryEventStatus.timeInterval.required &&
-                      !$v.retryEventStatus.timeInterval.range
-                    "
-                  >
-                    {{ $t('pageEventFilter.form.maxTimeIntervalRequired') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-          </b-row>
-        </b-form-group>
-        <b-row class="mb-3">
-          <b-col>
-            <b-btn
-              variant="primary"
-              type="submit"
-              data-test-id="eventFilter-button-saveSettings"
-              :disabled="loading || isButtonDisabled"
-            >
-              <icon-save />
-              {{ $t('global.action.save') }}
-            </b-btn>
-          </b-col>
-        </b-row>
+          {{ $t('pageEventFilter.pageDescription') }}
+        </p>
       </div>
-    </b-form>
-
-    <div class="table-section">
-      <b-table
-        responsive
-        hover
-        :busy="loading"
-        :fields="fields"
-        :items="filters"
-        :per-page="perPage"
-        :current-page="currentPage"
-        show-empty
-        :empty-text="$t('global.table.emptyMessage')"
+    </div>
+    <div class="event-filter-section">
+      <b-form
+        novalidate
+        data-test-id="eventFilter-container-retrySettingsForm"
+        @submit.prevent="handleSubmit"
       >
-        <template #table-busy>
-          <div class="text-center my-2">
-            <b-spinner class="align-middle mr-2"></b-spinner>
-            <strong>{{ $t('global.status.loading') }}</strong>
+        <!-- Retry Settings Card -->
+        <div
+          class="event-filter-card"
+          data-test-id="eventFilter-card-retrySettings"
+        >
+          <div
+            class="event-filter-card-header"
+            data-test-id="eventFilter-header-retrySettings"
+          >
+            <div class="header-title">
+              <icon-event-filter
+                class="mr-2"
+                data-test-id="eventFilter-icon-retrySettings"
+              />
+              <h3 data-test-id="eventFilter-title-retrySettings">
+                {{ $t('pageEventFilter.sectionTitle') }}
+              </h3>
+            </div>
+            <div class="d-flex align-items-center ml-auto">
+              <span
+                class="mr-2 text-white"
+                data-test-id="eventFilter-label-enableAllEvents"
+                >{{ $t('pageEventFilter.enableAllEvents') }}</span
+              >
+              <b-form-checkbox
+                v-model="retryEventStatus.retryEnableStatus"
+                data-test-id="alert-input-enable"
+                switch
+                :disabled="isButtonDisabled"
+              />
+            </div>
           </div>
-        </template>
+          <div class="event-filter-card-content">
+            <b-row v-if="retryEventStatus.retryEnableStatus" class="mt-1">
+              <b-col lg="3">
+                <b-form-group
+                  label-for="alertLimits"
+                  data-test-id="eventFilter-label-alertLimits"
+                >
+                  <template #label>
+                    {{ $t('pageEventFilter.alertLimits') }}
+                    <b-icon-question-circle
+                      v-show="showHelp"
+                      v-b-tooltip.hover
+                      data-test-id="eventFilter-icon-alertLimitsHelp"
+                      :title="$t('pageEventFilter.alertLimitsTooltip')"
+                      class="ml-1 align-middle"
+                    />
+                  </template>
+                  <b-form-input
+                    id="alertLimits"
+                    v-model="retryEventStatus.alertLimits"
+                    type="text"
+                    data-test-id="userManagement-input-alertLimits"
+                    aria-describedby="alertLimits-help-block"
+                    :state="getValidationState($v.retryEventStatus.alertLimits)"
+                    @blur="$v.retryEventStatus.alertLimits.$touch()"
+                  />
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="eventFilter-text-alertLimitsInvalid"
+                  >
+                    <template v-if="!$v.retryEventStatus.alertLimits.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template
+                      v-if="
+                        $v.retryEventStatus.alertLimits.required &&
+                        !$v.retryEventStatus.alertLimits.range
+                      "
+                    >
+                      {{ $t('pageEventFilter.form.maxAlertLimitRequired') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </b-form-group>
+              </b-col>
+              <b-col lg="3">
+                <b-form-group
+                  label-for="retryCount"
+                  data-test-id="eventFilter-label-retryCount"
+                >
+                  <template #label>
+                    {{ $t('pageEventFilter.retryCount') }}
+                    <b-icon-question-circle
+                      v-show="showHelp"
+                      v-b-tooltip.hover
+                      data-test-id="eventFilter-icon-retryCountHelp"
+                      :title="$t('pageEventFilter.retryCountTooltip')"
+                      class="ml-1 align-middle"
+                    />
+                  </template>
+                  <b-form-input
+                    id="retryCount"
+                    v-model="retryEventStatus.retryCount"
+                    type="text"
+                    data-test-id="userManagement-input-retryCount"
+                    aria-describedby="retryCount-help-block"
+                    :state="getValidationState($v.retryEventStatus.retryCount)"
+                    @blur="$v.retryEventStatus.retryCount.$touch()"
+                  />
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="eventFilter-text-retryCountInvalid"
+                  >
+                    <template v-if="!$v.retryEventStatus.retryCount.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template
+                      v-if="
+                        $v.retryEventStatus.retryCount.required &&
+                        !$v.retryEventStatus.retryCount.range
+                      "
+                    >
+                      {{ $t('pageEventFilter.form.maxRetryCountRequired') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </b-form-group>
+              </b-col>
+              <b-col lg="3">
+                <b-form-group
+                  label-for="timeInterval"
+                  data-test-id="eventFilter-label-timeInterval"
+                >
+                  <template #label>
+                    {{ $t('pageEventFilter.timeInterval') }}
+                    <b-icon-question-circle
+                      v-show="showHelp"
+                      v-b-tooltip.hover
+                      data-test-id="eventFilter-icon-timeIntervalHelp"
+                      :title="$t('pageEventFilter.timeIntervalTooltip')"
+                      class="ml-1 align-middle"
+                    />
+                  </template>
+                  <b-form-input
+                    id="timeInterval"
+                    v-model="retryEventStatus.timeInterval"
+                    type="text"
+                    data-test-id="userManagement-input-timeInterval"
+                    aria-describedby="timeInterval-help-block"
+                    :state="
+                      getValidationState($v.retryEventStatus.timeInterval)
+                    "
+                    @blur="$v.retryEventStatus.timeInterval.$touch()"
+                  />
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="eventFilter-text-timeIntervalInvalid"
+                  >
+                    <template v-if="!$v.retryEventStatus.timeInterval.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template
+                      v-if="
+                        $v.retryEventStatus.timeInterval.required &&
+                        !$v.retryEventStatus.timeInterval.range
+                      "
+                    >
+                      {{ $t('pageEventFilter.form.maxTimeIntervalRequired') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </b-form-group>
+              </b-col>
+              <b-col lg="2" class="d-flex align-items-center">
+                <b-btn
+                  variant="primary"
+                  type="submit"
+                  data-test-id="eventFilter-button-saveSettings"
+                  :disabled="loading || isButtonDisabled"
+                  class="save-btn w-100"
+                >
+                  <icon-save />
+                  {{ $t('global.action.save') }}
+                </b-btn>
+              </b-col>
+            </b-row>
+          </div>
+        </div>
+      </b-form>
+    </div>
 
-        <template #cell(SensorType)="data">
-          <span>{{ getSensorTypeDisplay(data.item.SensorType) }}</span>
-        </template>
-
-        <template #cell(SensorName)="data">
-          <span>
-            {{
-              getSensorNameDisplay(data.item.SensorType, data.item.SensorName)
-            }}
-          </span>
-        </template>
-
-        <template #cell(EvtFilterAction)="data">
-          <span>{{ getEvtFilterActionText(data.item.EvtFilterAction) }}</span>
-        </template>
-
-        <template #cell(actions)="data">
-          <table-row-action
-            v-if="data.item.uri"
-            :value="data.item"
-            :title="$t('pageEventFilter.editEventFilter')"
-            :enabled="!isButtonDisabled"
-            @click-table-action="onEditFilter(data.item)"
+    <!-- Table Section -->
+    <div class="event-filter-card" data-test-id="eventFilter-card-filtersTable">
+      <div
+        class="event-filter-card-header"
+        data-test-id="eventFilter-header-filtersTable"
+      >
+        <div class="header-title">
+          <icon-destination-type
+            class="mr-2"
+            data-test-id="eventFilter-icon-filtersTable"
+          />
+          <h3 data-test-id="eventFilter-title-filtersTable">
+            {{ $t('pageEventFilter.sectionTitle') }}
+          </h3>
+        </div>
+      </div>
+      <div class="table-container-wrapper">
+        <div class="table-scroll-container">
+          <b-table
+            data-test-id="eventFilter-table-filters"
+            responsive="md"
+            hover
+            show-empty
+            :busy="loading"
+            :fields="fields"
+            :items="filters"
+            :per-page="perPage"
+            :current-page="currentPage"
+            :empty-text="$t('global.table.emptyMessage')"
           >
-            <template #icon>
-              <icon-edit />
+            <template #table-busy>
+              <div
+                class="text-center my-2"
+                data-test-id="eventFilter-container-tableBusy"
+              >
+                <b-spinner
+                  class="align-middle mr-2"
+                  data-test-id="eventFilter-icon-loadingSpinner"
+                ></b-spinner>
+                <strong data-test-id="eventFilter-text-loading">
+                  {{ $t('global.status.loading') }}
+                </strong>
+              </div>
             </template>
-          </table-row-action>
-          <table-row-action
-            v-if="data.item.uri"
-            :value="data.item"
-            :title="$t('pageEventFilter.deleteEventFilter')"
-            :enabled="!isButtonDisabled"
-            @click-table-action="onDeleteFilter(data.item)"
-          >
-            <template #icon>
-              <icon-trashcan />
-            </template>
-          </table-row-action>
-        </template>
-      </b-table>
 
-      <b-row>
+            <template #cell(SensorType)="data">
+              <span
+                :data-test-id="`eventFilter-value-sensorType-${data.index}`"
+              >
+                {{ getSensorTypeDisplay(data.item.SensorType) }}
+              </span>
+            </template>
+
+            <template #cell(SensorName)="data">
+              <span
+                :data-test-id="`eventFilter-value-sensorName-${data.index}`"
+              >
+                {{
+                  getSensorNameDisplay(
+                    data.item.SensorType,
+                    data.item.SensorName,
+                  )
+                }}
+              </span>
+            </template>
+
+            <template #cell(EvtFilterAction)="data">
+              <span
+                :data-test-id="`eventFilter-value-evtFilterAction-${data.index}`"
+              >
+                {{ getEvtFilterActionText(data.item.EvtFilterAction) }}
+              </span>
+            </template>
+
+            <template #cell(EventSeverity)="{ item, index }">
+              <div
+                class="severity-cell"
+                :data-test-id="`eventFilter-cell-eventSeverity-${index}`"
+              >
+                <div class="severity-icon">
+                  <status-icon
+                    v-if="item.EventSeverity"
+                    :data-test-id="`eventFilter-icon-eventSeverity-${index}`"
+                    :status="statusIcon(item.EventSeverity)"
+                  />
+                </div>
+                <span
+                  v-if="item.EventSeverity === 'OK'"
+                  class="severity-text severity-ok"
+                  :data-test-id="`eventFilter-status-eventSeverity-${index}`"
+                  >{{ $t('global.action.ok') }}</span
+                >
+                <span
+                  v-else-if="item.EventSeverity === 'Warning'"
+                  class="severity-text severity-warning"
+                  :data-test-id="`eventFilter-status-eventSeverity-${index}`"
+                  >{{ $t('global.action.warning') }}</span
+                >
+                <span
+                  v-else-if="item.EventSeverity === 'Critical'"
+                  class="severity-text severity-critical"
+                  :data-test-id="`eventFilter-status-eventSeverity-${index}`"
+                  >{{ $t('global.action.critical') }}</span
+                >
+                <span
+                  v-else
+                  class="severity-text severity-default"
+                  :data-test-id="`eventFilter-status-eventSeverity-${index}`"
+                  >{{ item.EventSeverity }}</span
+                >
+              </div>
+            </template>
+
+            <template #cell(actions)="{ item, index }">
+              <div
+                class="table-row-actions"
+                :data-test-id="`eventFilter-container-rowActions-${index}`"
+              >
+                <button
+                  v-if="item.uri"
+                  :data-test-id="`eventFilter-button-onEditFilter-${index}`"
+                  class="action-btn action-edit"
+                  :disabled="isButtonDisabled"
+                  :title="$t('pageEventFilter.editEventFilter')"
+                  @click="onEditFilter(item)"
+                >
+                  <icon-edit />
+                </button>
+                <button
+                  v-if="item.uri"
+                  :data-test-id="`eventFilter-button-onDeleteFilter-${index}`"
+                  class="action-btn action-delete"
+                  :disabled="isButtonDisabled"
+                  :title="$t('pageEventFilter.deleteEventFilter')"
+                  @click="onDeleteFilter(item)"
+                >
+                  <icon-trashcan />
+                </button>
+              </div>
+            </template>
+          </b-table>
+        </div>
+      </div>
+      <b-row v-if="!loading && filters.length" class="px-3 pb-2">
         <b-col>
           <b-pagination
             v-model="currentPage"
+            data-test-id="eventFilter-pagination"
             :total-rows="filters.length"
             :per-page="perPage"
             aria-controls="event-filter-table"
             first-number
             last-number
-          ></b-pagination>
+          >
+            <template #first-text>
+              <span data-test-id="eventFilter-pagination-firstPage"
+                >&laquo;</span
+              >
+            </template>
+            <template #prev-text>
+              <span data-test-id="eventFilter-pagination-prevPage"
+                >&lsaquo;</span
+              >
+            </template>
+            <template #page="{ page }">
+              <span :data-test-id="`eventFilter-pagination-page-${page}`">{{
+                page
+              }}</span>
+            </template>
+            <template #ellipsis-text>
+              <span data-test-id="eventFilter-pagination-ellipsis"
+                >&hellip;</span
+              >
+            </template>
+            <template #next-text>
+              <span data-test-id="eventFilter-pagination-nextPage"
+                >&rsaquo;</span
+              >
+            </template>
+            <template #last-text>
+              <span data-test-id="eventFilter-pagination-lastPage"
+                >&raquo;</span
+              >
+            </template>
+          </b-pagination>
         </b-col>
       </b-row>
     </div>
-
     <b-modal
       id="event-filter-modal"
+      data-test-id="eventFilter-modal-eventFilter"
       :title="modalTitle"
       size="lg"
       @hidden="resetModal"
       @ok="handleModalOk"
     >
-      <b-form>
+      <b-form data-test-id="eventFilter-container-eventFilterForm">
         <b-row>
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventFilterTableEntry"
             :label="$t('pageEventFilter.EventFilterTableEntry')"
             label-for="event-filter-entry"
           >
             <b-form-input
               id="event-filter-entry"
               v-model.number="form.EventFilterTableEntry"
+              data-test-id="eventFilter-input-eventFilterEntry"
               type="number"
               min="1"
               max="40"
@@ -237,120 +428,152 @@
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-filterConfig"
             :label="$t('pageEventFilter.FilterConfig')"
             label-for="filter-config"
           >
             <b-form-select
               id="filter-config"
               v-model.number="form.FilterConfig"
+              data-test-id="eventFilter-select-filterConfig"
               :options="filterConfigOptions"
               :state="getFieldState('FilterConfig')"
               @change="touchField('FilterConfig')"
             ></b-form-select>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-filterConfigInvalid"
+            >
               {{ getFieldError('FilterConfig') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-evtFilterAction"
             :label="$t('pageEventFilter.EvtFilterAction')"
             label-for="evt-filter-action"
           >
             <b-form-select
               id="evt-filter-action"
               v-model.number="form.EvtFilterAction"
+              data-test-id="eventFilter-select-evtFilterAction"
               :options="evtFilterActionOptions"
               :state="getFieldState('EvtFilterAction')"
               @change="touchField('EvtFilterAction')"
             ></b-form-select>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-evtFilterActionInvalid"
+            >
               {{ getFieldError('EvtFilterAction') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-alertPolicyNum"
             :label="$t('pageEventFilter.AlertPolicyNum')"
             label-for="alert-policy-num"
           >
             <b-form-input
               id="alert-policy-num"
               v-model.number="form.AlertPolicyNum"
+              data-test-id="eventFilter-input-alertPolicyNum"
               type="number"
               min="0"
               max="127"
               :state="getFieldState('AlertPolicyNum')"
               @input="touchField('AlertPolicyNum')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-alertPolicyNumInvalid"
+            >
               {{ getFieldError('AlertPolicyNum') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventSeverity"
             :label="$t('pageEventFilter.EventSeverity')"
             label-for="event-severity"
           >
             <b-form-select
               id="event-severity"
               v-model="form.EventSeverity"
+              data-test-id="eventFilter-select-eventSeverity"
               :options="eventSeverityOptions"
               :state="getFieldState('EventSeverity')"
               @change="touchField('EventSeverity')"
             ></b-form-select>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventSeverityInvalid"
+            >
               {{ getFieldError('EventSeverity') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-genIdByte1"
             :label="$t('pageEventFilter.GenIDByte1')"
             label-for="gen-id-byte1"
           >
             <b-form-input
               id="gen-id-byte1"
               v-model.number="form.GenIDByte1"
+              data-test-id="eventFilter-input-genIdByte1"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('GenIDByte1')"
               @input="touchField('GenIDByte1')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-genIdByte1Invalid"
+            >
               {{ getFieldError('GenIDByte1') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-genIdByte2"
             :label="$t('pageEventFilter.GenIDByte2')"
             label-for="gen-id-byte2"
           >
             <b-form-input
               id="gen-id-byte2"
               v-model.number="form.GenIDByte2"
+              data-test-id="eventFilter-input-genIdByte2"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('GenIDByte2')"
               @input="touchField('GenIDByte2')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-genIdByte2Invalid"
+            >
               {{ getFieldError('GenIDByte2') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-sensorType"
             :label="$t('pageEventFilter.SensorType')"
             label-for="sensor-type"
           >
             <b-form-select
               id="sensor-type"
               v-model="selectedSensorType"
+              data-test-id="eventFilter-select-sensorType"
               :options="sensorTypeOptions"
               @change="onSensorTypeChange"
             ></b-form-select>
@@ -358,12 +581,14 @@
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-sensorName"
             :label="$t('pageEventFilter.SensorName')"
             label-for="sensor-name"
           >
             <b-form-select
               id="sensor-name"
               v-model="selectedSensorName"
+              data-test-id="eventFilter-select-sensorName"
               :options="sensorNameOptions"
               @change="onSensorNameChange"
             ></b-form-select>
@@ -371,209 +596,264 @@
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventTrigger"
             :label="$t('pageEventFilter.EventTrigger')"
             label-for="event-trigger"
           >
             <b-form-input
               id="event-trigger"
               v-model.number="form.EventTrigger"
+              data-test-id="eventFilter-input-eventTrigger"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventTrigger')"
               @input="touchField('EventTrigger')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventTriggerInvalid"
+            >
               {{ getFieldError('EventTrigger') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData1OffsetMask"
             :label="$t('pageEventFilter.EventData1OffsetMask')"
             label-for="event-data1-offset-mask"
           >
             <b-form-input
               id="event-data1-offset-mask"
               v-model.number="form.EventData1OffsetMask"
+              data-test-id="eventFilter-input-eventData1OffsetMask"
               type="number"
               min="0"
               max="65535"
               :state="getFieldState('EventData1OffsetMask')"
               @input="touchField('EventData1OffsetMask')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData1OffsetMaskInvalid"
+            >
               {{ getFieldError('EventData1OffsetMask') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData1AndMask"
             :label="$t('pageEventFilter.EventData1ANDMask')"
             label-for="event-data1-and-mask"
           >
             <b-form-input
               id="event-data1-and-mask"
               v-model.number="form.EventData1ANDMask"
+              data-test-id="eventFilter-input-eventData1AndMask"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventData1ANDMask')"
               @input="touchField('EventData1ANDMask')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData1AndMaskInvalid"
+            >
               {{ getFieldError('EventData1ANDMask') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData1Cmp1"
             :label="$t('pageEventFilter.EventData1Cmp1')"
             label-for="event-data1-cmp1"
           >
             <b-form-input
               id="event-data1-cmp1"
               v-model.number="form.EventData1Cmp1"
+              data-test-id="eventFilter-input-eventData1Cmp1"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventData1Cmp1')"
               @input="touchField('EventData1Cmp1')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData1Cmp1Invalid"
+            >
               {{ getFieldError('EventData1Cmp1') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData1Cmp2"
             :label="$t('pageEventFilter.EventData1Cmp2')"
             label-for="event-data1-cmp2"
           >
             <b-form-input
               id="event-data1-cmp2"
               v-model.number="form.EventData1Cmp2"
+              data-test-id="eventFilter-input-eventData1Cmp2"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventData1Cmp2')"
               @input="touchField('EventData1Cmp2')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData1Cmp2Invalid"
+            >
               {{ getFieldError('EventData1Cmp2') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData2AndMask"
             :label="$t('pageEventFilter.EventData2ANDMask')"
             label-for="event-data2-and-mask"
           >
             <b-form-input
               id="event-data2-and-mask"
               v-model.number="form.EventData2ANDMask"
+              data-test-id="eventFilter-input-eventData2AndMask"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventData2ANDMask')"
               @input="touchField('EventData2ANDMask')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData2AndMaskInvalid"
+            >
               {{ getFieldError('EventData2ANDMask') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData2Cmp1"
             :label="$t('pageEventFilter.EventData2Cmp1')"
             label-for="event-data2-cmp1"
           >
             <b-form-input
               id="event-data2-cmp1"
               v-model.number="form.EventData2Cmp1"
+              data-test-id="eventFilter-input-eventData2Cmp1"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventData2Cmp1')"
               @input="touchField('EventData2Cmp1')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData2Cmp1Invalid"
+            >
               {{ getFieldError('EventData2Cmp1') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData2Cmp2"
             :label="$t('pageEventFilter.EventData2Cmp2')"
             label-for="event-data2-cmp2"
           >
             <b-form-input
               id="event-data2-cmp2"
               v-model.number="form.EventData2Cmp2"
+              data-test-id="eventFilter-input-eventData2Cmp2"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventData2Cmp2')"
               @input="touchField('EventData2Cmp2')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData2Cmp2Invalid"
+            >
               {{ getFieldError('EventData2Cmp2') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData3AndMask"
             :label="$t('pageEventFilter.EventData3ANDMask')"
             label-for="event-data3-and-mask"
           >
             <b-form-input
               id="event-data3-and-mask"
               v-model.number="form.EventData3ANDMask"
+              data-test-id="eventFilter-input-eventData3AndMask"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventData3ANDMask')"
               @input="touchField('EventData3ANDMask')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData3AndMaskInvalid"
+            >
               {{ getFieldError('EventData3ANDMask') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData3Cmp1"
             :label="$t('pageEventFilter.EventData3Cmp1')"
             label-for="event-data3-cmp1"
           >
             <b-form-input
               id="event-data3-cmp1"
               v-model.number="form.EventData3Cmp1"
+              data-test-id="eventFilter-input-eventData3Cmp1"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventData3Cmp1')"
               @input="touchField('EventData3Cmp1')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData3Cmp1Invalid"
+            >
               {{ getFieldError('EventData3Cmp1') }}
             </b-form-invalid-feedback>
           </b-form-group>
 
           <b-form-group
             class="col-12 col-md-6"
+            data-test-id="eventFilter-label-eventData3Cmp2"
             :label="$t('pageEventFilter.EventData3Cmp2')"
             label-for="event-data3-cmp2"
           >
             <b-form-input
               id="event-data3-cmp2"
               v-model.number="form.EventData3Cmp2"
+              data-test-id="eventFilter-input-eventData3Cmp2"
               type="number"
               min="0"
               max="255"
               :state="getFieldState('EventData3Cmp2')"
               @input="touchField('EventData3Cmp2')"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="eventFilter-text-eventData3Cmp2Invalid"
+            >
               {{ getFieldError('EventData3Cmp2') }}
             </b-form-invalid-feedback>
           </b-form-group>
@@ -581,11 +861,19 @@
       </b-form>
 
       <template #modal-footer="{ ok, cancel }">
-        <b-button variant="secondary" @click="cancel()">
+        <b-button
+          data-test-id="eventFilter-button-cancel"
+          variant="secondary"
+          @click="cancel()"
+        >
           {{ $t('global.action.cancel') }}
         </b-button>
-        <b-button variant="primary" @click="ok()">
-          <icon-save class="mr-1" />
+        <b-button
+          data-test-id="eventFilter-button-ok"
+          variant="primary"
+          @click="ok()"
+        >
+          <icon-save class="mr-1" data-test-id="eventFilter-icon-save" />
           {{ $t('global.action.save') }}
         </b-button>
       </template>
@@ -594,26 +882,29 @@
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
-import TableRowAction from '@/components/Global/TableRowAction';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
-import { mapGetters } from 'vuex';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import { requiredIf } from 'vuelidate/lib/validators';
+import { mapGetters } from 'vuex';
+
+import IconSave from '@carbon/icons-vue/es/save/20';
+import IconEventFilter from '@carbon/icons-vue/es/settings--adjust/20';
+import IconDestinationType from '@carbon/icons-vue/es/send--alt/20';
 import IconEdit from '@carbon/icons-vue/es/edit/20';
 import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
-import IconSave from '@carbon/icons-vue/es/save/20';
+import StatusIcon from '@/components/Global/StatusIcon';
 import { privilegesId } from '@/store/modules/GlobalStore';
 
 export default {
   name: 'EventFilterTable',
   components: {
-    PageTitle,
-    TableRowAction,
+    IconSave,
+    IconEventFilter,
+    IconDestinationType,
     IconEdit,
     IconTrashcan,
-    IconSave,
+    StatusIcon,
   },
   mixins: [BVToastMixin, LoadingBarMixin, VuelidateMixin],
   data() {
@@ -721,6 +1012,7 @@ export default {
         { value: 128, text: '128' },
         { value: 192, text: '192' },
       ],
+      showHelp: false,
     };
   },
   computed: {
@@ -1147,6 +1439,18 @@ export default {
       return Object.keys(this.validationErrors).length === 0;
     },
 
+    statusIcon(status) {
+      switch (status) {
+        case 'OK':
+          return 'success';
+        case 'Warning':
+          return 'warning';
+        case 'Critical':
+          return 'danger';
+        default:
+          return '';
+      }
+    },
     resetModal() {
       this.currentItem = null;
       this.showValidation = false;
@@ -1185,30 +1489,4 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped>
-.mb20 {
-  margin-bottom: 20px;
-  margin-right: 10px;
-}
-.inline__block {
-  display: inline-block;
-}
-.table-section {
-  background: var(--background-color);
-  border-radius: 4px;
-  border: 1px solid var(--border-color);
-
-  th {
-    background: var(--table-header-bg);
-    color: var(--table-header-color);
-    font-weight: 600;
-    border-bottom: 2px solid var(--border-color);
-  }
-
-  td {
-    vertical-align: middle;
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--border-color);
-  }
-}
-</style>
+<style lang="scss" src="./EventFilter.scss"></style>

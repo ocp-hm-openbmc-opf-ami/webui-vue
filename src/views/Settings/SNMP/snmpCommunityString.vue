@@ -2,24 +2,11 @@
   <b-container fluid="xl">
     <div>
       <b-row>
-        <b-col class="text-right mb-3">
-          <b-button
-            variant="primary"
-            class="mr-2"
-            data-test-id="snmp-button-addCommunityString"
-            :disabled="isButtonDisable"
-            @click="initModalCommunityString(null)"
-          >
-            <icon-add />
-            {{ $t('pageSnmp.addCommunityString') }}
-          </b-button>
-        </b-col>
-      </b-row>
-      <b-row>
         <b-col>
           <b-table
             id="table-snmp-subscription"
             ref="table"
+            data-test-id="snmpCommunityString-table-communityString"
             responsive="md"
             no-select-on-click
             hover
@@ -29,10 +16,11 @@
             :empty-text="$t('global.table.emptyMessage')"
             @row-selected="onRowSelected($event, allConnections.length)"
           >
-            <template #cell(actions)="{ item }">
+            <template #cell(actions)="{ item, index: rowIndex }">
               <table-row-action
                 v-for="(action, index) in item.actions"
                 :key="index"
+                :data-test-id="`snmpCommunityString-button-${action.value}Row-${rowIndex}`"
                 :value="action.value"
                 :enabled="action.enabled"
                 :title="action.title"
@@ -70,7 +58,6 @@ import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
 import IconEdit from '@carbon/icons-vue/es/edit/20';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import ModalCommunityString from './ModalCommunityString.vue';
-import IconAdd from '@carbon/icons-vue/es/add--alt/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 
@@ -81,7 +68,6 @@ export default {
     IconTrashcan,
     IconEdit,
     ModalCommunityString,
-    IconAdd,
   },
   mixins: [LoadingBarMixin, BVToastMixin],
   props: {

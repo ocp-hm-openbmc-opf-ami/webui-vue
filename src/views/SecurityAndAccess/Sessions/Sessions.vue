@@ -1,35 +1,131 @@
 <template>
   <b-container fluid="xl">
-    <page-title />
-    <b-row class="align-items-end">
-      <b-col sm="6" md="5" xl="4">
-        <search
-          :placeholder="$t('pageSessions.table.searchSessions')"
-          data-test-id="sessions-input-searchSessions"
-          @change-search="onChangeSearchInput"
-          @clear-search="onClearSearchInput"
-        />
-      </b-col>
-      <b-col sm="3" md="3" xl="2">
-        <table-cell-count
-          :filtered-items-count="filteredRows"
-          :total-number-of-cells="allConnections.length"
-        ></table-cell-count>
-      </b-col>
-    </b-row>
-    <b-row>
-      <b-col>
-        <table-toolbar
-          ref="toolbar"
-          :selected-items-count="selectedRows.length"
-          :actions="batchActions"
-          @clear-selected="clearSelectedRows($refs.table)"
-          @batch-action="onBatchAction"
+    <!-- Header Section with Integrated Stats -->
+    <div class="sessions-header" data-test-id="sessions-header-page">
+      <div class="header-content">
+        <div class="header-title-row d-flex align-items-center">
+          <h2 class="header-title mb-0" data-test-id="sessions-title-page">
+            {{ $t('pageSessions.title') || 'Sessions Management' }}
+          </h2>
+          <b-icon-question-circle
+            v-b-tooltip.click
+            data-test-id="sessions-icon-helpToggle"
+            :title="$t('pageSessions.helpToggle')"
+            class="help-toggle-icon ml-2"
+            font-scale="1"
+            @click="showHelp = !showHelp"
+          />
+        </div>
+        <h3 class="header-description" data-test-id="sessions-text-subtitle">
+          {{
+            $t('pageSessions.subtitle') ||
+            'Manage active user sessions and connections'
+          }}
+        </h3>
+      </div>
+      <div class="header-stats">
+        <div
+          class="stat-badge total-sessions"
+          data-test-id="sessions-statCard-total"
         >
-        </table-toolbar>
+          <div class="stat-info">
+            <span class="stat-number" data-test-id="sessions-value-total">{{
+              allConnections.length
+            }}</span>
+            <span
+              class="stat-label d-flex align-items-center"
+              data-test-id="sessions-label-total"
+            >
+              {{ $t('pageSessions.stats.total') || 'TOTAL' }}
+              <!-- <b-icon-question-circle
+                v-if="showHelp"
+                v-b-tooltip.hover
+                :title="$t('pageSessions.stats.totalHelp')"
+                class="ml-1"
+              /> -->
+            </span>
+          </div>
+        </div>
+        <!-- <div class="stat-badge secure-sessions">
+          <div class="stat-info">
+            <span class="stat-number">{{ securePercentage }}%</span>
+            <span class="stat-label d-flex align-items-center">
+              {{ $t('pageSessions.stats.secure') || 'SECURE' }}
+              <b-icon-question-circle
+                v-if="showHelp"
+                v-b-tooltip.hover
+                :title="$t('pageSessions.stats.secureHelp')"
+                class="ml-1"
+              />
+            </span>
+          </div>
+        </div> -->
+      </div>
+    </div>
+
+    <!-- Sessions Management Section -->
+    <div
+      class="sessions-management-section"
+      data-test-id="sessions-section-sessionsManagement"
+    >
+      <div
+        class="management-header"
+        data-test-id="sessions-header-sessionsManagement"
+      >
+        <h2
+          class="section-title-container"
+          data-test-id="sessions-title-sessionsManagement"
+        >
+          <icon-list class="section-icon" />
+          {{ $t('pageSessions.title') || 'Sessions Management' }}
+        </h2>
+        <div class="management-controls">
+          <div class="search-container">
+            <search
+              :placeholder="$t('pageSessions.table.searchSessions')"
+              data-test-id="sessions-input-searchSessions"
+              @change-search="onChangeSearchInput"
+              @clear-search="onClearSearchInput"
+            />
+          </div>
+          <div class="items-count pb-4">
+            <span class="count-text" data-test-id="sessions-text-itemsCount"
+              >{{ filteredRows }} {{ $t('pageSessions.status.of') }}
+              {{ allConnections.length }}
+              {{ $t('pageSessions.status.items') }}</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Actions Bar -->
+      <div
+        v-if="selectedRows.length > 0"
+        class="selected-actions-bar"
+        data-test-id="sessions-container-selectedActions"
+      >
+        <span class="selected-count" data-test-id="sessions-text-selectedCount"
+          >{{ selectedRows.length }}
+          {{ $t('pageSessions.stats.selected') }}</span
+        >
+        <b-button
+          data-test-id="sessions-button-onBatchAction"
+          variant="danger"
+          size="sm"
+          :disabled="isButtonDisable"
+          @click="onBatchAction('delete')"
+        >
+          <icon-trashcan class="button-icon" />
+          {{ $t('pageSessions.action.disconnectSelected') }}
+        </b-button>
+      </div>
+
+      <!-- Sessions Table-->
+      <div class="sessions-table-container">
         <b-table
           id="table-session-logs"
           ref="table"
+          data-test-id="sessions-table-sessions"
           responsive="md"
           hover
           show-empty
@@ -43,9 +139,11 @@
           :fields="fields"
           :items="allConnections"
           :filter="searchFilter"
+          :sort-compare="sortCompare"
           :empty-text="$t('global.table.emptyMessage')"
           :per-page="perPage"
           :current-page="currentPage"
+          class="sessions-table"
           @filtered="onFiltered"
           @row-selected="onRowSelected($event, allConnections.length)"
         >
@@ -72,69 +170,138 @@
             </b-form-checkbox>
           </template>
 
-          <!-- Actions column -->
-          <template #cell(actions)="row">
-            <table-row-action
-              v-for="(action, index) in row.item.actions"
-              :key="index"
-              :value="action.value"
-              :title="action.title"
-              :enabled="action.enabled"
-              :row-data="row.item"
-              :btn-icon-only="false"
-              :data-test-id="`sessions-button-disconnect-${row.index}`"
-              @click-table-action="onTableRowAction($event, row.item)"
+          <!-- Session ID  -->
+          <template #cell(sessionID)="data">
+            <div
+              class="session-id-cell"
+              :data-test-id="`sessions-cell-sessionId-${data.index}`"
             >
-              <template #icon>
-                <icon-trashcan
-                  v-if="action.value === 'delete'"
-                  :data-test-id="`userManagement-tableRowAction-delete-${index}`"
-                  :disabled="isButtonDisable"
-                />
-              </template>
-            </table-row-action>
+              <div
+                class="session-avatar"
+                :data-test-id="`sessions-icon-avatar-${data.index}`"
+              >
+                {{ data.value.substring(0, 2).toUpperCase() }}
+              </div>
+              <span
+                class="session-id"
+                :data-test-id="`sessions-value-sessionId-${data.index}`"
+                >{{ data.value }}</span
+              >
+            </div>
+          </template>
+
+          <template #cell(sessionType)="{ value, index }">
+            <span :data-test-id="`sessions-value-sessionType-${index}`">
+              {{ value }}
+            </span>
+          </template>
+
+          <template #cell(mountType)="{ value, index }">
+            <span :data-test-id="`sessions-value-mountType-${index}`">
+              {{ value }}
+            </span>
+          </template>
+
+          <template #cell(userID)="{ value, index }">
+            <span :data-test-id="`sessions-value-userId-${index}`">
+              {{ value }}
+            </span>
+          </template>
+
+          <template #cell(username)="{ value, index }">
+            <span :data-test-id="`sessions-value-username-${index}`">
+              {{ value }}
+            </span>
+          </template>
+
+          <template #cell(ipAddress)="{ value, index }">
+            <span :data-test-id="`sessions-value-ipAddress-${index}`">
+              {{ value }}
+            </span>
+          </template>
+
+          <template #cell(privilege)="{ value, index }">
+            <span :data-test-id="`sessions-value-privilege-${index}`">
+              {{ value }}
+            </span>
+          </template>
+
+          <!-- Actions column  -->
+          <template #cell(actions)="row">
+            <button
+              type="button"
+              class="btn-outline-danger"
+              :disabled="isButtonDisable"
+              :data-test-id="`sessions-button-disconnect-${row.index}`"
+              @click="onTableRowAction('delete', row.item)"
+            >
+              <icon-trashcan class="action-icon" />
+            </button>
           </template>
         </b-table>
-      </b-col>
-    </b-row>
+      </div>
 
-    <!-- Table pagination -->
-    <b-row>
-      <b-col sm="6">
-        <b-form-group
-          class="table-pagination-select"
-          :label="$t('global.table.itemsPerPage')"
-          label-for="pagination-items-per-page"
-        >
-          <b-form-select
-            id="pagination-items-per-page"
-            v-model="perPage"
-            :options="itemsPerPageOptions"
-          />
-        </b-form-group>
-      </b-col>
-      <b-col sm="6">
-        <b-pagination
-          v-model="currentPage"
-          first-number
-          last-number
-          :per-page="perPage"
-          :total-rows="getTotalRowCount(filteredRows)"
-          aria-controls="table-session-logs"
-          :limit="limit"
-        />
-      </b-col>
-    </b-row>
+      <!-- Table Pagination -->
+      <div class="table-pagination-container">
+        <div class="pagination-controls">
+          <b-pagination
+            v-model="currentPage"
+            data-test-id="sessions-pagination"
+            first-number
+            last-number
+            :per-page="getPaginationPerPage(filteredRows)"
+            :total-rows="getTotalRowCount(filteredRows)"
+            aria-controls="table-session-logs"
+            :limit="limit"
+            class="sessions-pagination"
+          >
+            <template #first-text>
+              <span data-test-id="sessions-pagination-firstPage">&laquo;</span>
+            </template>
+            <template #prev-text>
+              <span data-test-id="sessions-pagination-prevPage">&lsaquo;</span>
+            </template>
+            <template #page="{ page }">
+              <span :data-test-id="`sessions-pagination-page-${page}`">{{
+                page
+              }}</span>
+            </template>
+            <template #ellipsis-text>
+              <span data-test-id="sessions-pagination-ellipsis">&hellip;</span>
+            </template>
+            <template #next-text>
+              <span data-test-id="sessions-pagination-nextPage">&rsaquo;</span>
+            </template>
+            <template #last-text>
+              <span data-test-id="sessions-pagination-lastPage">&raquo;</span>
+            </template>
+          </b-pagination>
+          <div class="items-per-page">
+            <label
+              for="pagination-items-per-page"
+              class="pagination-label"
+              data-test-id="sessions-label-itemsPerPage"
+            >
+              {{ $t('pageSessions.table.itemsPerPage') || 'Items per page' }}
+            </label>
+            <b-form-select
+              id="pagination-items-per-page"
+              v-model="perPage"
+              data-test-id="sessions-select-paginationItemsPerPage"
+              :options="itemsPerPageOptions"
+              class="pagination-select"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
   </b-container>
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
 import Search from '@/components/Global/Search';
-import TableCellCount from '@/components/Global/TableCellCount';
-import TableRowAction from '@/components/Global/TableRowAction';
-import TableToolbar from '@/components/Global/TableToolbar';
 import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
+import IconList from '@carbon/icons-vue/es/list/20';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import BVPaginationMixin, {
   currentPage,
@@ -155,12 +322,9 @@ import { mapGetters } from 'vuex';
 
 export default {
   components: {
-    PageTitle,
     Search,
-    TableCellCount,
-    TableRowAction,
-    TableToolbar,
     IconTrashcan,
+    IconList,
   },
   mixins: [
     BVPaginationMixin,
@@ -170,78 +334,65 @@ export default {
     SearchFilterMixin,
   ],
   beforeRouteLeave(to, from, next) {
-    // Hide loader if the user navigates to another page
-    // before request is fulfilled.
     this.hideLoader();
     next();
   },
   data() {
     return {
       isBusy: true,
+      showHelp: false,
       fields: [
         {
           key: 'checkbox',
-          class: 'text-center',
+          class: 'text-center checkbox-column',
           sortable: false,
         },
         {
           key: 'sessionID',
-          label: this.$t('pageSessions.table.sessionID'),
-          class: 'text-center',
+          label: 'Session ID',
+          class: 'session-id-column',
           sortable: true,
         },
         {
           key: 'sessionType',
-          label: this.$t('pageSessions.table.sessionType'),
-          class: 'text-center',
+          label: 'Session Type',
+          class: 'protocol-column',
           sortable: true,
         },
         {
           key: 'mountType',
-          label: this.$t('pageSessions.table.mountType'),
+          label: 'Mount Type',
           class: 'text-center',
+          sortable: true,
         },
         {
           key: 'userID',
-          label: this.$t('pageSessions.table.userID'),
+          label: 'User ID',
           class: 'text-center',
           sortable: true,
         },
         {
           key: 'username',
-          label: this.$t('pageSessions.table.username'),
-          class: 'text-center',
+          label: 'User Name',
+          class: 'user-column',
           sortable: true,
         },
         {
           key: 'ipAddress',
-          label: this.$t('pageSessions.table.ipAddress'),
-          class: 'text-center',
+          label: 'Client IP',
+          class: 'ip-column',
           sortable: true,
         },
         {
           key: 'privilege',
-          label: this.$t('pageSessions.table.privilege'),
-          formatter: this.convertPrivilege,
+          label: 'Privilege',
           class: 'text-center',
           sortable: true,
         },
         {
           key: 'actions',
           label: '',
-          class: 'text-center',
-        },
-      ],
-      tableToolbarActions: [
-        {
-          value: 'delete',
-          label: this.$t('global.action.delete'),
-        },
-      ],
-      batchActions: [
-        {
-          value: 'delete',
-          label: this.$t('global.action.delete'),
+          class: 'actions-column text-center',
         },
       ],
       currentPage: currentPage,
@@ -268,6 +419,7 @@ export default {
       return this.$store.getters['sessions/allConnections'].map((session) => {
         return {
           ...session,
+          status: session.status || 'Active',
           actions: [
             {
               value: 'delete',
@@ -278,6 +430,50 @@ export default {
         };
       });
     },
+    activeSessionsCount() {
+      return this.allConnections.filter(
+        (session) => session.status === 'Active' || !session.status,
+      ).length;
+    },
+    securePercentage() {
+      if (this.allConnections.length === 0) return 100;
+
+      const secureConnections = this.allConnections.filter((session) => {
+        let securityScore = 0;
+
+        // Protocol security (40% weight)
+        const secureProtocols = ['HTTPS', 'SSH', 'SFTP', 'TLS', 'SSL'];
+        if (secureProtocols.includes(session.sessionType?.toUpperCase())) {
+          securityScore += 40;
+        }
+
+        // Encryption status (30% weight)
+        if (session.encrypted || session.ssl || session.tls) {
+          securityScore += 30;
+        }
+
+        // Authentication strength (20% weight)
+        if (session.authMethod) {
+          const strongAuthMethods = ['certificate', 'mfa', 'oauth2', 'saml'];
+          if (strongAuthMethods.includes(session.authMethod.toLowerCase())) {
+            securityScore += 20;
+          } else if (session.authMethod.toLowerCase() === 'password') {
+            securityScore += 10; // Basic auth
+          }
+        }
+
+        // Session age and timeout (10% weight)
+        if (session.sessionTimeout && session.sessionTimeout < 3600) {
+          // Less than 1 hour
+          securityScore += 10;
+        }
+
+        // Consider secure if score >= 50
+        return securityScore >= 50;
+      }).length;
+
+      return Math.round((secureConnections / this.allConnections.length) * 100);
+    },
   },
   created() {
     this.startLoader();
@@ -287,11 +483,50 @@ export default {
     });
   },
   methods: {
+    sortCompare(a, b, key) {
+      const first = a[key];
+      const second = b[key];
+
+      if (first == null && second == null) return 0;
+      if (first == null) return -1;
+      if (second == null) return 1;
+
+      if (key === 'started') {
+        const firstDate = Date.parse(first);
+        const secondDate = Date.parse(second);
+        if (!Number.isNaN(firstDate) && !Number.isNaN(secondDate)) {
+          return firstDate - secondDate;
+        }
+      }
+
+      return String(first).localeCompare(String(second), undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      });
+    },
     onFiltered(filteredItems) {
       this.searchTotalFilteredRows = filteredItems.length;
     },
     onChangeSearchInput(event) {
       this.searchFilter = event;
+    },
+    onClearSearchInput() {
+      this.searchFilter = '';
+    },
+    getTotalRowCount(filteredRows) {
+      return filteredRows;
+    },
+    getStatusBadgeClass(status) {
+      switch (status) {
+        case 'Active':
+          return 'badge-success';
+        case 'Idle':
+          return 'badge-warning';
+        case 'Disconnected':
+          return 'badge-secondary';
+        default:
+          return 'badge-success';
+      }
     },
     disconnectSessions(uris) {
       this.$store
@@ -350,18 +585,8 @@ export default {
           });
       }
     },
-    convertPrivilege(value) {
-      if (!value) return '';
-      const role = value.toLowerCase();
-      if (role.includes('administrator')) {
-        return this.$t('pageSessions.table.administrator');
-      } else if (role.includes('operator')) {
-        return this.$t('pageSessions.table.operator');
-      } else if (role.includes('readonly')) {
-        return this.$t('pageSessions.table.readOnly');
-      }
-      return value;
-    },
   },
 };
 </script>
+
+<style lang="scss" src="./Sessions.scss" scoped></style>

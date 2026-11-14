@@ -1,96 +1,54 @@
 <template>
-  <div>
-    <b-table
-      responsive="md"
-      hover
-      :fields="tableFields"
-      :items="form.tableItems"
-      class="mb-0"
-      show-empty
-      @row-clicked="onRowSelected($event)"
+  <div class="vlan-table-wrapper">
+    <!-- VLAN Table Card -->
+    <b-card
+      class="vlan-card mb-4"
+      :data-test-id="`vlanListTable-card-vlanConfiguration-${tabId}`"
     >
-      <template #cell(actions)="{ item, index }">
-        <table-row-action
-          v-for="(action, actionIndex) in item.actions"
-          :key="actionIndex"
-          :value="action.value"
-          :title="action.title"
-          :enabled="action.enabled"
-          @click-table-action="deleteTableRow(index)"
+      <div class="vlan-card-header">
+        <div
+          class="vlan-card-title"
+          :data-test-id="`vlanListTable-title-vlanConfiguration-${tabId}`"
         >
-          <template #icon>
-            <icon-trashcan
-              v-if="action.value === 'delete'"
-              :disabled="isButtonDisable"
-            />
+          <b-icon-diagram3 class="me-2" />
+          {{ $t('pageVlan.vlanConfiguration') || 'VLAN Configuration' }}
+        </div>
+      </div>
+      <div class="vlan-card-content p-0">
+        <b-table
+          :data-test-id="`vlanListTable-table-vlan-${tabId}`"
+          responsive="md"
+          hover
+          :fields="tableFields"
+          :items="form.tableItems"
+          class="vlan-data-table mb-0"
+          show-empty
+          :empty-text="
+            $t('pageVlan.noVlansConfigured') || 'No VLANs configured'
+          "
+          @row-clicked="onRowSelected($event)"
+        >
+          <template #cell(actions)="{ item, index }">
+            <table-row-action
+              v-for="(action, actionIndex) in item.actions"
+              :key="actionIndex"
+              :data-test-id="`vlanListTable-button-${action.value}Row-${tabId}-${index}`"
+              :value="action.value"
+              :title="action.title"
+              :enabled="action.enabled"
+              @click-table-action="deleteTableRow(index)"
+            >
+              <template #icon>
+                <icon-trashcan
+                  v-if="action.value === 'delete'"
+                  :disabled="isButtonDisable"
+                />
+              </template>
+            </table-row-action>
           </template>
-        </table-row-action>
-      </template>
-    </b-table>
-    <br />
-    <div>
-      <br />
-      <b-row class="w-50 mb-2">
-        <b-col class="d-sm-flex"
-          ><span>{{ $t('pageVlan.table.id') }}</span></b-col
-        >
-        <b-col class="d-sm-flex">
-          <b-form-group>
-            <b-form-input
-              id="vlanId"
-              v-model="form.vlanId"
-              :state="getValidationState($v.form.vlanId)"
-            >
-            </b-form-input>
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.vlanId.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template v-else-if="!$v.form.vlanId.pattern">
-                {{
-                  $t('pageVlan.vlanRangeLimits', {
-                    min: 2,
-                    max: 4094,
-                  })
-                }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row class="w-50 mb-2">
-        <b-col class="d-sm-flex"
-          ><span>{{ $t('pageVlan.table.vlanPriority') }}</span></b-col
-        >
-        <b-col class="d-sm-flex">
-          <b-form-group>
-            <b-form-input
-              id="vlanPriority"
-              v-model="form.vlanPriority"
-              :state="getValidationState($v.form.vlanPriority)"
-            >
-            </b-form-input>
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.vlanPriority.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template v-else-if="!$v.form.vlanPriority.pattern">
-                {{
-                  $t('pageVlan.vlanRangeLimits', {
-                    min: 0,
-                    max: 7,
-                  })
-                }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-      </b-row>
-    </div>
-    <b-button variant="primary" :disabled="isButtonDisable" @click="addVlan()">
-      <icon-add />
-      {{ $t('pageVlan.table.add') }}
-    </b-button>
+        </b-table>
+      </div>
+    </b-card>
   </div>
 </template>
 
@@ -100,20 +58,21 @@ import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
 import TableRowAction from '@/components/Global/TableRowAction';
 import { mapState } from 'vuex';
-import { required } from 'vuelidate/lib/validators';
-import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
-import IconAdd from '@carbon/icons-vue/es/add--alt/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 
 export default {
   name: 'VlanListTable',
-  components: { IconTrashcan, TableRowAction, IconAdd },
-  mixins: [BVToastMixin, LoadingBarMixin, VuelidateMixin],
+  components: { IconTrashcan, TableRowAction },
+  mixins: [BVToastMixin, LoadingBarMixin],
   props: {
     tabId: {
       type: String,
       default: '',
+    },
+    showFieldHelp: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {
@@ -121,8 +80,6 @@ export default {
       rowSelected: false,
       form: {
         tableItems: [],
-        vlanId: null,
-        vlanPriority: null,
       },
       actions: [
         {
@@ -169,25 +126,10 @@ export default {
   created() {
     this.setVlanData();
   },
-  validations() {
-    return {
-      form: {
-        vlanId: {
-          required,
-          pattern: function (pw) {
-            return this.vlanIdValidation(pw);
-          },
-        },
-        vlanPriority: {
-          required,
-          pattern: function (pw) {
-            return this.vlanPriorityValidation(pw);
-          },
-        },
-      },
-    };
-  },
   methods: {
+    toggleFieldHelp() {
+      this.$emit('toggle-help');
+    },
     tabIdFn() {
       var tabId = '';
       if (this.tabId == '') {
@@ -236,45 +178,8 @@ export default {
     },
     onRowSelected(rowData) {
       this.rowSelected = true;
-      this.form.vlanId = rowData.VLANId === '~' ? null : rowData.VLANId;
-      this.form.vlanPriority =
-        rowData.VLANPriority === '~' ? null : rowData.VLANPriority;
-    },
-    addVlan() {
-      this.$v.$touch();
-      if (this.$v.$invalid) return;
-      this.$bvModal
-        .msgBoxConfirm(this.$tc('pageVlan.modal.confirmMessage'), {
-          title: this.$tc('pageVlan.modal.confirmTitle'),
-          okTitle: this.$t('global.action.ok'),
-          cancelTitle: this.$t('global.action.cancel'),
-          autoFocusButton: 'ok',
-        })
-        .then((addConfirmed) => {
-          if (addConfirmed) {
-            if (this.form.vlanId != '' && this.form.vlanPriority != '') {
-              this.startLoader();
-              const vlanInputData = {
-                VLANId: parseInt(this.form.vlanId),
-                VLANPriority: parseInt(this.form.vlanPriority),
-                VLANEnable: true,
-                TabId: this.tabIdFn(),
-              };
-              this.$store
-                .dispatch('vlan/addVlan', vlanInputData)
-                .then((message) => {
-                  this.$store.dispatch('vlan/getEthernetData');
-                  this.successToast(message);
-                })
-                .catch(({ message }) => {
-                  this.errorToast(message);
-                  this.endLoader();
-                });
-            } else {
-              this.errorToast(this.$tc('pageVlan.toast.errorVlanId'));
-            }
-          }
-        });
+      // Row selection logic can be added here if needed
+      console.log('Selected row:', rowData);
     },
     deleteTableRow(index) {
       this.$bvModal
@@ -304,12 +209,9 @@ export default {
           }
         });
     },
-    vlanIdValidation(val) {
-      return /^\d+$/.test(val) && Number(val) >= 2 && Number(val) <= 4094;
-    },
-    vlanPriorityValidation(val) {
-      return /^\d+$/.test(val) && Number(val) >= 0 && Number(val) <= 7;
-    },
   },
 };
 </script>
+<style lang="scss" scoped>
+@import './VlanSettings.scss';
+</style>

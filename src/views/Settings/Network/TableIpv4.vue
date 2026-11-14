@@ -1,127 +1,163 @@
 <template>
-  <page-section
-    :section-title="$t('pageNetwork.ipv4')"
-    class="network_header_block"
-  >
-    <span>
-      <b-form-checkbox
-        v-if="getOemAmiActions"
-        v-model="enableIpv4Network"
-        data-test-id="enableIpv4-network"
-        switch
-        class="network_header_enable"
-        :disabled="interfaceId === 'hostusb0' || isButtonDisable"
-        @change="ipv4StatusUpdate"
-      >
-      </b-form-checkbox>
-    </span>
-    <span v-if="enableIpv4InterfaceChecking">
-      <b-col xl="6" class="p0 inline_block_element">
-        <b-alert show variant="warning">{{
-          $t('pageNetwork.ipv4ipv6statusinfo')
-        }}</b-alert>
+  <div>
+    <!-- Warning Alert -->
+    <b-alert
+      v-if="enableIpv4InterfaceChecking"
+      data-test-id="tableIpv4-alert-ipv4ipv6StatusInfo"
+      show
+      variant="warning"
+      class="mb-3"
+    >
+      {{ $t('pageNetwork.ipv4ipv6statusinfo') }}
+    </b-alert>
+
+    <!-- IPv4 Configuration Options -->
+    <b-row class="mb-4">
+      <b-col md="4">
+        <dl>
+          <dt data-test-id="tableIpv4-label-useDomainName">
+            {{ $t('pageNetwork.useDomainName') }}
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="tableIpv4-icon-useDomainNameHelp"
+              class="ml-1"
+              :title="$t('pageNetwork.modal.useDomainNameHelp')"
+            />
+          </dt>
+          <dd data-test-id="tableIpv4-value-useDomainName">
+            <b-form-checkbox
+              v-model="useDomainNameState"
+              data-test-id="DHCPv4-switch-useDomainName"
+              switch
+              :disabled="
+                interfaceId === 'hostusb0' ||
+                !ipv4SettingsStatus ||
+                isButtonDisable
+              "
+              @change="changeDhcpv4DomainNameState"
+            >
+              <span
+                v-if="useDomainNameState"
+                data-test-id="tableIpv4-status-useDomainNameEnabled"
+              >
+                {{ $t('global.status.enabled') }}
+              </span>
+              <span
+                v-else
+                data-test-id="tableIpv4-status-useDomainNameDisabled"
+                >{{ $t('global.status.disabled') }}</span
+              >
+            </b-form-checkbox>
+          </dd>
+        </dl>
       </b-col>
-    </span>
-    <div>
-      <b-row>
-        <b-col md="3">
-          <dl>
-            <dt>{{ $t('pageNetwork.useDomainName') }}</dt>
-            <dd>
-              <b-form-checkbox
-                v-model="useDomainNameState"
-                data-test-id="DHCPv4-switch-useDomainName"
-                switch
-                :disabled="
-                  interfaceId === 'hostusb0' ||
-                  !ipv4SettingsStatus ||
-                  isButtonDisable
-                "
-                @change="changeDhcpv4DomainNameState"
+      <b-col md="4">
+        <dl>
+          <dt data-test-id="tableIpv4-label-useDns">
+            {{ $t('pageNetwork.useDns') }}
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="tableIpv4-icon-useDnsHelp"
+              class="ml-1"
+              :title="$t('pageNetwork.modal.useDnsHelp')"
+            />
+          </dt>
+          <dd data-test-id="tableIpv4-value-useDns">
+            <b-form-checkbox
+              v-model="useDnsState"
+              data-test-id="DHCPv4-switch-useDns"
+              switch
+              :disabled="
+                interfaceId === 'hostusb0' ||
+                !ipv4SettingsStatus ||
+                isButtonDisable
+              "
+              @change="changeDhcpv4DnsState"
+            >
+              <span
+                v-if="useDnsState"
+                data-test-id="tableIpv4-status-useDnsEnabled"
               >
-                <span v-if="useDomainNameState">
-                  {{ $t('global.status.enabled') }}
-                </span>
-                <span v-else>{{ $t('global.status.disabled') }}</span>
-              </b-form-checkbox>
-            </dd>
-          </dl>
-        </b-col>
-        <b-col md="3">
-          <dl>
-            <dt>{{ $t('pageNetwork.useDns') }}</dt>
-            <dd>
-              <b-form-checkbox
-                v-model="useDnsState"
-                data-test-id="DHCPv4-switch-useDns"
-                switch
-                :disabled="
-                  interfaceId === 'hostusb0' ||
-                  !ipv4SettingsStatus ||
-                  isButtonDisable
-                "
-                @change="changeDhcpv4DnsState"
+                {{ $t('global.status.enabled') }}
+              </span>
+              <span v-else data-test-id="tableIpv4-status-useDnsDisabled">{{
+                $t('global.status.disabled')
+              }}</span>
+            </b-form-checkbox>
+          </dd>
+        </dl>
+      </b-col>
+      <b-col md="4">
+        <dl>
+          <dt data-test-id="tableIpv4-label-useNtp">
+            {{ $t('pageNetwork.useNtp') }}
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="tableIpv4-icon-useNtpHelp"
+              class="ml-1"
+              :title="$t('pageNetwork.modal.useNtpHelp')"
+            />
+          </dt>
+          <dd data-test-id="tableIpv4-value-useNtp">
+            <b-form-checkbox
+              v-model="useNtpState"
+              data-test-id="DHCPv4-switch-useNtp"
+              switch
+              :disabled="
+                interfaceId === 'hostusb0' ||
+                !ipv4SettingsStatus ||
+                isButtonDisable
+              "
+              @change="changeDhcpv4NtpState"
+            >
+              <span
+                v-if="useNtpState"
+                data-test-id="tableIpv4-status-useNtpEnabled"
               >
-                <span v-if="useDnsState">
-                  {{ $t('global.status.enabled') }}
-                </span>
-                <span v-else>{{ $t('global.status.disabled') }}</span>
-              </b-form-checkbox>
-            </dd>
-          </dl>
-        </b-col>
-        <b-col md="3">
-          <dl>
-            <dt>{{ $t('pageNetwork.useNtp') }}</dt>
-            <dd>
-              <b-form-checkbox
-                v-model="useNtpState"
-                data-test-id="DHCPv4-switch-useNtp"
-                switch
-                :disabled="
-                  interfaceId === 'hostusb0' ||
-                  !ipv4SettingsStatus ||
-                  isButtonDisable
-                "
-                @change="changeDhcpv4NtpState"
-              >
-                <span v-if="useNtpState">
-                  {{ $t('global.status.enabled') }}
-                </span>
-                <span v-else>{{ $t('global.status.disabled') }}</span>
-              </b-form-checkbox>
-            </dd>
-          </dl>
-        </b-col>
-      </b-row>
-      <b-row>
+                {{ $t('global.status.enabled') }}
+              </span>
+              <span v-else data-test-id="tableIpv4-status-useNtpDisabled">{{
+                $t('global.status.disabled')
+              }}</span>
+            </b-form-checkbox>
+          </dd>
+        </dl>
+      </b-col>
+    </b-row>
+
+    <!-- IPv4 Addresses Section -->
+    <div class="mt-4">
+      <b-row class="mb-3">
         <b-col>
-          <h3 class="h5">
+          <h5 class="mb-0" data-test-id="tableIpv4-title-ipv4Addresses">
             {{ $t('pageNetwork.ipv4Addresses') }}
-          </h3>
+          </h5>
         </b-col>
-        <b-col class="text-right" md="3">
-          <dl>
-            <dd>
-              <b-form-checkbox
-                v-model="globalNetworkSettings[tabIndex].ipv4DhcpEnabled"
-                switch
-                :disabled="
-                  interfaceId === 'hostusb0' ||
-                  !ipv4SettingsStatus ||
-                  isButtonDisable
-                "
-                @change="changeDhcpIpv4State"
-              >
-                <span>
-                  {{ $t('pageNetwork.dhcp') }}
-                </span>
-              </b-form-checkbox>
-            </dd>
-          </dl>
+        <b-col class="text-right" md="auto">
+          <b-form-checkbox
+            v-model="globalNetworkSettings[tabIndex].ipv4DhcpEnabled"
+            data-test-id="tableIpv4-checkbox-ipv4DhcpEnabled"
+            switch
+            :disabled="
+              interfaceId === 'hostusb0' ||
+              !ipv4SettingsStatus ||
+              isButtonDisable
+            "
+            @change="changeDhcpIpv4State"
+          >
+            <span data-test-id="tableIpv4-label-dhcp">
+              {{ $t('pageNetwork.dhcp') }}
+            </span>
+          </b-form-checkbox>
         </b-col>
       </b-row>
+
+      <!-- IPv4 Table -->
       <b-table
+        data-test-id="tableIpv4-table-ipv4"
         responsive="md"
         hover
         :fields="ipv4TableFields"
@@ -134,6 +170,7 @@
           <table-row-action
             v-for="(action, actionIndex) in item.actions"
             :key="actionIndex"
+            :data-test-id="`tableIpv4-button-${action.value}Row-${index}`"
             :value="action.value"
             :title="action.title"
             :enabled="action.enabled && ipv4SettingsStatus"
@@ -146,14 +183,13 @@
         </template>
       </b-table>
     </div>
-  </page-section>
+  </div>
 </template>
 
 <script>
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import IconEdit from '@carbon/icons-vue/es/edit/20';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
-import PageSection from '@/components/Global/PageSection';
 import TableRowAction from '@/components/Global/TableRowAction';
 import { mapState } from 'vuex';
 
@@ -161,7 +197,6 @@ export default {
   name: 'Ipv4Table',
   components: {
     IconEdit,
-    PageSection,
     TableRowAction,
   },
   mixins: [BVToastMixin, LoadingBarMixin],
@@ -172,6 +207,10 @@ export default {
     },
     isButtonDisable: {
       required: true,
+      type: Boolean,
+      default: false,
+    },
+    showFieldHelp: {
       type: Boolean,
       default: false,
     },
@@ -440,19 +479,25 @@ export default {
                   IPv4IPv4Configuration,
                 )
                 .then(() => {
-                  // this.successToast(success);
-                  this.$store.dispatch('authentication/customizedResetLogout');
+                  this.successToast(
+                    this.$t('pageNetwork.toast.ipv4StatusUpdated'),
+                  );
                   setTimeout(() => {
+                    this.$store.dispatch(
+                      'authentication/customizedResetLogout',
+                    );
                     window.location.reload();
                   }, 2000); // wait to load the session
                 })
                 .catch(({ message }) => this.errorToast(message));
             } else {
               this.enableIpv4Network = !this.enableIpv4Network;
+              this.$emit('revertIpv4Toggle');
             }
           });
       } else {
         this.enableIpv4Network = !this.enableIpv4Network;
+        this.$emit('revertIpv4Toggle');
         this.enableIpv4InterfaceChecking = true;
         setTimeout(() => {
           this.enableIpv4InterfaceChecking = false;

@@ -1,5 +1,6 @@
 <template>
   <b-button
+    :data-test-id="testId('tableToolbarExport-button-export')"
     class="d-flex align-items-center"
     variant="primary"
     :download="download"
@@ -10,7 +11,10 @@
 </template>
 
 <script>
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
+
 export default {
+  mixins: [DataTestIdMixin],
   props: {
     data: {
       type: Array,

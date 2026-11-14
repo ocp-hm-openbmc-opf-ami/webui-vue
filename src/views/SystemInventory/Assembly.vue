@@ -1,29 +1,62 @@
 <template>
-  <div>
-    <b-table
-      responsive="md"
-      hover
-      sticky-header
-      show-empty
-      :empty-text="$t('global.table.emptyMessage')"
-      :fields="assemblyFields"
-      :items="memoryAssemblyInfo"
-      head-variant="light"
-    >
-      <!-- Health -->
-      <template #cell(health)="{ value }">
-        <status-icon :status="statusIcon(value)" />
-        {{ value }}
-      </template>
-    </b-table>
+  <div class="assembly-container" data-test-id="assembly-container">
+    <!-- Assembly Table Card -->
+    <div class="assembly-table card" data-test-id="assembly-card-assemblyInfo">
+      <div class="table-header" data-test-id="assembly-header-assemblyInfo">
+        <div>
+          <span class="table-title" data-test-id="assembly-title-assemblyInfo">
+            <icon-info />
+            {{ $t('pageSystemInventory.memoryAssembly.assemblyInfo') }}
+          </span>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper">
+        <b-table
+          data-test-id="assembly-table-assemblyInfo"
+          hover
+          show-empty
+          :busy="$store.getters['global/isLoadingCompleted']"
+          :fields="assemblyFields"
+          :items="memoryAssemblyInfo"
+          :empty-text="$t('global.table.emptyMessage')"
+          class="assembly-info-table"
+        >
+          <template #table-busy>
+            <div
+              class="text-center text-secondary my-2"
+              data-test-id="assembly-text-tableBusy"
+            >
+              <b-spinner class="align-middle"></b-spinner>
+              <strong>{{ $t('global.status.loading') }}</strong>
+            </div>
+          </template>
+
+          <!-- Health -->
+          <template #cell(health)="{ value, index }">
+            <status-icon
+              :status="statusIcon(value)"
+              :data-test-id="`assembly-status-health-${index}`"
+            />
+            <span :data-test-id="`assembly-value-health-${index}`">
+              {{ value }}
+            </span>
+          </template>
+        </b-table>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
+import IconInfo from '@carbon/icons-vue/es/information/20';
 import StatusIcon from '@/components/Global/StatusIcon';
 import DataFormatterMixin from '@/components/Mixins/DataFormatterMixin';
+
 export default {
-  components: { StatusIcon },
+  components: {
+    IconInfo,
+    StatusIcon,
+  },
   mixins: [DataFormatterMixin],
   data() {
     return {

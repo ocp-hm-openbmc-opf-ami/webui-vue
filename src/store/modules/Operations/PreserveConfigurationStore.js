@@ -42,6 +42,7 @@ const PreserveConfigStore = {
               KVM: saveConfigValues.kvm,
               NETWORK: saveConfigValues.network,
               NTP: saveConfigValues.ntp,
+              RACK_MANAGER: saveConfigValues.rackmanager,
               REDFISH: saveConfigValues.redfish,
               SDR: saveConfigValues.sdr,
               SEL: saveConfigValues.sel,

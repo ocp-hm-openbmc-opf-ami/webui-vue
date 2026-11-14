@@ -2,6 +2,7 @@
   <b-modal
     id="modal-hostname"
     ref="modal"
+    data-test-id="modalHostname-modal-hostname"
     :title="$t('pageNetwork.modal.editHostnameTitle')"
     @hidden="resetForm"
   >
@@ -9,17 +10,22 @@
       <b-row>
         <b-col sm="6">
           <b-form-group
+            data-test-id="modalHostname-label-hostname"
             :label="$t('pageNetwork.hostname')"
             label-for="hostname"
           >
             <b-form-input
               id="hostname"
               v-model="form.hostname"
+              data-test-id="modalHostname-input-hostname"
               type="text"
               :state="getValidationState($v.form.hostname)"
               @input="$v.form.hostname.$touch()"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalHostname-alert-hostnameInvalid"
+            >
               <template v-if="!$v.form.hostname.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -32,11 +38,16 @@
       </b-row>
     </b-form>
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
+      <b-button
+        data-test-id="modalHostname-button-cancel"
+        variant="secondary"
+        @click="cancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
       <b-button
+        data-test-id="modalHostname-button-submit"
         form="hostname-settings"
         type="submit"
         variant="primary"

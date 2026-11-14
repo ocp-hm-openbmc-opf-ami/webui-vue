@@ -29,6 +29,7 @@ const FirmwareStore = {
     fpgaFirmwareinfo: [],
     bmcRecoveryEnabled: false,
     inventryFirmwareData: [],
+    firmwareInventory: [],
   },
   getters: {
     isTftpUploadAvailable: (state) => state.tftpAvailable,
@@ -69,6 +70,7 @@ const FirmwareStore = {
     getFpgaFirmwareinfo: (state) => state.fpgaFirmwareinfo,
     getBmcRecoveryEnabledStatus: (state) => state.bmcRecoveryEnabled,
     getInventryFirmwareData: (state) => state.inventryFirmwareData,
+    firmwareInventory: (state) => state.firmwareInventory,
   },
   mutations: {
     setActiveBmcFirmwareId: (state, id) => (state.bmcActiveFirmwareId = id),
@@ -106,6 +108,8 @@ const FirmwareStore = {
       (state.bmcRecoveryEnabled = bmcRecoveryEnabled),
     setInventryFirmwareData: (state, inventryFirmwareData) =>
       (state.inventryFirmwareData = inventryFirmwareData),
+    setFirmwareInventory: (state, firmwareInventory) =>
+      (state.firmwareInventory = firmwareInventory),
   },
   actions: {
     async getFirmwareInformation({ dispatch }) {
@@ -164,6 +168,7 @@ const FirmwareStore = {
           const fpgaFirmware = [];
           const gpgpuFirmware = [];
           const firmwareInventoryValues = [];
+          const firmwareInventory = [];
           response.forEach(({ data }) => {
             if (isHardwareFirmwareTarget(data)) {
               firmwareInventoryValues.push(
@@ -180,6 +185,11 @@ const FirmwareStore = {
               location: data?.['@odata.id'],
               status: data?.Status?.Health,
             };
+            firmwareInventory.push({
+              ...item,
+              status: data?.Status?.HealthRollup || data?.Status?.Health,
+              updateable: data?.Updateable,
+            });
             // Check if bmc_active is available
             var fwDeviceName = data?.['@odata.id']?.split('/')?.pop();
             if (
@@ -219,6 +229,7 @@ const FirmwareStore = {
             }
           });
           commit('setGpuFirmwareinfo', gpgpuFirmware);
+          commit('setFirmwareInventory', firmwareInventory);
           commit('setFPGAFirmwareinfo', fpgaFirmware);
           commit('setBmcFirmware', bmcFirmware);
           commit('setHostFirmware', hostFirmware);
@@ -275,8 +286,12 @@ const FirmwareStore = {
         .catch((error) => console.log(error));
     },
     async uploadFirmware({ state, commit }, { image, multiPartValue }) {
+      const updateUri = multiPartValue
+        ? '/redfish/v1/UpdateService/update-multipart'
+        : state.httpPushUri;
+
       return await api
-        .post(state.httpPushUri, image, {
+        .post(updateUri, image, {
           headers: multiPartValue
             ? { 'Content-Type': 'multipart/form-data' }
             : { 'Content-Type': 'application/octet-stream' },

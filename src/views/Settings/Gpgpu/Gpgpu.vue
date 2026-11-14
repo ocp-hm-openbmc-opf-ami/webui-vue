@@ -1,43 +1,104 @@
 <template>
-  <b-container fluid="xl">
-    <page-title />
-    <b-row>
-      <b-col xl="12">
-        <b-card no-body>
-          <b-tabs
-            active-nav-item-class="font-weight-bold"
-            card
-            content-class="xl-12"
+  <b-container
+    fluid="xl"
+    class="gpgpu-container"
+    data-test-id="gpgpu-container-page"
+  >
+    <!-- Header Card with Overview -->
+    <div class="nvme-header card" data-test-id="gpgpu-section-header">
+      <div class="header-content">
+        <div>
+          <div class="header-title-row">
+            <page-title />
+          </div>
+          <div class="page-subtitle" data-test-id="gpgpu-text-subtitle">
+            {{ $t('gpgpu.subtitle') }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SNMP Style Tab Navigation - Outside card like NIC Information -->
+    <div class="gpgpu-tabs-container" data-test-id="gpgpu-tabs-activeTab">
+      <div class="gpgpu-tabs-wrapper">
+        <div class="gpgpu-tabs-group">
+          <button
+            data-test-id="gpgpu-button-activeTab"
+            class="gpgpu-tab-btn"
+            :class="{ active: activeTab === 'gpgpuTab' }"
+            @click="activeTab = 'gpgpuTab'"
           >
-            <b-tab
-              :title="$t('gpgpu.gpgpuInterfaceHeader')"
-              @click="activeTab = 'gpgpuTab'"
+            <span class="gpgpu-tab-label" data-test-id="gpgpu-label-gpgpuTab">
+              <icon-gpu class="tab-icon" />
+              {{ $t('gpgpu.gpgpuInterfaceHeader') || 'GPU Information' }}
+            </span>
+          </button>
+          <button
+            data-test-id="gpgpu-button-activeTabFpga"
+            class="gpgpu-tab-btn"
+            :class="{ active: activeTab === 'fpgaTab' }"
+            @click="activeTab = 'fpgaTab'"
+          >
+            <span class="gpgpu-tab-label" data-test-id="gpgpu-label-fpgaTab">
+              <icon-chip class="tab-icon" />
+              {{ $t('gpgpu.fpga.fpgaInterfaceHeader') || 'FPGA Information' }}
+            </span>
+          </button>
+          <button
+            data-test-id="gpgpu-button-activeTabBaseBoard"
+            class="gpgpu-tab-btn"
+            :class="{ active: activeTab === 'baseBoardTab' }"
+            @click="activeTab = 'baseBoardTab'"
+          >
+            <span
+              class="gpgpu-tab-label"
+              data-test-id="gpgpu-label-baseBoardTab"
             >
-              <gpu-info
-                v-if="activeTab === 'gpgpuTab'"
-                :processor-info="gpuProcessorInfo"
-              ></gpu-info>
-            </b-tab>
-            <b-tab
-              :title="$t('gpgpu.fpga.fpgaInterfaceHeader')"
-              @click="activeTab = 'fpgaTab'"
-            >
-              <fpga-info
-                v-if="activeTab === 'fpgaTab'"
-                :device-info="fpgaDeviceInfo"
-                :processor-info="fpgaProcessorInfo"
-              ></fpga-info>
-            </b-tab>
-            <b-tab title="BaseBoard" @click="activeTab = 'baseBoardTab'">
-              <base-board-info
-                v-if="activeTab === 'baseBoardTab'"
-                :device-info="baseBoardDeviceInfo"
-              ></base-board-info>
-            </b-tab>
-          </b-tabs>
-        </b-card>
-      </b-col>
-    </b-row>
+              <icon-board class="tab-icon" />
+              BaseBoard
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Card -->
+    <div class="gpgpu-content card" data-test-id="gpgpu-card-content">
+      <!-- Tab Content -->
+      <div class="tab-content">
+        <div
+          v-if="activeTab === 'gpgpuTab'"
+          class="tab-pane active"
+          data-test-id="gpgpu-section-gpgpuTab"
+        >
+          <gpu-info
+            :processor-info="gpuProcessorInfo"
+            class="component-content"
+          ></gpu-info>
+        </div>
+        <div
+          v-if="activeTab === 'fpgaTab'"
+          class="tab-pane active"
+          data-test-id="gpgpu-section-fpgaTab"
+        >
+          <fpga-info
+            :device-info="fpgaDeviceInfo"
+            :processor-info="fpgaProcessorInfo"
+            class="component-content"
+          ></fpga-info>
+        </div>
+        <div
+          v-if="activeTab === 'baseBoardTab'"
+          class="tab-pane active"
+          data-test-id="gpgpu-section-baseBoardTab"
+        >
+          <base-board-info
+            :device-info="baseBoardDeviceInfo"
+            class="component-content"
+          ></base-board-info>
+        </div>
+      </div>
+    </div>
   </b-container>
 </template>
 <script>
@@ -47,6 +108,9 @@ import FpgaInfo from './FPGA.vue';
 import BaseBoardInfo from './BaseBoard.vue';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
+import IconGpu from '@carbon/icons-vue/es/data--1/20';
+import IconChip from '@carbon/icons-vue/es/document--configuration/20';
+import IconBoard from '@carbon/icons-vue/es/wifi--controller/20';
 
 export default {
   components: {
@@ -54,6 +118,9 @@ export default {
     GpuInfo,
     FpgaInfo,
     BaseBoardInfo,
+    IconGpu,
+    IconChip,
+    IconBoard,
   },
   mixins: [LoadingBarMixin, BVToastMixin],
   data() {
@@ -107,3 +174,4 @@ export default {
   },
 };
 </script>
+<style src="./Gpgpu.scss" lang="scss" scoped></style>

@@ -1,17 +1,26 @@
 <template>
-  <b-alert :show="alertDays !== null" variant="warning" class="mb-3" dismissible
+  <b-alert
+    :show="alertDays !== null"
+    variant="warning"
+    class="mb-3"
+    dismissible
+    :data-test-id="testId(`licenseExpiryAlert-banner-${licenseName}`)"
     >{{ $t('license.licenseExpiryWarning', { days: alertDays }) }}
-    <a href="#/settings/license">{{
-      $t('license.licensePageLink')
-    }}</a></b-alert
+    <a
+      href="#/settings/license"
+      :data-test-id="testId('licenseExpiryAlert-link-license')"
+      >{{ $t('license.licensePageLink') }}</a
+    ></b-alert
   >
 </template>
 
 <script>
 import { parseLicenseAlertDays } from '@/utilities/LicenseAlert';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 export default {
   name: 'LicenseExpiryAlert',
+  mixins: [DataTestIdMixin],
   props: {
     licenseName: {
       type: String,

@@ -1,186 +1,367 @@
 <!-- EmmcRedirection.vue -->
 <template>
-  <b-container fluid>
-    <page-section :section-title="$t('pageVirtualMedia.eMMC.title')">
-      <b-row>
+  <div
+    :class="{ 'virtualmedia-section-card': showHeader }"
+    data-test-id="emmcRedirection-section-emmc"
+  >
+    <div
+      v-if="showHeader"
+      class="virtualmedia-section-card-header"
+      data-test-id="emmcRedirection-header-emmc"
+    >
+      <icon-chip class="header-icon" />
+      <span
+        class="virtualmedia-section-card-header-title"
+        data-test-id="emmcRedirection-title-emmc"
+      >
+        {{ $t('pageVirtualMedia.eMMC.title') }}
+      </span>
+    </div>
+    <div class="virtualmedia-section-card-content">
+      <b-row class="emmc-row">
         <!-- Memory Usage Table -->
-        <b-col sm="6" xl="4">
-          <b-card no-body class="h-100">
-            <b-card-header>
-              <h3>{{ $t('pageVirtualMedia.eMMC.memoryUsage') }}</h3>
-            </b-card-header>
-            <b-card-body>
-              <div v-if="loading" class="text-center p-3">
-                <b-spinner small></b-spinner>
-                <div>{{ $t('pageVirtualMedia.eMMC.loadingMemoryData') }}</div>
+        <b-col sm="6" xl="4" class="d-flex flex-column">
+          <div
+            class="emmc-panel"
+            data-test-id="emmcRedirection-card-memoryUsage"
+          >
+            <!-- <b-card no-body class="h-100 emmc-memory-card"> -->
+            <b-card-header class="emmc-card-header">
+              <div class="header-content">
+                <icon-chip class="header-icon" />
+                <h3
+                  class="header-title"
+                  data-test-id="emmcRedirection-title-memoryUsage"
+                >
+                  {{ $t('pageVirtualMedia.eMMC.memoryUsage') }}
+                </h3>
               </div>
-              <b-table-simple v-else-if="memoryData" bordered>
-                <b-tbody>
-                  <b-tr>
-                    <b-td class="font-weight-bold">{{
-                      $t('pageVirtualMedia.eMMC.totalSize')
-                    }}</b-td>
-                    <b-td
-                      >{{ memoryData.Total }}
-                      {{ memoryData.TotalUnit || 'Mb' }}</b-td
+            </b-card-header>
+            <b-card-body class="emmc-card-body">
+              <div v-if="loading" class="loading-state">
+                <b-spinner
+                  small
+                  class="loading-spinner"
+                  data-test-id="emmcRedirection-spinner-loadingMemoryData"
+                ></b-spinner>
+                <div
+                  class="loading-text"
+                  data-test-id="emmcRedirection-text-loadingMemoryData"
+                >
+                  {{ $t('pageVirtualMedia.eMMC.loadingMemoryData') }}
+                </div>
+              </div>
+              <div v-else-if="memoryData" class="memory-data-container">
+                <b-table-simple
+                  bordered
+                  class="memory-table"
+                  data-test-id="emmcRedirection-table-memory"
+                >
+                  <colgroup>
+                    <col class="memory-label-column" />
+                    <col class="memory-value-column" />
+                  </colgroup>
+                  <b-tbody>
+                    <b-tr class="memory-row">
+                      <b-td
+                        class="memory-label"
+                        data-test-id="emmcRedirection-label-totalSize"
+                        >{{ $t('pageVirtualMedia.eMMC.totalSize') }}</b-td
+                      >
+                      <b-td
+                        class="memory-value"
+                        data-test-id="emmcRedirection-value-totalSize"
+                        >{{ memoryData.Total }}
+                        {{ memoryData.TotalUnit || 'Mb' }}</b-td
+                      >
+                    </b-tr>
+                    <b-tr class="memory-row">
+                      <b-td
+                        class="memory-label"
+                        data-test-id="emmcRedirection-label-usedSize"
+                        >{{ $t('pageVirtualMedia.eMMC.usedSize') }}</b-td
+                      >
+                      <b-td
+                        class="memory-value"
+                        data-test-id="emmcRedirection-value-usedSize"
+                        >{{ memoryData.Used }}
+                        {{ memoryData.UsedUnit || 'Mb' }}</b-td
+                      >
+                    </b-tr>
+                    <b-tr class="memory-row">
+                      <b-td
+                        class="memory-label"
+                        data-test-id="emmcRedirection-label-freeSize"
+                        >{{ $t('pageVirtualMedia.eMMC.freeSize') }}</b-td
+                      >
+                      <b-td
+                        class="memory-value"
+                        data-test-id="emmcRedirection-value-freeSize"
+                        >{{ memoryData.Free }}
+                        {{ memoryData.FreeUnit || 'Mb' }}</b-td
+                      >
+                    </b-tr>
+                    <b-tr
+                      v-if="redirectionImage"
+                      class="memory-row active-image-row"
                     >
-                  </b-tr>
-                  <b-tr>
-                    <b-td class="font-weight-bold">{{
-                      $t('pageVirtualMedia.eMMC.usedSize')
-                    }}</b-td>
-                    <b-td
-                      >{{ memoryData.Used }}
-                      {{ memoryData.UsedUnit || 'Mb' }}</b-td
-                    >
-                  </b-tr>
-                  <b-tr>
-                    <b-td class="font-weight-bold">{{
-                      $t('pageVirtualMedia.eMMC.freeSize')
-                    }}</b-td>
-                    <b-td
-                      >{{ memoryData.Free }}
-                      {{ memoryData.FreeUnit || 'Mb' }}</b-td
-                    >
-                  </b-tr>
-                  <b-tr v-if="redirectionImage">
-                    <b-td class="font-weight-bold">{{
-                      $t('pageVirtualMedia.eMMC.activeRedirectionImage')
-                    }}</b-td>
-                    <b-td>{{ redirectionImage }}</b-td>
-                  </b-tr>
-                </b-tbody>
-              </b-table-simple>
-              <b-alert v-else show variant="danger">{{
-                $t('pageVirtualMedia.eMMC.unableToLoadMemory')
-              }}</b-alert>
+                      <b-td
+                        class="memory-label"
+                        data-test-id="emmcRedirection-label-activeRedirectionImage"
+                        >{{
+                          $t('pageVirtualMedia.eMMC.activeRedirectionImage')
+                        }}</b-td
+                      >
+                      <b-td
+                        class="memory-value active-image"
+                        data-test-id="emmcRedirection-value-activeRedirectionImage"
+                        >{{ redirectionImage }}</b-td
+                      >
+                    </b-tr>
+                  </b-tbody>
+                </b-table-simple>
+              </div>
+              <b-alert
+                v-else
+                show
+                variant="danger"
+                class="memory-error"
+                data-test-id="emmcRedirection-banner-unableToLoadMemory"
+                >{{ $t('pageVirtualMedia.eMMC.unableToLoadMemory') }}</b-alert
+              >
             </b-card-body>
-          </b-card>
+          </div>
         </b-col>
 
         <!-- Image Selection and Actions -->
-        <b-col sm="12" xl="8">
-          <b-form @submit.prevent>
-            <b-form-group :label="$t('pageVirtualMedia.eMMC.selectImage')">
-              <div class="emmc-controls-container">
-                <div class="emmc-select-container">
-                  <b-form-select
-                    v-if="imageOptions.length > 0"
-                    v-model="selectedImage"
-                    :options="imageOptions"
-                    :state="selectedImage ? true : null"
-                    size="sm"
-                    class="emmc-select"
-                    data-test-id="emmc-select-image"
-                    @change="handleImageSelect"
-                  ></b-form-select>
-                </div>
-                <div class="emmc-upload-container">
-                  <div
-                    v-if="isUploadInProgress"
-                    class="emmc-upload-overlay"
-                  ></div>
-                  <b-form-file
-                    v-model="uploadFile"
-                    :state="fileValidationState"
-                    :placeholder="$t('pageVirtualMedia.eMMC.choosePlaceholder')"
-                    :browse-text="$t('global.action.browse')"
-                    accept=".iso,.img, .nrg,.ima"
-                    :disabled="isUploadInProgress"
-                    size="sm"
-                    class="emmc-file-input"
-                    data-test-id="emmc-input-file"
-                    @input="handleFileSelect"
-                  ></b-form-file>
-                  <b-button
-                    variant="primary"
-                    size="sm"
-                    class="emmc-upload-btn"
-                    :disabled="
-                      !uploadFile ||
-                      fileError ||
-                      isUploadInProgress ||
-                      isButtonDisabled
-                    "
-                    @click="handleUploadSubmit"
-                  >
-                    <template v-if="isUploadInProgress">
-                      <b-spinner small class="mr-1"></b-spinner>
-                      {{ $t('pageVirtualMedia.eMMC.uploading') }}
-                    </template>
-                    <template v-else>
-                      <icon-upload class="mr-1" />
-                      {{ $t('global.action.upload') }}
-                    </template>
-                  </b-button>
-                </div>
-              </div>
-            </b-form-group>
-          </b-form>
-
-          <!-- Image List Table -->
-          <b-table
-            v-if="imageOptions.length > 0"
-            :items="tableItems"
-            :fields="fields"
-            striped
-            hover
-            responsive
-            class="mb-0"
+        <b-col sm="12" xl="8" class="d-flex flex-column">
+          <div
+            class="emmc-panel"
+            data-test-id="emmcRedirection-card-imageManagement"
           >
-            <template #cell(actions)="{ item }">
-              <div class="d-flex flex-wrap gap-2">
-                <b-button
-                  variant="primary"
-                  size="sm"
-                  class="mb-2 mb-sm-0 me-2"
-                  :disabled="isAnyRedirectionActive || isButtonDisabled"
-                  :title="
-                    isAnyRedirectionActive
-                      ? $t('pageVirtualMedia.eMMC.stopActiveRedirection')
-                      : ''
-                  "
-                  @click="handleStart(item)"
+            <!-- <b-card no-body class="emmc-controls-card"> -->
+            <b-card-header class="emmc-card-header">
+              <div class="header-content">
+                <icon-folder class="header-icon" />
+                <h3
+                  class="header-title"
+                  data-test-id="emmcRedirection-title-imageManagement"
                 >
-                  <icon-start class="mr-1" />
-                  {{ $t('global.action.start') }}
-                </b-button>
-                <b-button
-                  variant="secondary"
-                  size="sm"
-                  class="mb-2 mb-sm-0 me-2"
-                  :disabled="!item.isActive || isButtonDisabled"
-                  @click="handleStop(item)"
-                >
-                  <icon-stop class="mr-1" />
-                  {{ $t('global.action.stop') }}
-                </b-button>
-                <b-button
-                  variant="danger"
-                  size="sm"
-                  class="mb-2 mb-sm-0"
-                  :disabled="item.isActive || isButtonDisabled"
-                  @click="handleDelete(item)"
-                >
-                  <icon-delete class="mr-1" />
-                  {{ $t('global.action.delete') }}
-                </b-button>
+                  {{ $t('pageVirtualMedia.eMMC.imageManagement') }}
+                </h3>
               </div>
-            </template>
-          </b-table>
+            </b-card-header>
+            <b-card-body class="emmc-card-body">
+              <div class="emmc-table-container">
+                <div class="table-header">
+                  <h5
+                    class="table-title"
+                    data-test-id="emmcRedirection-title-imageList"
+                  >
+                    {{ $t('pageVirtualMedia.eMMC.imageList') }}
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="$t('pageVirtualMedia.selectImage')"
+                      class="card-header-help-icon"
+                      font-scale="0.9"
+                      data-test-id="emmcRedirection-icon-imageListHelp"
+                    />
+                  </h5>
+                  <div class="table-upload-controls">
+                    <b-form-file
+                      v-if="!uploadFile"
+                      :key="fileInputKey"
+                      v-model="uploadFile"
+                      :state="fileValidationState"
+                      :placeholder="
+                        $t('pageVirtualMedia.eMMC.choosePlaceholder')
+                      "
+                      :browse-text="$t('global.action.browse')"
+                      accept=".iso,.img,.nrg,.ima"
+                      :disabled="isUploadInProgress"
+                      size="sm"
+                      class="emmc-file-input"
+                      data-test-id="emmc-input-file"
+                      @input="handleFileSelect"
+                    ></b-form-file>
+                    <div v-else class="selected-file-display">
+                      <div class="file-info">
+                        <icon-document class="file-icon" />
+                        <span
+                          class="file-name"
+                          data-test-id="emmcRedirection-value-uploadFileName"
+                          >{{ uploadFile.name }}</span
+                        >
+                        <b-button
+                          variant="link"
+                          class="clear-file-btn"
+                          :disabled="isUploadInProgress || isButtonDisabled"
+                          :title="$t('global.fileUpload.clearSelectedFile')"
+                          data-test-id="emmcRedirection-button-clearUploadFile"
+                          @click="clearUploadFile"
+                        >
+                          <icon-close />
+                        </b-button>
+                      </div>
+                    </div>
+                    <b-button
+                      v-if="uploadFile"
+                      data-test-id="emmcRedirection-button-handleUploadSubmit"
+                      variant="primary"
+                      size="sm"
+                      class="emmc-upload-btn"
+                      :disabled="
+                        fileError || isUploadInProgress || isButtonDisabled
+                      "
+                      @click="handleUploadSubmit"
+                    >
+                      <b-spinner
+                        v-if="isUploadInProgress"
+                        small
+                        class="btn-spinner"
+                      ></b-spinner>
+                      <icon-upload v-else class="btn-icon" />
+                      {{
+                        isUploadInProgress
+                          ? $t('pageVirtualMedia.eMMC.uploading')
+                          : $t('global.action.upload')
+                      }}
+                    </b-button>
+                  </div>
+                </div>
+                <b-table
+                  :items="tableItems"
+                  :fields="fields"
+                  hover
+                  responsive
+                  sticky-header="320px"
+                  class="emmc-table"
+                  data-test-id="emmcRedirection-table-images"
+                >
+                  <template #head(imageName)="data">
+                    <div
+                      class="table-header-cell"
+                      data-test-id="emmcRedirection-header-imageName"
+                    >
+                      <!-- <icon-document class="table-header-icon" /> -->
+                      {{ data.label }}
+                    </div>
+                  </template>
+                  <template #head(imageSize)="data">
+                    <div
+                      class="table-header-cell"
+                      data-test-id="emmcRedirection-header-imageSize"
+                    >
+                      <!-- <icon-folder class="table-header-icon" /> -->
+                      {{ data.label }}
+                    </div>
+                  </template>
+                  <template #head(status)="data">
+                    <div
+                      class="table-header-cell"
+                      data-test-id="emmcRedirection-header-status"
+                    >
+                      {{ data.label }}
+                    </div>
+                  </template>
+                  <template #head(actions)="data">
+                    <div
+                      class="table-header-cell"
+                      data-test-id="emmcRedirection-header-actions"
+                    >
+                      <!-- <icon-settings class="table-header-icon" /> -->
+                      {{ data.label }}
+                    </div>
+                  </template>
+                  <template #cell(imageName)="{ item, index }">
+                    <div class="image-name-cell">
+                      <!-- <icon-document class="cell-icon" /> -->
+                      <span
+                        class="image-name"
+                        :data-test-id="`emmcRedirection-cell-imageName-${index}`"
+                        >{{ item.imageName }}</span
+                      >
+                    </div>
+                  </template>
+                  <template #cell(imageSize)="{ item, index }">
+                    <div class="image-size-cell">
+                      <span
+                        class="size-value"
+                        :data-test-id="`emmcRedirection-cell-imageSize-${index}`"
+                        >{{ item.imageSize }}</span
+                      >
+                    </div>
+                  </template>
+                  <template #cell(status)="{ item, index }">
+                    <span
+                      class="status-badge"
+                      :class="item.isActive ? 'active-badge' : 'inactive-badge'"
+                      :data-test-id="`emmcRedirection-status-image-${index}`"
+                    >
+                      {{ item.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                  </template>
+                  <template #cell(actions)="{ item, index }">
+                    <div class="action-buttons">
+                      <b-button
+                        :data-test-id="`emmcRedirection-button-handleStart-${index}`"
+                        variant="outline-success"
+                        size="sm"
+                        class="action-btn start-btn"
+                        :disabled="isAnyRedirectionActive || isButtonDisabled"
+                        :title="
+                          isAnyRedirectionActive
+                            ? $t('pageVirtualMedia.eMMC.stopActiveRedirection')
+                            : $t('global.action.start')
+                        "
+                        @click="handleStart(item)"
+                      >
+                        <icon-start />
+                      </b-button>
+                      <b-button
+                        :data-test-id="`emmcRedirection-button-handleStop-${index}`"
+                        variant="outline-warning"
+                        size="sm"
+                        class="action-btn stop-btn"
+                        :disabled="!item.isActive || isButtonDisabled"
+                        :title="$t('global.action.stop')"
+                        @click="handleStop(item)"
+                      >
+                        <icon-stop />
+                      </b-button>
+                      <b-button
+                        :data-test-id="`emmcRedirection-button-handleDelete-${index}`"
+                        variant="outline-danger"
+                        size="sm"
+                        class="action-btn delete-btn"
+                        :disabled="item.isActive || isButtonDisabled"
+                        :title="$t('global.action.delete')"
+                        @click="handleDelete(item)"
+                      >
+                        <icon-delete />
+                      </b-button>
+                    </div>
+                  </template>
+                </b-table>
+              </div>
+            </b-card-body>
+          </div>
         </b-col>
       </b-row>
-    </page-section>
-
-    <!-- Upload Image Modal -->
+    </div>
 
     <!-- Redirection Modal -->
     <b-modal
       id="modal-redirect"
       :title="$t('pageVirtualMedia.eMMC.startRedirection')"
+      data-test-id="emmcRedirection-modal-redirect"
       @ok="startRedirection"
     >
-      <b-form-group :label="$t('pageVirtualMedia.eMMC.writeProtected')">
+      <b-form-group
+        :label="$t('pageVirtualMedia.eMMC.writeProtected')"
+        data-test-id="emmcRedirection-group-writeProtected"
+      >
         <b-form-checkbox
           v-model="writeProtected"
           data-test-id="emmc-checkbox-writeProtected"
@@ -189,16 +370,21 @@
         </b-form-checkbox>
       </b-form-group>
     </b-modal>
-  </b-container>
+  </div>
 </template>
 
 <script>
-import PageSection from '@/components/Global/PageSection';
+// PageSection replaced by virtualmedia-section-card header
+// import PageSection from '@/components/Global/PageSection';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import IconUpload from '@carbon/icons-vue/es/upload/20';
 import IconStart from '@carbon/icons-vue/es/run/20';
 import IconStop from '@carbon/icons-vue/es/stop/20';
 import IconDelete from '@carbon/icons-vue/es/trash-can/20';
+import IconChip from '@carbon/icons-vue/es/chip/20';
+import IconFolder from '@carbon/icons-vue/es/folder/20';
+import IconDocument from '@carbon/icons-vue/es/document/20';
+import IconClose from '@carbon/icons-vue/es/close/20';
 import {
   BSpinner,
   BTable,
@@ -207,15 +393,13 @@ import {
   BTd,
   BTbody,
   BButton,
-  BContainer,
+  // BContainer, // replaced by virtualmedia-section-card div
   BRow,
   BCol,
-  BCard,
+  // BCard,
   BCardHeader,
   BCardBody,
-  BForm,
   BFormGroup,
-  BFormSelect,
   BFormFile,
   BFormCheckbox,
   BModal,
@@ -224,10 +408,16 @@ import {
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 
+const normalizeImageName = (imageReference) => {
+  if (!imageReference) return '';
+  const imageName = decodeURIComponent(String(imageReference).split('/').pop());
+  return imageName.replace(/\.(iso|img|nrg|ima)$/i, '');
+};
+
 export default {
   name: 'EmmcRedirection',
   components: {
-    PageSection,
+    // PageSection,
     BSpinner,
     BTable,
     BTableSimple,
@@ -235,15 +425,13 @@ export default {
     BTd,
     BTbody,
     BButton,
-    BContainer,
+    // BContainer no longer used as root
     BRow,
     BCol,
-    BCard,
+    // BCard,
     BCardHeader,
     BCardBody,
-    BForm,
     BFormGroup,
-    BFormSelect,
     BFormFile,
     BFormCheckbox,
     BModal,
@@ -252,12 +440,24 @@ export default {
     IconStart,
     IconStop,
     IconDelete,
+    IconChip,
+    IconFolder,
+    IconDocument,
+    IconClose,
   },
   mixins: [BVToastMixin],
   props: {
+    showHeader: {
+      type: Boolean,
+      default: true,
+    },
     virtualMediaServiceEnabledAccess: {
       required: true,
       type: Boolean,
+    },
+    showHelp: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {
@@ -265,9 +465,9 @@ export default {
       loading: true,
       uploading: false,
       memoryData: null,
-      redirectionImage: '',
       selectedImage: '',
       uploadFile: null,
+      fileInputKey: 0,
       fileError: false,
       writeProtected: true,
       fields: [
@@ -280,20 +480,36 @@ export default {
           label: this.$t('pageVirtualMedia.eMMC.imageSize'),
         },
         {
+          key: 'status',
+          label: this.$t('pageVirtualMedia.eMMC.status'),
+        },
+        {
           key: 'actions',
           label: this.$t('global.action.actions'),
         },
       ],
-      tableItems: [],
+      images: [],
       imageOptions: [],
     };
   },
   computed: {
+    ...mapGetters('virtualMedia', ['localMediaRedirection']),
+    redirectionImage() {
+      return this.localMediaRedirection.medium.toLowerCase() === 'emmc'
+        ? this.localMediaRedirection.image
+        : '';
+    },
+    tableItems() {
+      return this.images.map((image) => ({
+        ...image,
+        isActive:
+          Boolean(this.redirectionImage) &&
+          normalizeImageName(image.imageName) ===
+            normalizeImageName(this.redirectionImage),
+      }));
+    },
     isAnyRedirectionActive() {
-      return (
-        Boolean(this.redirectionImage) ||
-        this.tableItems.some((item) => item.isActive)
-      );
+      return Boolean(this.localMediaRedirection.image);
     },
     isUploadInProgress() {
       return (
@@ -323,7 +539,6 @@ export default {
     async getMemoryData() {
       this.loading = true;
       this.memoryData = null;
-      this.redirectionImage = '';
       try {
         const response = await this.$store.dispatch(
           'virtualMedia/getEmmcMemoryData',
@@ -332,9 +547,6 @@ export default {
         if (response) {
           if (response.Memory) {
             this.memoryData = response.Memory;
-          }
-          if (response.RedirectionImage) {
-            this.redirectionImage = response.RedirectionImage;
           }
         } else {
           console.error('Memory data not found in response:', response);
@@ -358,7 +570,7 @@ export default {
         const response = await this.$store.dispatch(
           'virtualMedia/getLocalMediaList',
         );
-        this.imageOptions = response.Members.map((member) => {
+        const allImageOptions = response.Members.map((member) => {
           const name = member['@odata.id'].split('/').pop();
           return {
             value: member['@odata.id'],
@@ -366,19 +578,38 @@ export default {
           };
         }).sort((a, b) => a.text.localeCompare(b.text));
 
-        if (this.imageOptions.length > 0) {
-          if (
-            this.redirectionImage &&
-            this.imageOptions.some((opt) => opt.text === this.redirectionImage)
-          ) {
-            const option = this.imageOptions.find(
-              (opt) => opt.text === this.redirectionImage,
-            );
-            this.selectedImage = option.value;
-          } else {
-            this.selectedImage = this.imageOptions[0].value;
-          }
-          await this.handleImageSelect(this.selectedImage);
+        if (allImageOptions.length > 0) {
+          const redirectionImageName = normalizeImageName(
+            this.redirectionImage,
+          );
+          const redirectionOption = allImageOptions.find(
+            (option) =>
+              normalizeImageName(option.text) === redirectionImageName ||
+              normalizeImageName(option.value) === redirectionImageName,
+          );
+
+          this.imageOptions = allImageOptions;
+          this.selectedImage = redirectionOption
+            ? redirectionOption.value
+            : this.imageOptions[0].value;
+          this.images = await Promise.all(
+            allImageOptions.map(async (option) => {
+              const imageName = option.value.split('/').pop();
+              const image = await this.$store.dispatch(
+                'virtualMedia/getImageDetails',
+                imageName,
+              );
+              return {
+                imageName: image.ImageName,
+                imageSize: `${image.Size} ${image.Unit}`,
+                odataId: image['@odata.id'],
+              };
+            }),
+          );
+        } else {
+          this.imageOptions = [];
+          this.selectedImage = '';
+          this.images = [];
         }
       } catch (error) {
         if (this.virtualMediaServiceEnabledAccess) {
@@ -394,13 +625,10 @@ export default {
           'virtualMedia/getImageDetails',
           imageName,
         );
-        this.tableItems = [
+        this.images = [
           {
             imageName: response.ImageName,
             imageSize: `${response.Size} ${response.Unit}`,
-            isActive:
-              response.RedirectionEnabled ||
-              response.ImageName === this.redirectionImage,
             odataId: response['@odata.id'],
           },
         ];
@@ -408,7 +636,7 @@ export default {
         this.errorToast(
           this.$t('pageVirtualMedia.eMMC.errorLoadingImageDetails'),
         );
-        this.tableItems = [];
+        this.images = [];
       }
     },
     handleFileSelect(file) {
@@ -477,12 +705,17 @@ export default {
         this.uploading =
           this.$store.getters['virtualMedia/localMediaUploadInProgress'];
         this.$bvModal.hide('modal-upload');
-        this.uploadFile = null;
+        this.clearUploadFile();
       }
     },
     resetForm() {
-      this.uploadFile = null;
+      this.clearUploadFile();
       this.uploading = false;
+    },
+    clearUploadFile() {
+      this.uploadFile = null;
+      this.fileError = false;
+      this.fileInputKey += 1;
     },
     handleStart(item) {
       const [sizeValue, sizeUnit = ''] = String(item.imageSize).split(/\s+/);
@@ -508,12 +741,6 @@ export default {
           writeProtected: this.writeProtected,
         });
         this.successToast(this.$t('pageVirtualMedia.eMMC.redirectionStarted'));
-        const idx = this.tableItems.findIndex(
-          (item) => item.odataId === this.selectedImage,
-        );
-        if (idx > -1) {
-          this.$set(this.tableItems[idx], 'isActive', true);
-        }
         await this.getMemoryData();
       } catch (error) {
         this.errorToast(
@@ -521,7 +748,7 @@ export default {
         );
       }
     },
-    async handleStop(item) {
+    async handleStop() {
       try {
         if (
           await this.$bvModal.msgBoxConfirm(
@@ -532,12 +759,6 @@ export default {
           this.successToast(
             this.$t('pageVirtualMedia.eMMC.redirectionStopped'),
           );
-          const idx = this.tableItems.findIndex(
-            (i) => i.imageName === item.imageName,
-          );
-          if (idx > -1) {
-            this.$set(this.tableItems[idx], 'isActive', false);
-          }
           await this.getMemoryData();
         }
       } catch (error) {
@@ -568,94 +789,7 @@ export default {
 };
 </script>
 
-<style scoped>
-.card {
-  height: 100%;
-}
-
-.file-upload-wrapper {
-  position: relative;
-  width: 100%;
-}
-
-.custom-file {
-  position: relative;
-  width: 100%;
-}
-
-.custom-file-input {
-  position: relative;
-}
-
-/* Override Bootstrap Vue's custom file input styles */
-.custom-file-input ~ .custom-file-label {
-  border-color: var(--danger) !important;
-}
-
-.custom-file-input.is-valid ~ .custom-file-label {
-  border-color: var(--border-color);
-}
-
-.custom-file-input:focus ~ .custom-file-label {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-}
-
-.custom-file-input.is-invalid ~ .custom-file-label {
-  border-color: var(--danger);
-}
-
-.emmc-controls-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-}
-
-.emmc-select-container {
-  min-width: 180px;
-  max-width: 180px;
-}
-
-.emmc-select {
-  width: 100%;
-}
-
-.emmc-upload-container {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.emmc-file-input {
-  width: 180px !important;
-}
-
-.emmc-file-input + .custom-file-label {
-  width: 180px !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.emmc-upload-btn {
-  margin-left: 0.5rem;
-  white-space: nowrap;
-}
-
-.custom-file-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  height: 31px;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-.custom-file-label::after {
-  height: 29px;
-  padding: 0.25rem 0.5rem;
-  line-height: 1.5;
-}
+<style lang="scss" scoped>
+@import '@/assets/styles/_obmc-custom.scss';
+@import './VirtualMedia.scss';
 </style>

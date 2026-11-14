@@ -1,6 +1,6 @@
 <template>
   <div>
-    <page-section>
+    <page-section data-test-id="advancedLogSettings-section-remoteLog">
       <b-row>
         <b-col xl="6">
           <b-row>
@@ -8,6 +8,7 @@
               <b-form-group
                 :label="$t('advancedLogSettings.remotelogserver')"
                 label-for="remotelogserver"
+                data-test-id="advancedLogSettings-group-remotelogserver"
               >
                 <b-form-input
                   id="remotelogserver"
@@ -16,9 +17,11 @@
                   type="text"
                   :disabled="isButtonDisable"
                   data-test-id="advancedLogSettings-remotelogserver"
-                  @input="$v.remoteLog.remotelogserver.$touch()"
                 />
-                <b-form-invalid-feedback role="alert">
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="advancedLogSettings-text-remotelogserverInvalid"
+                >
                   <template v-if="!$v.remoteLog.remotelogserver.required">
                     {{ $t('global.form.fieldRequired') }}
                   </template>
@@ -37,6 +40,7 @@
               <b-form-group
                 :label="$t('advancedLogSettings.remoteserverport')"
                 label-for="remoteserverport"
+                data-test-id="advancedLogSettings-group-remoteserverport"
               >
                 <b-form-input
                   id="remoteserverport"
@@ -45,9 +49,11 @@
                   type="text"
                   :disabled="isButtonDisable"
                   data-test-id="advancedLogSettings-remoteserverport"
-                  @input="$v.remoteLog.remoteserverport.$touch()"
                 />
-                <b-form-invalid-feedback role="alert">
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="advancedLogSettings-text-remoteserverportInvalid"
+                >
                   <template v-if="!$v.remoteLog.remoteserverport.required">
                     {{ $t('global.form.fieldRequired') }}
                   </template>
@@ -73,6 +79,7 @@
               <b-form-group
                 :label="$t('advancedLogSettings.portType')"
                 label-for="portType"
+                data-test-id="advancedLogSettings-group-portType"
               >
                 <b-form-radio-group
                   v-model="remoteLog.portType"
@@ -105,13 +112,18 @@
           <div
             v-if="remoteLog.portType == 'TCP'"
             class="form-background p-3 mt-3"
+            data-test-id="advancedLogSettings-section-tcpCertificates"
           >
             <b-row>
               <b-col sm="4">
                 <b-form-group
                   :label="$t('advancedLogSettings.caCertificateFile')"
+                  data-test-id="advancedLogSettings-group-caCertificateFile"
                 >
-                  <span v-if="advancedLogCacertModifiedDate">
+                  <span
+                    v-if="advancedLogCacertModifiedDate"
+                    data-test-id="advancedLogSettings-value-cacertModifiedDate"
+                  >
                     Last Modified Date:
                     {{ advancedLogCacertModifiedDate | formatDate }}
                     {{ advancedLogCacertModifiedDate | formatTime }}
@@ -137,8 +149,12 @@
               <b-col sm="4">
                 <b-form-group
                   :label="$t('advancedLogSettings.certificatefile')"
+                  data-test-id="advancedLogSettings-group-certificatefile"
                 >
-                  <span v-if="advancedLogServerCRTModifiedDate">
+                  <span
+                    v-if="advancedLogServerCRTModifiedDate"
+                    data-test-id="advancedLogSettings-value-serverCRTModifiedDate"
+                  >
                     Last Modified Date:
                     {{ advancedLogServerCRTModifiedDate | formatDate }}
                     {{ advancedLogServerCRTModifiedDate | formatTime }}
@@ -162,8 +178,14 @@
                 </b-form-group>
               </b-col>
               <b-col sm="4">
-                <b-form-group :label="$t('advancedLogSettings.privateKey')">
-                  <span v-if="advancedLogServerKeyModifiedDate">
+                <b-form-group
+                  :label="$t('advancedLogSettings.privateKey')"
+                  data-test-id="advancedLogSettings-group-privateKey"
+                >
+                  <span
+                    v-if="advancedLogServerKeyModifiedDate"
+                    data-test-id="advancedLogSettings-value-serverKeyModifiedDate"
+                  >
                     Last Modified Date:
                     {{ advancedLogServerKeyModifiedDate | formatDate }}
                     {{ advancedLogServerKeyModifiedDate | formatTime }}
@@ -345,6 +367,7 @@ export default {
 
       this.fileUploadTCP = [];
       this.fileUploaddetails = {};
+      this.$v.$reset();
 
       this.advancedLogCacertModifiedDate = advancedLogsDataInfo.IsCACERTExist
         ? new Date(advancedLogsDataInfo.SyslogCACERTModifiedDate)

@@ -1,0 +1,345 @@
+// FRU.scss - Exact pattern from Certificates.scss
+
+$user-management-primary: #416F89; // Same color as Certificates
+$gradient-user-management: linear-gradient(135deg, $user-management-primary 0%, darken($user-management-primary, 15%) 100%);
+$gradient-user-management-hover: linear-gradient(135deg, lighten($user-management-primary, 5%) 0%, darken($user-management-primary, 10%) 100%);
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  .page-subtitle {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin: 0;
+      line-height: 1.4;
+    }
+   h1 {
+     font-size: 1.2rem !important;
+     font-weight: 700 !important;
+     margin: 0 !important;
+     color: #fff !important;
+     line-height: 1.2;
+    }
+}
+
+.header-title-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.1rem;
+}
+
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.table-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+
+.page-title[data-v-fc23e9a6] {
+  margin-bottom: 0 !important;
+}
+
+.cert-header.card {
+  display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+}
+
+// Device Selection Section - Now integrated into table header
+
+.cert-table.card {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(60, 60, 60, 0.08);
+  padding: 0;
+  margin-bottom: 2rem;
+  border: none;
+
+  .table-header {
+    padding: 1.5rem 2rem 1rem 2rem;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+
+    .header-left-content {
+      display: flex;
+      align-items: center;
+
+      .table-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #fff;
+        margin: 0;
+      }
+    }
+
+    .table-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+
+      svg {
+        color: $user-management-primary;
+      }
+    }
+
+    .fru-device-selector {
+      min-width: 280px;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 0.5rem;
+
+      .device-selector-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0;
+        text-align: right;
+      }
+
+      .device-selector-select {
+        width: 100%;
+        min-width: 250px;
+      }
+
+      .form-group {
+        margin-bottom: 0;
+        
+        label {
+          font-size: 0.85rem;
+          font-weight: 600;
+          margin-bottom: 0.1rem;
+          color: #29405a;
+        }
+
+        .label-row {
+          display: inline-flex;
+          align-items: center;
+        }
+      }
+
+      .device-selector-label {
+        white-space: nowrap;
+        color: #fff;
+        margin-bottom: 0;
+      }
+
+      .device-selector-select {
+        min-width: 220px;
+      }
+    }
+
+      .custom-select {
+        font-size: 0.9rem !important;
+        border-radius: 8px !important;
+        border: 1px solid #bfcad6 !important;
+        box-shadow: 0 2px 8px rgba(60, 60, 60, 0.08) !important;
+        padding: 0.4rem 0.8rem !important;
+        margin-bottom: 0 !important;
+        background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5'%3E%3Cpath fill='%233f3f3f' d='M2 0L0 2h4zm0 5L0 3h4z'/%3E%3C/svg%3E") right 0.75rem center / 8px 10px no-repeat rgb(255, 255, 255);
+        transition: all 0.2s ease;
+
+        &:focus {
+          border-color: $user-management-primary;
+          box-shadow: 0 0 0 0.2rem rgba(65, 111, 137, 0.25);
+        }
+
+        &:hover {
+          border-color: darken(#bfcad6, 10%);
+        }
+      }
+    }
+  }
+
+  .certificates-table {
+    margin-bottom: 0;
+
+    .table-row-expand {
+      width: 48px;
+      text-align: center;
+    }
+
+    .btn-icon-only {
+      color: $user-management-primary;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: rgba(65, 111, 137, 0.1);
+        color: darken($user-management-primary, 10%);
+      }
+
+      &:focus {
+        box-shadow: 0 0 0 3px rgba(65, 111, 137, 0.2);
+      }
+    }
+
+    thead th {
+      background-color: #f8fafc;
+      border-bottom: 2px solid #e5e7eb;
+      color: #374151;
+      font-weight: 600;
+      padding: 1rem 1.5rem;
+      border-top: none;
+    }
+
+    tbody tr {
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: #f9fafb;
+      }
+
+      td {
+        padding: 1rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f3f4f6;
+      }
+    }
+
+    .table-row-details {
+      background-color: #f8fafc;
+      border-top: 1px solid #e5e7eb;
+
+      .container-fluid {
+        padding: 1.5rem;
+      }
+
+      dl {
+        margin-bottom: 1rem;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.5rem 1.5rem;
+        align-items: baseline;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+
+        dt {
+          font-weight: 600;
+          color: #416f89;
+          margin-bottom: 0.2rem;
+        }
+
+        dd {
+          margin-bottom: 0.5rem;
+          color: #333333;
+          word-break: break-word;
+
+          &.mb-2 {
+            margin-bottom: 0.5rem;
+          }
+        }
+      }
+    }
+  }
+
+// Responsive Design
+@media (max-width: 768px) {
+  .fru-container {
+    padding-top: 1rem;
+  }
+
+  .cert-header.card {
+    padding: 1rem 1.25rem;
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+    border-radius: 8px;
+  }
+
+  .cert-table.card {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+    border-radius: 8px;
+
+    .table-header {
+      padding: 1rem;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+
+      .header-left-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        width: 100%;
+      }
+
+      .fru-device-selector {
+        min-width: 100%;
+        width: 100%;
+      }
+    }
+
+    .table-header {
+      padding: 1rem;
+    }
+
+    .certificates-table {
+      font-size: 0.9rem;
+
+      thead th,
+      tbody td {
+        padding: 0.75rem 1rem;
+      }
+
+      .table-row-details .container-fluid {
+        padding: 1rem;
+      }
+
+      .table-row-details dl {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+
+        dt {
+          margin-top: 0.75rem;
+          
+          &:first-child {
+            margin-top: 0;
+          }
+        }
+      }
+    }
+  }
+}
