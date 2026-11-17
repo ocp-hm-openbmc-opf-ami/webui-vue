@@ -300,6 +300,7 @@
                           </b-form-datepicker>
                         </div>
                         <b-form-invalid-feedback
+                          :state="getValidationState($v.form.manual.date)"
                           role="alert"
                           data-test-id="dateTime-text-manualDateInvalid"
                         >
