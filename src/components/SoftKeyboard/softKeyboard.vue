@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="mb-2 mt-2 ml-2">
+    <div class="mb-2 ml-2">
       <b-dropdown
         data-test-id="softKeyboard-dropdown-dropdown1"
         variant="primary"
