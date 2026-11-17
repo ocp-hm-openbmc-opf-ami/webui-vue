@@ -220,12 +220,18 @@ const PoliciesStore = {
         })
         .catch((error) => console.log(error));
     },
-    async getKvmServiceStatus({ commit }) {
+    async getKvmServiceStatus({ commit, dispatch }) {
       const systemPromise = api
         .get('/redfish/v1/Systems/system')
         .then((response) => {
           const kvmServiceEnabled =
             response.data?.GraphicalConsole?.ServiceEnabled;
+          const kvmMasked = response.data?.Oem?.Ami?.GraphicalConsole?.Masked;
+          if (kvmMasked !== undefined && kvmMasked === kvmServiceEnabled)
+            dispatch('syncKvmMasked', {
+              serviceEnabled: kvmServiceEnabled,
+              system: 'system',
+            });
           const virtualMediaServiceEnabled =
             response.data?.VirtualMediaConfig?.ServiceEnabled;
           const multiSolSshData =
@@ -278,6 +284,16 @@ const PoliciesStore = {
             }
             const kvmServiceEnabledHost2 =
               response.data?.GraphicalConsole?.ServiceEnabled;
+            const kvmMaskedHost2 =
+              response.data?.Oem?.Ami?.GraphicalConsole?.Masked;
+            if (
+              kvmMaskedHost2 !== undefined &&
+              kvmMaskedHost2 === kvmServiceEnabledHost2
+            )
+              dispatch('syncKvmMasked', {
+                serviceEnabled: kvmServiceEnabledHost2,
+                system: 'system1',
+              });
             const virtualMediaServiceEnabledHost2 =
               response.data?.VirtualMediaConfig?.ServiceEnabled;
             commit('setKvmServiceEnabledHost2', kvmServiceEnabledHost2);
@@ -381,6 +397,15 @@ const PoliciesStore = {
           commit('setPasswordHistory', passwordHistory);
         })
         .catch((error) => console.log(error));
+    },
+    async syncKvmMasked(_, { serviceEnabled, system }) {
+      return await api
+        .patch(`/redfish/v1/Systems/${system}`, {
+          Oem: { Ami: { GraphicalConsole: { Masked: !serviceEnabled } } },
+        })
+        .catch((error) => {
+          console.log('Failed to sync KVM Masked:', error);
+        });
     },
     async syncIpmiMasked(_, protocolEnabled) {
       const ipmi = {
@@ -505,8 +530,12 @@ const PoliciesStore = {
     async saveKvmState({ commit }, kvmServiceEnabled) {
       commit('setKvmServiceEnabled', kvmServiceEnabled);
       const kvm = {
-        GraphicalConsole: {
-          ServiceEnabled: kvmServiceEnabled,
+        Oem: {
+          Ami: {
+            GraphicalConsole: {
+              Masked: !kvmServiceEnabled,
+            },
+          },
         },
       };
       return await api
@@ -531,8 +560,12 @@ const PoliciesStore = {
     async saveKvmStateHost2({ commit }, kvmServiceEnabled) {
       commit('setKvmServiceEnabledHost2', kvmServiceEnabled);
       const kvm = {
-        GraphicalConsole: {
-          ServiceEnabled: kvmServiceEnabled,
+        Oem: {
+          Ami: {
+            GraphicalConsole: {
+              Masked: !kvmServiceEnabled,
+            },
+          },
         },
       };
       return await api
