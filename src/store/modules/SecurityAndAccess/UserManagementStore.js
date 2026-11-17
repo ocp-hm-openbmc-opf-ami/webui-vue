@@ -570,7 +570,10 @@ const UserManagementStore = {
         const extendedInfo = error.response.data.error['@Message.ExtendedInfo'];
         if (Array.isArray(extendedInfo) && extendedInfo.length > 0) {
           const message = extendedInfo[0].Message;
-          if (message && message.indexOf('Password is not a format') !== -1) {
+          if (
+            message &&
+            message.replace(/'/g, '').includes('Password is not a format')
+          ) {
             const errorMessage = i18n.t(
               'pageUserManagement.toast.errorInvalidPassword',
               {
