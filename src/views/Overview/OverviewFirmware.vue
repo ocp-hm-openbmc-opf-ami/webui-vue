@@ -11,20 +11,20 @@
         <div class="overview-field-row">
           <dt
             class="overview-section-label d-flex align-items-center"
-            data-test-id="overviewFirmware-label-runningVersion"
+            data-test-id="overviewFirmware-label-bmcRunningImage"
           >
-            {{ $t('pageOverview.runningVersion') }} :
+            {{ $t('pageOverview.bmcRunningImage') }} :
             <b-icon-question-circle
               v-if="showHelp"
               v-b-tooltip.hover
-              :title="$t('pageOverview.runningVersionHelp')"
+              :title="$t('pageOverview.bmcRunningImageHelp')"
               class="ml-1 align-middle"
-              data-test-id="overviewFirmware-icon-helpRunningVersion"
+              data-test-id="overviewFirmware-icon-helpBmcRunningImage"
             />
           </dt>
           <dd
             class="overview-section-value"
-            data-test-id="overviewFirmware-value-runningVersion"
+            data-test-id="overviewFirmware-value-bmcRunningImage"
           >
             {{ dataFormatter(runningVersion) }}
             <span
@@ -40,20 +40,20 @@
         <div class="overview-field-row">
           <dt
             class="overview-section-label d-flex align-items-center"
-            data-test-id="overviewFirmware-label-backupVersion"
+            data-test-id="overviewFirmware-label-bmcBackupImage"
           >
-            {{ $t('pageOverview.backupVersion') }} :
+            {{ $t('pageOverview.bmcBackupImage') }} :
             <b-icon-question-circle
               v-if="showHelp"
               v-b-tooltip.hover
-              :title="$t('pageOverview.backupVersionHelp')"
+              :title="$t('pageOverview.bmcBackupImageHelp')"
               class="ml-1 align-middle"
-              data-test-id="overviewFirmware-icon-helpBackupVersion"
+              data-test-id="overviewFirmware-icon-helpBmcBackupImage"
             />
           </dt>
           <dd
             class="overview-section-value"
-            data-test-id="overviewFirmware-value-backupVersion"
+            data-test-id="overviewFirmware-value-bmcBackupImage"
           >
             {{ dataFormatter(backupVersion) }}
           </dd>
@@ -62,20 +62,20 @@
         <div class="overview-field-row">
           <dt
             class="overview-section-label d-flex align-items-center"
-            data-test-id="overviewFirmware-label-firmwareVersion"
+            data-test-id="overviewFirmware-label-hostRunningImage"
           >
-            {{ $t('pageOverview.firmwareVersion') }} :
+            {{ $t('pageOverview.hostRunningImage') }} :
             <b-icon-question-circle
               v-if="showHelp"
               v-b-tooltip.hover
-              :title="$t('pageOverview.firmwareVersionHelp')"
+              :title="$t('pageOverview.hostRunningImageHelp')"
               class="ml-1 align-middle"
-              data-test-id="overviewFirmware-icon-helpFirmwareVersion"
+              data-test-id="overviewFirmware-icon-helpHostRunningImage"
             />
           </dt>
           <dd
             class="overview-section-value"
-            data-test-id="overviewFirmware-value-firmwareVersion"
+            data-test-id="overviewFirmware-value-hostRunningImage"
           >
             {{ dataFormatter(firmwareVersion) }}
           </dd>

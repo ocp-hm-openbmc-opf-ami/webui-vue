@@ -107,7 +107,7 @@
                   v-if="
                     isPFREnable && recoveryEnabledStatus && !isMultiPartStatus
                   "
-                  sm="4"
+                  cols="auto"
                 >
                   <b-form-checkbox
                     v-model="recoveryImage"
@@ -124,13 +124,31 @@
                     (targetSelectedOptions.length > 0 && !isMultiPartStatus) ||
                     (isMultiPartStatus && multipartTargetOptions.length > 0)
                   "
-                  sm="4"
                 >
                   <b-form-group
-                    :label="$t('pageFirmware.form.updateFirmware.fileAddress')"
                     class="m0"
-                    data-test-id="firmwareFormUpdate-group-fileAddress"
+                    data-test-id="firmwareFormUpdate-group-imageTarget"
                   >
+                    <template #label>
+                      <span
+                        class="d-flex align-items-center"
+                        data-test-id="firmwareFormUpdate-label-imageTarget"
+                      >
+                        {{ $t('pageFirmware.form.updateFirmware.imageTarget') }}
+                        <b-icon-question-circle
+                          v-if="showHelp"
+                          v-b-tooltip.hover
+                          :title="
+                            $t(
+                              'pageFirmware.form.updateFirmware.imageTargetHelp',
+                            )
+                          "
+                          class="ml-1"
+                          font-scale="0.9"
+                          data-test-id="firmwareFormUpdate-icon-imageTargetHelp"
+                        />
+                      </span>
+                    </template>
                     <b-form-select
                       v-model="targetSelected"
                       data-test-id="firmwareFormUpdate-select-targetSelected"

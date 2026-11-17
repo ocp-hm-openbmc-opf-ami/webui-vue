@@ -13,7 +13,6 @@
             class="overview-section-label d-flex align-items-center"
             data-test-id="overviewServer-label-model"
           >
-            <icon-server class="mr-1 align-middle" />
             {{ $t('pageOverview.model') }} :
             <b-icon-question-circle
               v-if="showHelp"

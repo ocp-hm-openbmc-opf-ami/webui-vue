@@ -27,292 +27,297 @@
               </div>
             </div>
           </template>
-          <b-row>
-            <b-col :sm="isNewMultipart ? '12' : '8'">
-              <b-form-group
-                label-for="applyTimeMode"
-                :label-cols-sm="isNewMultipart ? 'auto' : null"
-                :class="{ 'mb-0': isNewMultipart }"
-              >
-                <template #label>
-                  <span
-                    class="d-flex align-items-center"
-                    data-test-id="firmwareCardTimeApply-label-applyTimeMode"
-                  >
-                    {{ $t('pageFirmware.form.updateFirmware.applyTime') }}
-                    <b-icon-question-circle
-                      v-if="showHelp"
-                      v-b-tooltip.hover
-                      :title="
-                        $t('pageFirmware.form.updateFirmware.applyTimeHelp')
-                      "
-                      class="ml-1"
-                      font-scale="0.9"
-                      data-test-id="firmwareCardTimeApply-icon-applyTimeModeHelp"
-                    />
-                  </span>
-                </template>
-                <b-form-select
-                  id="applyTimeMode"
-                  v-model="form.applyTimeMode"
-                  class="input"
-                  :options="applyTimeModeOptions"
-                  data-test-id="applyTimeMode-option"
-                  :state="getValidationState($v.form.applyTimeMode)"
-                  @change="applyTimeModeChange"
-                ></b-form-select>
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.applyTimeMode.required">
-                    {{ $t('global.form.fieldRequired') }}
+          <b-card-body :class="isNewMultipart ? 'p-0' : 'p-3'">
+            <b-row>
+              <b-col cols="12">
+                <b-form-group
+                  label-for="applyTimeMode"
+                  :label-cols-sm="isNewMultipart ? 'auto' : null"
+                  :class="{ 'mb-0': isNewMultipart }"
+                >
+                  <template #label>
+                    <span
+                      class="d-flex align-items-center"
+                      data-test-id="firmwareCardTimeApply-label-applyTimeMode"
+                    >
+                      {{ $t('pageFirmware.form.updateFirmware.applyTime') }}
+                      <b-icon-question-circle
+                        v-if="showHelp"
+                        v-b-tooltip.hover
+                        :title="
+                          $t('pageFirmware.form.updateFirmware.applyTimeHelp')
+                        "
+                        class="ml-1"
+                        font-scale="0.9"
+                        data-test-id="firmwareCardTimeApply-icon-applyTimeModeHelp"
+                      />
+                    </span>
                   </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-            <b-col
+                  <b-form-select
+                    id="applyTimeMode"
+                    v-model="form.applyTimeMode"
+                    :options="applyTimeModeOptions"
+                    data-test-id="applyTimeMode-option"
+                    :state="getValidationState($v.form.applyTimeMode)"
+                    @change="applyTimeModeChange"
+                  ></b-form-select>
+                  <b-form-invalid-feedback role="alert">
+                    <template v-if="!$v.form.applyTimeMode.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </b-form-group>
+              </b-col>
+            </b-row>
+            <b-row
               v-if="
                 form.applyTimeMode == 'AtMaintenanceWindowStart' ||
                 form.applyTimeMode == 'InMaintenanceWindowOnReset'
               "
-              sm="4"
             >
-              <b-form-group label-for="timeSlot">
-                <template #label>
-                  <span
-                    class="d-flex align-items-center"
-                    data-test-id="firmwareCardTimeApply-label-timeSlot"
-                  >
-                    {{
-                      $t(
-                        'pageFirmware.form.updateFirmware.maintenanceWindowDurationInSeconds',
-                      )
-                    }}
-                    <b-icon-question-circle
-                      v-if="showHelp"
-                      v-b-tooltip.hover
-                      :title="
+              <b-col sm="6">
+                <b-form-group label-for="startDate">
+                  <template #label>
+                    <span
+                      class="d-flex align-items-center"
+                      data-test-id="firmwareCardTimeApply-label-startDate"
+                    >
+                      {{
                         $t(
-                          'pageFirmware.form.updateFirmware.maintenanceWindowDurationHelp',
+                          'pageFirmware.form.updateFirmware.maintenanceWindowStartDate',
+                        )
+                      }}
+                      <b-icon-question-circle
+                        v-if="showHelp"
+                        v-b-tooltip.hover
+                        :title="
+                          $t(
+                            'pageFirmware.form.updateFirmware.maintenanceWindowStartDateHelp',
+                          )
+                        "
+                        class="ml-1"
+                        font-scale="0.9"
+                        data-test-id="firmwareCardTimeApply-icon-maintenanceWindowStartDateHelp"
+                      />
+                    </span>
+                  </template>
+                  <b-input-group class="box-shadow-0">
+                    <b-form-input
+                      id="startDate"
+                      v-model="form.endDate"
+                      data-test-id="dateTime-input-endDate"
+                      class="form-control-with-button"
+                      :state="getValidationState($v.form.endDate)"
+                    />
+                    <b-form-datepicker
+                      v-model="form.endDate"
+                      class="btn-datepicker btn-icon-only"
+                      button-only
+                      right
+                      :min="firmwareDateTime"
+                      :hide-header="true"
+                      :locale="locale"
+                      :label-help="
+                        $t(
+                          'global.calendar.useCursorKeysToNavigateCalendarDates',
                         )
                       "
-                      class="ml-1"
-                      font-scale="0.9"
-                      data-test-id="firmwareCardTimeApply-icon-maintenanceWindowDurationHelp"
-                    />
-                  </span>
-                </template>
-                <b-form-input
-                  id="timeSlot"
-                  v-model="form.timeSlot"
-                  type="text"
-                  data-test-id="applyTime-input-timeSlot"
-                  :state="getValidationState($v.form.timeSlot)"
-                />
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.timeSlot.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                  <template
-                    v-if="
-                      $v.form.timeSlot.required && !$v.form.timeSlot.pattern
-                    "
-                  >
-                    {{ $t('global.form.invalidFormat') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-          </b-row>
-          <b-row
-            v-if="
-              form.applyTimeMode == 'AtMaintenanceWindowStart' ||
-              form.applyTimeMode == 'InMaintenanceWindowOnReset'
-            "
-          >
-            <b-col sm="6">
-              <b-form-group label-for="startDate">
-                <template #label>
-                  <span
-                    class="d-flex align-items-center"
-                    data-test-id="firmwareCardTimeApply-label-startDate"
-                  >
-                    {{
-                      $t(
-                        'pageFirmware.form.updateFirmware.maintenanceWindowStartDate',
-                      )
-                    }}
-                    <b-icon-question-circle
-                      v-if="showHelp"
-                      v-b-tooltip.hover
-                      :title="
-                        $t(
-                          'pageFirmware.form.updateFirmware.maintenanceWindowStartDateHelp',
-                        )
-                      "
-                      class="ml-1"
-                      font-scale="0.9"
-                      data-test-id="firmwareCardTimeApply-icon-maintenanceWindowStartDateHelp"
-                    />
-                  </span>
-                </template>
-                <b-input-group class="box-shadow-0">
-                  <b-form-input
-                    id="startDate"
-                    v-model="form.endDate"
-                    data-test-id="dateTime-input-endDate"
-                    class="form-control-with-button"
-                    :state="getValidationState($v.form.endDate)"
-                  />
-                  <b-form-datepicker
-                    v-model="form.endDate"
-                    class="btn-datepicker btn-icon-only"
-                    button-only
-                    right
-                    :min="firmwareDateTime"
-                    :hide-header="true"
-                    :locale="locale"
-                    :label-help="
-                      $t('global.calendar.useCursorKeysToNavigateCalendarDates')
-                    "
-                    :title="$t('global.calendar.selectDate')"
-                    button-variant="link"
-                    aria-controls="input-start-date"
-                    data-test-id="applyTime-input-endDate"
-                  >
-                    <template #nav-prev-decade>
-                      <b-icon-chevron-bar-left
-                        shift-v="0.5"
-                        data-test-id="applyTime-input-endDate-calendarNav-prevDecade"
-                      />
-                    </template>
-                    <template #nav-prev-year>
-                      <b-icon-chevron-double-left
-                        shift-v="0.5"
-                        data-test-id="applyTime-input-endDate-calendarNav-prevYear"
-                      />
-                    </template>
-                    <template #nav-prev-month>
-                      <b-icon-chevron-left
-                        shift-v="0.5"
-                        data-test-id="applyTime-input-endDate-calendarNav-prevMonth"
-                      />
-                    </template>
-                    <template #nav-this-month>
-                      <b-icon-circle-fill
-                        shift-v="0.5"
-                        data-test-id="applyTime-input-endDate-calendarNav-currentMonth"
-                      />
-                    </template>
-                    <template #nav-next-month>
-                      <b-icon-chevron-left
-                        shift-v="0.5"
-                        flip-h
-                        data-test-id="applyTime-input-endDate-calendarNav-nextMonth"
-                      />
-                    </template>
-                    <template #nav-next-year>
-                      <b-icon-chevron-double-left
-                        shift-v="0.5"
-                        flip-h
-                        data-test-id="applyTime-input-endDate-calendarNav-nextYear"
-                      />
-                    </template>
-                    <template #nav-next-decade>
-                      <b-icon-chevron-bar-left
-                        shift-v="0.5"
-                        flip-h
-                        data-test-id="applyTime-input-endDate-calendarNav-nextDecade"
-                      />
-                    </template>
-                    <template #button-content>
-                      <span
-                        data-test-id="applyTime-input-endDate-button-toggle"
-                      >
-                        <icon-calendar />
-                        <span class="sr-only">
-                          {{ $t('global.calendar.selectDate') }}
+                      :title="$t('global.calendar.selectDate')"
+                      button-variant="link"
+                      aria-controls="input-start-date"
+                      data-test-id="applyTime-input-endDate"
+                    >
+                      <template #nav-prev-decade>
+                        <b-icon-chevron-bar-left
+                          shift-v="0.5"
+                          data-test-id="applyTime-input-endDate-calendarNav-prevDecade"
+                        />
+                      </template>
+                      <template #nav-prev-year>
+                        <b-icon-chevron-double-left
+                          shift-v="0.5"
+                          data-test-id="applyTime-input-endDate-calendarNav-prevYear"
+                        />
+                      </template>
+                      <template #nav-prev-month>
+                        <b-icon-chevron-left
+                          shift-v="0.5"
+                          data-test-id="applyTime-input-endDate-calendarNav-prevMonth"
+                        />
+                      </template>
+                      <template #nav-this-month>
+                        <b-icon-circle-fill
+                          shift-v="0.5"
+                          data-test-id="applyTime-input-endDate-calendarNav-currentMonth"
+                        />
+                      </template>
+                      <template #nav-next-month>
+                        <b-icon-chevron-left
+                          shift-v="0.5"
+                          flip-h
+                          data-test-id="applyTime-input-endDate-calendarNav-nextMonth"
+                        />
+                      </template>
+                      <template #nav-next-year>
+                        <b-icon-chevron-double-left
+                          shift-v="0.5"
+                          flip-h
+                          data-test-id="applyTime-input-endDate-calendarNav-nextYear"
+                        />
+                      </template>
+                      <template #nav-next-decade>
+                        <b-icon-chevron-bar-left
+                          shift-v="0.5"
+                          flip-h
+                          data-test-id="applyTime-input-endDate-calendarNav-nextDecade"
+                        />
+                      </template>
+                      <template #button-content>
+                        <span
+                          data-test-id="applyTime-input-endDate-button-toggle"
+                        >
+                          <icon-calendar />
+                          <span class="sr-only">
+                            {{ $t('global.calendar.selectDate') }}
+                          </span>
                         </span>
-                      </span>
+                      </template>
+                    </b-form-datepicker>
+                  </b-input-group>
+                  <b-form-invalid-feedback
+                    role="alert"
+                    :force-show="getValidationState($v.form.endDate) === false"
+                  >
+                    <template v-if="!$v.form.endDate.required">
+                      {{ $t('global.form.fieldRequired') }}
                     </template>
-                  </b-form-datepicker>
-                </b-input-group>
-                <b-form-invalid-feedback
-                  role="alert"
-                  :force-show="getValidationState($v.form.endDate) === false"
-                >
-                  <template v-if="!$v.form.endDate.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                  <template
-                    v-if="$v.form.endDate.required && !$v.form.endDate.minDate"
-                  >
-                    {{ $t('pageFirmware.form.updateFirmware.dateValidation') }}
-                  </template>
-                  <template
-                    v-if="
-                      $v.form.endDate.required &&
-                      $v.form.endDate.minDate &&
-                      !$v.form.endDate.pattern
-                    "
-                  >
-                    {{ $t('global.form.invalidFormat') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-            <b-col sm="6">
-              <b-form-group label-for="endTime">
-                <template #label>
-                  <span
-                    class="d-flex align-items-center"
-                    data-test-id="firmwareCardTimeApply-label-endTime"
-                  >
-                    {{
-                      $t(
-                        'pageFirmware.form.updateFirmware.maintenanceWindowStartTime',
-                      )
-                    }}
-                    <b-icon-question-circle
-                      v-if="showHelp"
-                      v-b-tooltip.hover
-                      :title="
-                        $t(
-                          'pageFirmware.form.updateFirmware.maintenanceWindowStartTimeHelp',
-                        )
+                    <template
+                      v-if="
+                        $v.form.endDate.required && !$v.form.endDate.minDate
                       "
-                      class="ml-1"
-                      font-scale="0.9"
-                      data-test-id="firmwareCardTimeApply-icon-maintenanceWindowStartTimeHelp"
-                    />
-                  </span>
-                </template>
-                <b-form-input
-                  id="endTime"
-                  v-model="form.endTime"
-                  data-test-id="dateTime-input-endTime"
-                  :state="getValidationState($v.form.endTime)"
-                />
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.endTime.required">
-                    {{ $t('global.form.fieldRequired') }}
+                    >
+                      {{
+                        $t('pageFirmware.form.updateFirmware.dateValidation')
+                      }}
+                    </template>
+                    <template
+                      v-if="
+                        $v.form.endDate.required &&
+                        $v.form.endDate.minDate &&
+                        !$v.form.endDate.pattern
+                      "
+                    >
+                      {{ $t('global.form.invalidFormat') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </b-form-group>
+              </b-col>
+              <b-col sm="6">
+                <b-form-group label-for="timeSlot">
+                  <template #label>
+                    <span
+                      class="d-flex align-items-center"
+                      data-test-id="firmwareCardTimeApply-label-timeSlot"
+                    >
+                      {{
+                        $t(
+                          'pageFirmware.form.updateFirmware.maintenanceWindowDurationInSeconds',
+                        )
+                      }}
+                      <b-icon-question-circle
+                        v-if="showHelp"
+                        v-b-tooltip.hover
+                        :title="
+                          $t(
+                            'pageFirmware.form.updateFirmware.maintenanceWindowDurationHelp',
+                          )
+                        "
+                        class="ml-1"
+                        font-scale="0.9"
+                        data-test-id="firmwareCardTimeApply-icon-maintenanceWindowDurationHelp"
+                      />
+                    </span>
                   </template>
-                  <template
-                    v-if="$v.form.endTime.required && !$v.form.endTime.pattern"
-                  >
-                    {{ $t('global.form.invalidFormat') }}
+                  <b-form-input
+                    id="timeSlot"
+                    v-model="form.timeSlot"
+                    type="text"
+                    data-test-id="applyTime-input-timeSlot"
+                    :state="getValidationState($v.form.timeSlot)"
+                  />
+                  <b-form-invalid-feedback role="alert">
+                    <template v-if="!$v.form.timeSlot.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template
+                      v-if="
+                        $v.form.timeSlot.required && !$v.form.timeSlot.pattern
+                      "
+                    >
+                      {{ $t('global.form.invalidFormat') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </b-form-group>
+              </b-col>
+              <b-col sm="6">
+                <b-form-group label-for="endTime">
+                  <template #label>
+                    <span
+                      class="d-flex align-items-center"
+                      data-test-id="firmwareCardTimeApply-label-endTime"
+                    >
+                      {{
+                        $t(
+                          'pageFirmware.form.updateFirmware.maintenanceWindowStartTime',
+                        )
+                      }}
+                      <b-icon-question-circle
+                        v-if="showHelp"
+                        v-b-tooltip.hover
+                        :title="
+                          $t(
+                            'pageFirmware.form.updateFirmware.maintenanceWindowStartTimeHelp',
+                          )
+                        "
+                        class="ml-1"
+                        font-scale="0.9"
+                        data-test-id="firmwareCardTimeApply-icon-maintenanceWindowStartTimeHelp"
+                      />
+                    </span>
                   </template>
-                  <template
-                    v-if="
-                      $v.form.endTime.required &&
-                      $v.form.endTime.pattern &&
-                      !$v.form.endTime.minTime
-                    "
-                  >
-                    {{ $t('pageFirmware.form.updateFirmware.timeValidation') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-col>
-          </b-row>
+                  <b-form-input
+                    id="endTime"
+                    v-model="form.endTime"
+                    data-test-id="dateTime-input-endTime"
+                    :state="getValidationState($v.form.endTime)"
+                  />
+                  <b-form-invalid-feedback role="alert">
+                    <template v-if="!$v.form.endTime.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template
+                      v-if="
+                        $v.form.endTime.required && !$v.form.endTime.pattern
+                      "
+                    >
+                      {{ $t('global.form.invalidFormat') }}
+                    </template>
+                    <template
+                      v-if="
+                        $v.form.endTime.required &&
+                        $v.form.endTime.pattern &&
+                        !$v.form.endTime.minTime
+                      "
+                    >
+                      {{
+                        $t('pageFirmware.form.updateFirmware.timeValidation')
+                      }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </b-form-group>
+              </b-col>
+            </b-row>
+          </b-card-body>
         </b-card>
       </b-card-group>
     </page-section>
