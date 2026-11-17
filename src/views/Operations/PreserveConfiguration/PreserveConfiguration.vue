@@ -97,7 +97,10 @@
                 </b-form-checkbox>
               </div>
 
-              <div v-if="!isPSMEnabled" class="preserve-option-item">
+              <div
+                v-if="visibleKeys.includes('bootOverride')"
+                class="preserve-option-item"
+              >
                 <b-form-checkbox
                   v-model="checkboxes.bootOverride"
                   data-test-id="preserveConfiguration-checkbox-bootOverride"
@@ -112,7 +115,10 @@
                 </b-form-checkbox>
               </div>
 
-              <div v-if="!isPSMEnabled" class="preserve-option-item">
+              <div
+                v-if="visibleKeys.includes('extLog')"
+                class="preserve-option-item"
+              >
                 <b-form-checkbox
                   v-model="checkboxes.extLog"
                   data-test-id="preserveConfiguration-checkbox-extLog"
@@ -157,7 +163,10 @@
                 </b-form-checkbox>
               </div>
 
-              <div v-if="isKVMEnabled" class="preserve-option-item">
+              <div
+                v-if="visibleKeys.includes('kvm')"
+                class="preserve-option-item"
+              >
                 <b-form-checkbox
                   v-model="checkboxes.kvm"
                   data-test-id="preserveConfiguration-checkbox-kvm"
@@ -202,7 +211,10 @@
                 </b-form-checkbox>
               </div>
 
-              <div v-if="isRMEnabled" class="preserve-option-item">
+              <div
+                v-if="visibleKeys.includes('rackmanager')"
+                class="preserve-option-item"
+              >
                 <b-form-checkbox
                   v-model="checkboxes.rackmanager"
                   data-test-id="preserveConfiguration-checkbox-rackmanager"
@@ -293,7 +305,10 @@
                 </b-form-checkbox>
               </div>
 
-              <div v-if="!isPSMEnabled" class="preserve-option-item">
+              <div
+                v-if="visibleKeys.includes('sol')"
+                class="preserve-option-item"
+              >
                 <b-form-checkbox
                   v-model="checkboxes.sol"
                   data-test-id="preserveConfiguration-checkbox-sol"
@@ -338,7 +353,10 @@
                 </b-form-checkbox>
               </div>
 
-              <div v-if="!isPSMEnabled" class="preserve-option-item">
+              <div
+                v-if="visibleKeys.includes('ubootEnv')"
+                class="preserve-option-item"
+              >
                 <b-form-checkbox
                   v-model="checkboxes.ubootEnv"
                   data-test-id="preserveConfiguration-checkbox-ubootEnv"
@@ -437,6 +455,17 @@ export default {
     isRMEnabled() {
       return process.env.VUE_APP_ONETREE_RM_ENABLED === 'true';
     },
+    visibleKeys() {
+      const hidden = [];
+      if (this.isPSMEnabled) {
+        hidden.push('bootOverride', 'extLog', 'sol', 'ubootEnv');
+      }
+      if (!this.isKVMEnabled) hidden.push('kvm');
+      if (!this.isRMEnabled) hidden.push('rackmanager');
+      return Object.keys(this.checkboxes).filter(
+        (key) => !hidden.includes(key),
+      );
+    },
   },
   watch: {
     preserveConfigValues() {
@@ -444,7 +473,7 @@ export default {
     },
     checkboxes: {
       handler(val) {
-        this.checkAll = Object.values(val).every((checked) => checked);
+        this.checkAll = this.visibleKeys.every((key) => val[key]);
       },
       deep: true,
     },
@@ -504,7 +533,9 @@ export default {
         })
         .then((confirmed) => {
           if (confirmed) {
-            const saveConfigValues = { ...this.checkboxes };
+            const saveConfigValues = Object.fromEntries(
+              this.visibleKeys.map((key) => [key, this.checkboxes[key]]),
+            );
             this.startLoader();
             this.$store
               .dispatch('preserveConfig/savePreserveConfig', saveConfigValues)
@@ -521,7 +552,7 @@ export default {
         });
     },
     toggleAllCheckboxes() {
-      Object.keys(this.checkboxes).forEach((key) => {
+      this.visibleKeys.forEach((key) => {
         this.checkboxes[key] = this.checkAll;
       });
     },

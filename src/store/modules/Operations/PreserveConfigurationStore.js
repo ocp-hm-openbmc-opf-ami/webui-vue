@@ -30,32 +30,31 @@ const PreserveConfigStore = {
         });
     },
     async savePreserveConfig({ dispatch }, saveConfigValues) {
-      const Oem = {
-        Oem: {
-          Ami: {
-            PreserveConfiguration: {
-              AUTHENTICATION: saveConfigValues.authentication,
-              Boot_Override: saveConfigValues.bootOverride,
-              EXTLOG: saveConfigValues.extLog,
-              FRU: saveConfigValues.fru,
-              IPMI: saveConfigValues.ipmi,
-              KVM: saveConfigValues.kvm,
-              NETWORK: saveConfigValues.network,
-              NTP: saveConfigValues.ntp,
-              RACK_MANAGER: saveConfigValues.rackmanager,
-              REDFISH: saveConfigValues.redfish,
-              SDR: saveConfigValues.sdr,
-              SEL: saveConfigValues.sel,
-              SMTP: saveConfigValues.smtp,
-              SNMP: saveConfigValues.snmp,
-              SOL: saveConfigValues.sol,
-              SYSLOG: saveConfigValues.sysLog,
-              ServiceManager: saveConfigValues.serviceManager,
-              U_BOOT_ENV: saveConfigValues.ubootEnv,
-            },
-          },
-        },
+      const config = {
+        AUTHENTICATION: saveConfigValues.authentication,
+        Boot_Override: saveConfigValues.bootOverride,
+        EXTLOG: saveConfigValues.extLog,
+        FRU: saveConfigValues.fru,
+        IPMI: saveConfigValues.ipmi,
+        KVM: saveConfigValues.kvm,
+        NETWORK: saveConfigValues.network,
+        NTP: saveConfigValues.ntp,
+        RACK_MANAGER: saveConfigValues.rackmanager,
+        REDFISH: saveConfigValues.redfish,
+        SDR: saveConfigValues.sdr,
+        SEL: saveConfigValues.sel,
+        SMTP: saveConfigValues.smtp,
+        SNMP: saveConfigValues.snmp,
+        SOL: saveConfigValues.sol,
+        SYSLOG: saveConfigValues.sysLog,
+        ServiceManager: saveConfigValues.serviceManager,
+        U_BOOT_ENV: saveConfigValues.ubootEnv,
       };
+      // Skip fields not provided (hidden)
+      const PreserveConfiguration = Object.fromEntries(
+        Object.entries(config).filter(([, value]) => value !== undefined),
+      );
+      const Oem = { Oem: { Ami: { PreserveConfiguration } } };
       return await api
         .patch('/redfish/v1/UpdateService', Oem)
         .then(() => dispatch('getPreserveConfig'))
