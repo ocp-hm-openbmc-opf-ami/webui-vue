@@ -239,6 +239,25 @@
                               class="protocol-input"
                               @input="$v.webPort.$touch()"
                             ></b-form-input>
+                            <b-form-invalid-feedback
+                              role="alert"
+                              data-test-id="policies-text-webPortInvalid"
+                              :force-show="
+                                getValidationState($v.webPort) === false
+                              "
+                            >
+                              <template v-if="!$v.webPort.required">
+                                {{ $t('global.form.fieldRequired') }}
+                              </template>
+                              <template v-else-if="!$v.webPort.pattern">
+                                {{
+                                  $t('pagePolicies.webPortValueLimits', {
+                                    min: 1,
+                                    max: 65535,
+                                  })
+                                }}
+                              </template>
+                            </b-form-invalid-feedback>
                           </div>
                           <div>
                             <label
@@ -269,6 +288,31 @@
                               class="protocol-input"
                               @input="$v.webSessionTimeoutValue.$touch()"
                             ></b-form-input>
+                            <b-form-invalid-feedback
+                              role="alert"
+                              data-test-id="policies-text-webSessionTimeoutInvalid"
+                              :force-show="
+                                getValidationState(
+                                  $v.webSessionTimeoutValue,
+                                ) === false
+                              "
+                            >
+                              <template
+                                v-if="!$v.webSessionTimeoutValue.required"
+                              >
+                                {{ $t('global.form.fieldRequired') }}
+                              </template>
+                              <template
+                                v-else-if="!$v.webSessionTimeoutValue.pattern"
+                              >
+                                {{
+                                  $t('pagePolicies.webSessionTimeoutLimits', {
+                                    min: 30,
+                                    max: 86400,
+                                  })
+                                }}
+                              </template>
+                            </b-form-invalid-feedback>
                           </div>
                           <b-button
                             variant="primary"
@@ -803,6 +847,36 @@
                                     $v[media.validationKey].vmInterval.$touch()
                                   "
                                 ></b-form-input>
+                                <b-form-invalid-feedback
+                                  role="alert"
+                                  :force-show="
+                                    getValidationState(
+                                      $v[media.validationKey].vmInterval,
+                                    ) === false
+                                  "
+                                >
+                                  <template
+                                    v-if="
+                                      !$v[media.validationKey].vmInterval
+                                        .required
+                                    "
+                                  >
+                                    {{ $t('global.form.fieldRequired') }}
+                                  </template>
+                                  <template
+                                    v-else-if="
+                                      !$v[media.validationKey].vmInterval
+                                        .pattern
+                                    "
+                                  >
+                                    {{
+                                      $t('pagePolicies.kvmTimeoutValueLimits', {
+                                        min: 15,
+                                        max: 30,
+                                      })
+                                    }}
+                                  </template>
+                                </b-form-invalid-feedback>
                               </div>
                               <div>
                                 <label
@@ -852,6 +926,34 @@
                                     $v[media.validationKey].vmCount.$touch()
                                   "
                                 ></b-form-input>
+                                <b-form-invalid-feedback
+                                  role="alert"
+                                  :force-show="
+                                    getValidationState(
+                                      $v[media.validationKey].vmCount,
+                                    ) === false
+                                  "
+                                >
+                                  <template
+                                    v-if="
+                                      !$v[media.validationKey].vmCount.required
+                                    "
+                                  >
+                                    {{ $t('global.form.fieldRequired') }}
+                                  </template>
+                                  <template
+                                    v-else-if="
+                                      !$v[media.validationKey].vmCount.pattern
+                                    "
+                                  >
+                                    {{
+                                      $t('pagePolicies.kvmPortValueLimits', {
+                                        min: 3,
+                                        max: 6,
+                                      })
+                                    }}
+                                  </template>
+                                </b-form-invalid-feedback>
                               </div>
                               <b-button
                                 variant="primary"
@@ -972,6 +1074,9 @@
                           <b-form-invalid-feedback
                             role="alert"
                             data-test-id="policies-text-solSshPortInvalid"
+                            :force-show="
+                              getValidationState($v.solSshPort) === false
+                            "
                           >
                             <template v-if="!$v.solSshPort.required">
                               {{ $t('global.form.fieldRequired') }}
