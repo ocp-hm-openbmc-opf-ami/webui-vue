@@ -78,10 +78,8 @@ export default {
           class: 'text-center',
         },
         {
-          key: 'blocBlocksWrittenksRead',
-          label: this.$t(
-            'pageSystemInventory.memoryMetrics.blocBlocksWrittenksRead',
-          ),
+          key: 'blocksWritten',
+          label: this.$t('pageSystemInventory.memoryMetrics.blocksWritten'),
           class: 'text-center',
         },
         {
@@ -152,21 +150,7 @@ export default {
   },
   methods: {
     convertState(value) {
-      if (value === null || value === undefined) return '';
-      const valueType = typeof value;
-      let status = value;
-      switch (valueType) {
-        case 'string':
-          status = this.$t(`global.status.${value.toLowerCase()}`);
-          break;
-        case 'boolean':
-          status = this.$t(`global.status.${String(value).toLowerCase()}`);
-          break;
-        default:
-          return String(value);
-      }
-      if (status !== value) return status;
-      else return value;
+      return value === null || value === undefined ? 'NA' : String(value);
     },
   },
 };

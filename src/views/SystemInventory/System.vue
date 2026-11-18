@@ -123,7 +123,7 @@ export default {
           label: this.$t('pageSystemInventory.system.systemType'),
           class: 'text-left',
           sortable: true,
-          formatter: this.convertSystemType,
+          formatter: this.convertState,
         },
         {
           key: 'assetTag',
@@ -195,29 +195,7 @@ export default {
       }
     },
     convertState(value) {
-      if (value === null || value === undefined) return '';
-      const valueType = typeof value;
-      let status = value;
-      switch (valueType) {
-        case 'string':
-          status = this.$t(`global.status.${value.toLowerCase()}`);
-          break;
-        case 'boolean':
-          status = this.$t(`global.status.${String(value).toLowerCase()}`);
-          break;
-        default:
-          return String(value);
-      }
-      if (status !== value) return status;
-      else return value;
-    },
-    convertSystemType(value) {
-      // Enum values : Physical and Composed
-      if (value === null || value === undefined)
-        return this.$t(global.action.na);
-      const key = String(value).toLowerCase();
-      const translated = this.$t(`pageSystemInventory.system.${key}`);
-      return translated || String(value);
+      return value === null || value === undefined ? 'NA' : String(value);
     },
     naFormatter(value) {
       if (value === null || value === undefined || value === '') return 'NA';

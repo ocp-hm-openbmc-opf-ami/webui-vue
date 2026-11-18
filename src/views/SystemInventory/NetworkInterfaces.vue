@@ -44,7 +44,7 @@
 
           <template #cell(interfaceEnabled)="{ item, index }">
             <status-icon
-              :status="item.interfaceEnabled ? 'success' : 'secondary'"
+              :status="getInterfaceStatus(item.interfaceEnabled)"
               :data-test-id="`networkInterfaces-status-interfaceEnabled-${index}`"
             />
             <span
@@ -125,6 +125,11 @@ export default {
     },
   },
   methods: {
+    getInterfaceStatus(value) {
+      if (value === true) return 'success';
+      if (value === false) return 'secondary';
+      return 'info';
+    },
     getSystemStatus(value) {
       if (!value || value === 'NA') return 'info';
       const v = value.toLowerCase();
@@ -143,21 +148,7 @@ export default {
       return 'info';
     },
     convertState(value) {
-      if (value === null || value === undefined) return '';
-      const valueType = typeof value;
-      let status = value;
-      switch (valueType) {
-        case 'string':
-          status = this.$t(`global.status.${value.toLowerCase()}`);
-          break;
-        case 'boolean':
-          status = this.$t(`global.status.${String(value).toLowerCase()}`);
-          break;
-        default:
-          return String(value);
-      }
-      if (status !== value) return status;
-      else return value;
+      return value === null || value === undefined ? 'NA' : String(value);
     },
     formatBoolean(value) {
       // Show Redfish boolean value as-is (true / false), NA otherwise
