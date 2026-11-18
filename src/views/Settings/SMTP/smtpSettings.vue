@@ -360,243 +360,6 @@
                 </div>
               </div>
 
-              <!-- Recipient Email Section -->
-              <div
-                class="smtp-section"
-                data-test-id="smtpSettings-section-primaryRecipientEmail"
-              >
-                <div
-                  class="smtp-card-header"
-                  data-test-id="smtpSettings-header-primaryRecipientEmail"
-                >
-                  <span
-                    class="smtp-card-title"
-                    data-test-id="smtpSettings-title-primaryRecipientEmail"
-                  >
-                    <icon-email />
-                    {{ $t('pageSmtp.recipientEmailAddress') }}
-                  </span>
-                  <b-button
-                    data-test-id="smtpSettings-button-addPrimaryRecipientEmail"
-                    variant="primary"
-                    class="smtp-add-btn"
-                    :disabled="
-                      primary.recipientCount >= 4 ||
-                      !primary.enableConfiguration
-                    "
-                    @click="addPrimaryRecipientEmail"
-                  >
-                    <icon-add />{{ $t('pageSmtp.addRecipientEmailAddress') }}
-                  </b-button>
-                </div>
-                <div class="smtp-row"></div>
-                <div class="smtp-row">
-                  <div class="smtp-col">
-                    <label
-                      for="smtp-recipient-email-address"
-                      class="d-flex align-items-center"
-                      data-test-id="smtpSettings-label-primaryRecipientEmailAddress-1"
-                    >
-                      {{ $t('pageSmtp.labelRecipientEmailAddress') }} 1
-                      <b-icon-question-circle
-                        v-if="showHelp"
-                        v-b-tooltip.hover
-                        data-test-id="smtpSettings-icon-primaryRecipientEmailAddressHelp-1"
-                        :title="$t('pageSmtp.recipientEmailAddressHelp')"
-                        class="ml-1 align-middle"
-                      />
-                    </label>
-                    <b-form-group
-                      id="smtp-recipient-email-address-1"
-                      label-for="smtp-recipient-email-address"
-                    >
-                      <b-form-input
-                        id="smtp-recipient-email-address"
-                        v-model="primary.recipientEmailAddress1"
-                        data-test-id="smtp-input-recipientEmailAddress-1"
-                        :disabled="!primary.enableConfiguration"
-                        :state="
-                          getValidationState($v.primary.recipientEmailAddress1)
-                        "
-                        @input="$v.primary.recipientEmailAddress1.$touch()"
-                      />
-                      <b-form-invalid-feedback
-                        role="alert"
-                        data-test-id="smtpSettings-text-primaryRecipientEmailAddressInvalid-1"
-                      >
-                        <template
-                          v-if="!$v.primary.recipientEmailAddress1.required"
-                        >
-                          {{ $t('global.form.fieldRequired') }}
-                        </template>
-                        <template
-                          v-if="!$v.primary.recipientEmailAddress1.email"
-                        >
-                          {{ $t('global.form.invalidFormat') }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                  </div>
-                  <div v-if="primary.recipientEmail2" class="smtp-col">
-                    <label
-                      for="smtp-recipient-email-address-2-input"
-                      class="d-flex align-items-center"
-                      data-test-id="smtpSettings-label-primaryRecipientEmailAddress-2"
-                    >
-                      {{ $t('pageSmtp.labelRecipientEmailAddress') + ' 2' }}
-                      <b-icon-question-circle
-                        v-if="showHelp"
-                        v-b-tooltip.hover
-                        data-test-id="smtpSettings-icon-primaryRecipientEmailAddressHelp-2"
-                        :title="$t('pageSmtp.recipientEmailAddressHelp')"
-                        class="ml-1 align-middle"
-                      />
-                    </label>
-                    <b-form-group
-                      id="smtp-recipient-email-address-2"
-                      label-for="smtp-recipient-email-address-2-input"
-                    >
-                      <b-form-input
-                        id="smtp-recipient-email-address-2-input"
-                        v-model="primary.recipientEmailAddress2"
-                        data-test-id="smtp-input-recipientEmailAddress-2"
-                        :disabled="!primary.enableConfiguration"
-                        :state="
-                          getValidationState($v.primary.recipientEmailAddress2)
-                        "
-                        @input="$v.primary.recipientEmailAddress2.$touch()"
-                      />
-                      <b-button
-                        data-test-id="smtpSettings-button-cancelPrimaryRecipientEmail"
-                        variant="cancel"
-                        class="input-action-btn cancel-btn"
-                        @click="cancelPrimaryRecipientEmail('2')"
-                      >
-                        <icon-misuse />
-                      </b-button>
-                      <b-form-invalid-feedback
-                        role="alert"
-                        data-test-id="smtpSettings-text-primaryRecipientEmailAddressInvalid-2"
-                      >
-                        <template
-                          v-if="!$v.primary.recipientEmailAddress2.email"
-                        >
-                          {{ $t('global.form.invalidFormat') }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                  </div>
-                  <div v-if="primary.recipientEmail3" class="smtp-col">
-                    <label
-                      for="smtp-recipient-email-address-3-input"
-                      class="d-flex align-items-center"
-                      data-test-id="smtpSettings-label-primaryRecipientEmailAddress-3"
-                    >
-                      {{
-                        $t('pageSmtp.labelRecipientEmailAddress') +
-                        (primary.recipientEmail2 ? ' 3' : ' 2')
-                      }}
-                      <b-icon-question-circle
-                        v-if="showHelp"
-                        v-b-tooltip.hover
-                        data-test-id="smtpSettings-icon-primaryRecipientEmailAddressHelp-3"
-                        :title="$t('pageSmtp.recipientEmailAddressHelp')"
-                        class="ml-1 align-middle"
-                      />
-                    </label>
-                    <b-form-group
-                      id="smtp-recipient-email-address-3"
-                      label-for="smtp-recipient-email-address-3-input"
-                    >
-                      <b-form-input
-                        id="smtp-recipient-email-address-3-input"
-                        v-model="primary.recipientEmailAddress3"
-                        data-test-id="smtp-input-recipientEmailAddress-3"
-                        :disabled="!primary.enableConfiguration"
-                        :state="
-                          getValidationState($v.primary.recipientEmailAddress3)
-                        "
-                        @input="$v.primary.recipientEmailAddress3.$touch()"
-                      />
-                      <b-button
-                        data-test-id="smtpSettings-button-cancelPrimaryRecipientEmail3"
-                        variant="cancel"
-                        class="input-action-btn cancel-btn"
-                        @click="cancelPrimaryRecipientEmail('3')"
-                      >
-                        <icon-misuse />
-                      </b-button>
-                      <b-form-invalid-feedback
-                        role="alert"
-                        data-test-id="smtpSettings-text-primaryRecipientEmailAddressInvalid-3"
-                      >
-                        <template
-                          v-if="!$v.primary.recipientEmailAddress3.email"
-                        >
-                          {{ $t('global.form.invalidFormat') }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                  </div>
-                  <div v-if="primary.recipientEmail4" class="smtp-col">
-                    <label
-                      for="smtp-recipient-email-address-4-input"
-                      class="d-flex align-items-center"
-                      data-test-id="smtpSettings-label-primaryRecipientEmailAddress-4"
-                    >
-                      {{
-                        $t('pageSmtp.labelRecipientEmailAddress') +
-                        (primary.recipientEmail2 && primary.recipientEmail3
-                          ? ' 4'
-                          : primary.recipientEmail2 || primary.recipientEmail3
-                            ? ' 3'
-                            : ' 2')
-                      }}
-                      <b-icon-question-circle
-                        v-if="showHelp"
-                        v-b-tooltip.hover
-                        data-test-id="smtpSettings-icon-primaryRecipientEmailAddressHelp-4"
-                        :title="$t('pageSmtp.recipientEmailAddressHelp')"
-                        class="ml-1 align-middle"
-                      />
-                    </label>
-                    <b-form-group
-                      id="smtp-recipient-email-address-4"
-                      label-for="smtp-recipient-email-address-4-input"
-                    >
-                      <b-form-input
-                        id="smtp-recipient-email-address-4-input"
-                        v-model="primary.recipientEmailAddress4"
-                        data-test-id="smtp-input-recipientEmailAddress-4"
-                        :disabled="!primary.enableConfiguration"
-                        :state="
-                          getValidationState($v.primary.recipientEmailAddress4)
-                        "
-                        @input="$v.primary.recipientEmailAddress4.$touch()"
-                      />
-                      <b-button
-                        data-test-id="smtpSettings-button-cancelPrimaryRecipientEmail4"
-                        variant="cancel"
-                        class="input-action-btn cancel-btn"
-                        @click="cancelPrimaryRecipientEmail('4')"
-                      >
-                        <icon-misuse />
-                      </b-button>
-                      <b-form-invalid-feedback
-                        role="alert"
-                        data-test-id="smtpSettings-text-primaryRecipientEmailAddressInvalid-4"
-                      >
-                        <template
-                          v-if="!$v.primary.recipientEmailAddress4.email"
-                        >
-                          {{ $t('global.form.invalidFormat') }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                  </div>
-                </div>
-              </div>
-
               <!-- TLS Configuration Section -->
               <div
                 class="smtp-section"
@@ -1140,254 +903,6 @@
                 </div>
               </div>
 
-              <!-- Recipient Email Section -->
-              <!-- Recipient Email Section -->
-              <!-- Recipient Email Section -->
-              <div
-                class="smtp-section"
-                data-test-id="smtpSettings-section-secondaryRecipientEmail"
-              >
-                <div
-                  class="smtp-card-header"
-                  data-test-id="smtpSettings-header-secondaryRecipientEmail"
-                >
-                  <span
-                    class="smtp-card-title"
-                    data-test-id="smtpSettings-title-secondaryRecipientEmail"
-                  >
-                    <icon-email />
-                    {{ $t('pageSmtp.recipientEmailAddress') }}
-                  </span>
-                  <b-button
-                    data-test-id="smtpSettings-button-addSecondaryRecipientEmail"
-                    variant="primary"
-                    class="smtp-add-btn"
-                    :disabled="
-                      secondary.recipientCount >= 4 ||
-                      !secondary.enableConfiguration
-                    "
-                    @click="addSecondaryRecipientEmail"
-                  >
-                    <icon-add />{{ $t('pageSmtp.addRecipientEmailAddress') }}
-                  </b-button>
-                </div>
-                <div class="smtp-row"></div>
-                <div class="smtp-row">
-                  <div class="smtp-col">
-                    <label
-                      for="smtp-secondary-recipient-email-address-1-input"
-                      class="d-flex align-items-center"
-                      data-test-id="smtpSettings-label-secondaryRecipientEmailAddress-1"
-                    >
-                      {{ $t('pageSmtp.labelRecipientEmailAddress') + ' 1' }}
-                      <b-icon-question-circle
-                        v-if="showHelp"
-                        v-b-tooltip.hover
-                        data-test-id="smtpSettings-icon-secondaryRecipientEmailAddressHelp-1"
-                        :title="$t('pageSmtp.recipientEmailAddressHelp')"
-                        class="ml-1 align-middle"
-                      />
-                    </label>
-                    <b-form-group
-                      id="smtp-recipient-email-address-1"
-                      label-for="smtp-secondary-recipient-email-address-1-input"
-                    >
-                      <b-form-input
-                        id="smtp-secondary-recipient-email-address-1-input"
-                        v-model="secondary.recipientEmailAddress1"
-                        data-test-id="smtp-input-recipientEmailAddressSecondary-1"
-                        :disabled="!secondary.enableConfiguration"
-                        :state="
-                          getValidationState(
-                            $v.secondary.recipientEmailAddress1,
-                          )
-                        "
-                        @input="$v.secondary.recipientEmailAddress1.$touch()"
-                      />
-                      <b-form-invalid-feedback
-                        role="alert"
-                        data-test-id="smtpSettings-text-secondaryRecipientEmailAddressInvalid-1"
-                      >
-                        <template
-                          v-if="!$v.secondary.recipientEmailAddress1.required"
-                        >
-                          {{ $t('global.form.fieldRequired') }}
-                        </template>
-                        <template
-                          v-if="!$v.secondary.recipientEmailAddress1.email"
-                        >
-                          {{ $t('global.form.invalidFormat') }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                  </div>
-                  <div v-if="secondary.recipientEmail2" class="smtp-col">
-                    <label
-                      for="smtp-secondary-recipient-email-address-2-input"
-                      class="d-flex align-items-center"
-                      data-test-id="smtpSettings-label-secondaryRecipientEmailAddress-2"
-                    >
-                      {{ $t('pageSmtp.labelRecipientEmailAddress') + ' 2' }}
-                      <b-icon-question-circle
-                        v-if="showHelp"
-                        v-b-tooltip.hover
-                        data-test-id="smtpSettings-icon-secondaryRecipientEmailAddressHelp-2"
-                        :title="$t('pageSmtp.recipientEmailAddressHelp')"
-                        class="ml-1 align-middle"
-                      />
-                    </label>
-                    <b-form-group
-                      id="smtp-recipient-email-address-2"
-                      label-for="smtp-secondary-recipient-email-address-2-input"
-                    >
-                      <b-form-input
-                        id="smtp-secondary-recipient-email-address-2-input"
-                        v-model="secondary.recipientEmailAddress2"
-                        data-test-id="smtp-input-recipientEmailAddressSecondary-2"
-                        :disabled="!secondary.enableConfiguration"
-                        :state="
-                          getValidationState(
-                            $v.secondary.recipientEmailAddress2,
-                          )
-                        "
-                        @input="$v.secondary.recipientEmailAddress2.$touch()"
-                      />
-                      <b-button
-                        data-test-id="smtpSettings-button-cancelSecondaryRecipientEmail"
-                        variant="cancel"
-                        class="input-action-btn cancel-btn"
-                        @click="cancelSecondaryRecipientEmail('2')"
-                      >
-                        <icon-misuse />
-                      </b-button>
-                      <b-form-invalid-feedback
-                        role="alert"
-                        data-test-id="smtpSettings-text-secondaryRecipientEmailAddressInvalid-2"
-                      >
-                        <template
-                          v-if="!$v.secondary.recipientEmailAddress2.email"
-                        >
-                          {{ $t('global.form.invalidFormat') }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                  </div>
-                  <div v-if="secondary.recipientEmail3" class="smtp-col">
-                    <label
-                      for="smtp-secondary-recipient-email-address-3-input"
-                      class="d-flex align-items-center"
-                      data-test-id="smtpSettings-label-secondaryRecipientEmailAddress-3"
-                    >
-                      {{
-                        $t('pageSmtp.labelRecipientEmailAddress') +
-                        (secondary.recipientEmail2 ? ' 3' : ' 2')
-                      }}
-                      <b-icon-question-circle
-                        v-if="showHelp"
-                        v-b-tooltip.hover
-                        data-test-id="smtpSettings-icon-secondaryRecipientEmailAddressHelp-3"
-                        :title="$t('pageSmtp.recipientEmailAddressHelp')"
-                        class="ml-1 align-middle"
-                      />
-                    </label>
-                    <b-form-group
-                      id="smtp-recipient-email-address-3"
-                      label-for="smtp-secondary-recipient-email-address-3-input"
-                    >
-                      <b-form-input
-                        id="smtp-secondary-recipient-email-address-3-input"
-                        v-model="secondary.recipientEmailAddress3"
-                        data-test-id="smtp-input-recipientEmailAddressSecondary-3"
-                        :disabled="!secondary.enableConfiguration"
-                        :state="
-                          getValidationState(
-                            $v.secondary.recipientEmailAddress3,
-                          )
-                        "
-                        @input="$v.secondary.recipientEmailAddress3.$touch()"
-                      />
-                      <b-button
-                        data-test-id="smtpSettings-button-cancelSecondaryRecipientEmail3"
-                        variant="cancel"
-                        class="input-action-btn cancel-btn"
-                        @click="cancelSecondaryRecipientEmail('3')"
-                      >
-                        <icon-misuse />
-                      </b-button>
-                      <b-form-invalid-feedback
-                        role="alert"
-                        data-test-id="smtpSettings-text-secondaryRecipientEmailAddressInvalid-3"
-                      >
-                        <template
-                          v-if="!$v.secondary.recipientEmailAddress3.email"
-                        >
-                          {{ $t('global.form.invalidFormat') }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                  </div>
-                  <div v-if="secondary.recipientEmail4" class="smtp-col">
-                    <label
-                      for="smtp-secondary-recipient-email-address-4-input"
-                      class="d-flex align-items-center"
-                      data-test-id="smtpSettings-label-secondaryRecipientEmailAddress-4"
-                    >
-                      {{
-                        $t('pageSmtp.labelRecipientEmailAddress') +
-                        (secondary.recipientEmail2 && secondary.recipientEmail3
-                          ? ' 4'
-                          : secondary.recipientEmail2 ||
-                              secondary.recipientEmail3
-                            ? ' 3'
-                            : ' 2')
-                      }}
-                      <b-icon-question-circle
-                        v-if="showHelp"
-                        v-b-tooltip.hover
-                        data-test-id="smtpSettings-icon-secondaryRecipientEmailAddressHelp-4"
-                        :title="$t('pageSmtp.recipientEmailAddressHelp')"
-                        class="ml-1 align-middle"
-                      />
-                    </label>
-                    <b-form-group
-                      id="smtp-recipient-email-address-4"
-                      label-for="smtp-secondary-recipient-email-address-4-input"
-                    >
-                      <b-form-input
-                        id="smtp-secondary-recipient-email-address-4-input"
-                        v-model="secondary.recipientEmailAddress4"
-                        data-test-id="smtp-input-recipientEmailAddressSecondary-4"
-                        :disabled="!secondary.enableConfiguration"
-                        :state="
-                          getValidationState(
-                            $v.secondary.recipientEmailAddress4,
-                          )
-                        "
-                        @input="$v.secondary.recipientEmailAddress4.$touch()"
-                      />
-                      <b-button
-                        data-test-id="smtpSettings-button-cancelSecondaryRecipientEmail4"
-                        variant="cancel"
-                        class="input-action-btn cancel-btn"
-                        @click="cancelSecondaryRecipientEmail('4')"
-                      >
-                        <icon-misuse />
-                      </b-button>
-                      <b-form-invalid-feedback
-                        role="alert"
-                        data-test-id="smtpSettings-text-secondaryRecipientEmailAddressInvalid-4"
-                      >
-                        <template
-                          v-if="!$v.secondary.recipientEmailAddress4.email"
-                        >
-                          {{ $t('global.form.invalidFormat') }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                  </div>
-                </div>
-              </div>
-
               <!-- TLS Configuration Section -->
               <div
                 class="smtp-section"
@@ -1640,12 +1155,9 @@ import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin';
 import LoadingBarMixin, { loading } from '@/components/Mixins/LoadingBarMixin';
 import LicenseExpiryAlert from '@/components/Global/LicenseExpiryAlert';
-import IconAdd from '@carbon/icons-vue/es/add--alt/20';
-import IconMisuse from '@carbon/icons-vue/es/misuse/20';
 import IconSettings from '@carbon/icons-vue/es/settings/20';
 import IconUser from '@carbon/icons-vue/es/user--avatar/20';
 import IconServer from '@carbon/icons-vue/es/data--base/20';
-import IconEmail from '@carbon/icons-vue/es/send--alt/20';
 import IconSecurity from '@carbon/icons-vue/es/security/20';
 import InputPasswordToggle from '@/components/Global/InputPasswordToggle';
 import LicensecheckMixin from '@/components/Mixins/LicensecheckMixin';
@@ -1658,12 +1170,9 @@ export default {
   name: 'SmtpSettings',
   components: {
     LicenseExpiryAlert,
-    IconAdd,
-    IconMisuse,
     IconSettings,
     IconUser,
     IconServer,
-    IconEmail,
     IconSecurity,
     InputPasswordToggle,
     IconSave,
@@ -1675,19 +1184,11 @@ export default {
         serverAddress: '',
         port: null,
         senderEmailAddress: '',
-        recipientEmailAddress1: '',
-        recipientEmailAddress2: '',
-        recipientEmailAddress3: '',
-        recipientEmailAddress4: '',
         enableConfiguration: false,
         tlsEnable: false,
         authentication: false,
         username: '',
         password: '',
-        recipientCount: 1,
-        recipientEmail2: false,
-        recipientEmail3: false,
-        recipientEmail4: false,
         cacertPEM: '',
         serverCRT: '',
         serverKey: '',
@@ -1701,19 +1202,11 @@ export default {
         serverAddress: '',
         port: null,
         senderEmailAddress: '',
-        recipientEmailAddress1: '',
-        recipientEmailAddress2: '',
-        recipientEmailAddress3: '',
-        recipientEmailAddress4: '',
         enableConfiguration: false,
         tlsEnable: false,
         authentication: false,
         username: '',
         password: '',
-        recipientCount: 1,
-        recipientEmail2: false,
-        recipientEmail3: false,
-        recipientEmail4: false,
         cacertPEM: '',
         serverCRT: '',
         serverKey: '',
@@ -1789,31 +1282,6 @@ export default {
               return true;
             }
           }),
-          email: function (val) {
-            return !val ? true : this.emailValidation(val);
-          },
-        },
-        recipientEmailAddress1: {
-          required: requiredIf(function (primary) {
-            if (primary.enableConfiguration) {
-              return true;
-            }
-          }),
-          email: function (val) {
-            return !val ? true : this.emailValidation(val);
-          },
-        },
-        recipientEmailAddress2: {
-          email: function (val) {
-            return !val ? true : this.emailValidation(val);
-          },
-        },
-        recipientEmailAddress3: {
-          email: function (val) {
-            return !val ? true : this.emailValidation(val);
-          },
-        },
-        recipientEmailAddress4: {
           email: function (val) {
             return !val ? true : this.emailValidation(val);
           },
@@ -1915,31 +1383,6 @@ export default {
             return !val ? true : this.emailValidation(val);
           },
         },
-        recipientEmailAddress1: {
-          required: requiredIf(function (secondary) {
-            if (secondary.enableConfiguration) {
-              return true;
-            }
-          }),
-          email: function (val) {
-            return !val ? true : this.emailValidation(val);
-          },
-        },
-        recipientEmailAddress2: {
-          email: function (val) {
-            return !val ? true : this.emailValidation(val);
-          },
-        },
-        recipientEmailAddress3: {
-          email: function (val) {
-            return !val ? true : this.emailValidation(val);
-          },
-        },
-        recipientEmailAddress4: {
-          email: function (val) {
-            return !val ? true : this.emailValidation(val);
-          },
-        },
         username: {
           required: requiredIf(function (secondary) {
             if (secondary.enableConfiguration && secondary.authentication) {
@@ -2006,23 +1449,29 @@ export default {
   },
   created() {
     this.startLoader();
-    this.$store.dispatch('smtp/getSMTPdata').finally(() => {
-      this.endLoader();
-      this.primary.enableConfiguration =
-        this.$store.getters['smtp/isPrimaryConfig'].smtpServiceEnabled;
-      this.secondary.enableConfiguration =
-        this.$store.getters['smtp/isSecondaryConfig'].smtpServiceEnabled;
-      this.primaryConfiguration = true;
-      this.updateSMTPPrimaryData();
-      this.secondaryConfiguration = true;
-      this.updateSMTPSecondaryData();
-    });
+    this.$store
+      .dispatch('smtp/getSMTPdata')
+      .then(() => {
+        this.primary.enableConfiguration =
+          this.$store.getters['smtp/isPrimaryConfig'].smtpServiceEnabled;
+        this.secondary.enableConfiguration =
+          this.$store.getters['smtp/isSecondaryConfig'].smtpServiceEnabled;
+        this.primaryConfiguration = true;
+        this.updateSMTPPrimaryData();
+        this.secondaryConfiguration = true;
+        this.updateSMTPSecondaryData();
+      })
+      .catch(({ message }) => {
+        this.errorToast(message);
+      })
+      .finally(() => {
+        this.endLoader();
+      });
   },
   methods: {
     handleSubmit() {
       this.$v.$touch();
       if (this.$v.$invalid) return;
-      console.log('recipientEmailAddress', this.primary.recipientEmailAddress);
       let data = {
         Oem: {
           Ami: {
@@ -2034,23 +1483,11 @@ export default {
         },
       };
       if (this.primary.enableConfiguration) {
-        let recipientMail = [];
-        recipientMail.push(this.primary.recipientEmailAddress1);
-        this.primary.recipientEmailAddress2
-          ? recipientMail.push(this.primary.recipientEmailAddress2)
-          : null;
-        this.primary.recipientEmailAddress3
-          ? recipientMail.push(this.primary.recipientEmailAddress3)
-          : null;
-        this.primary.recipientEmailAddress4
-          ? recipientMail.push(this.primary.recipientEmailAddress4)
-          : null;
         const primaryConfig = {
           Authentication: this.primary.authentication,
           Enable: this.primary.enableConfiguration,
           Host: this.primary.serverAddress,
           Port: parseInt(this.primary.port),
-          Recipient: recipientMail,
           Sender: this.primary.senderEmailAddress,
           TLSEnable: this.primary.tlsEnable,
           OAUTH: this.primary.tlsEnable ? this.primary.oAuthEnable : false,
@@ -2063,23 +1500,11 @@ export default {
         data.Oem.Ami.SMTP.PrimaryConfiguration = primaryConfig;
       }
       if (this.secondary.enableConfiguration) {
-        let recipientMail = [];
-        recipientMail.push(this.secondary.recipientEmailAddress1);
-        this.secondary.recipientEmailAddress2
-          ? recipientMail.push(this.secondary.recipientEmailAddress2)
-          : null;
-        this.secondary.recipientEmailAddress3
-          ? recipientMail.push(this.secondary.recipientEmailAddress3)
-          : null;
-        this.secondary.recipientEmailAddress4
-          ? recipientMail.push(this.secondary.recipientEmailAddress4)
-          : null;
         const secondaryConfig = {
           Authentication: this.secondary.authentication,
           Enable: this.secondary.enableConfiguration,
           Host: this.secondary.serverAddress,
           Port: parseInt(this.secondary.port),
-          Recipient: recipientMail,
           Sender: this.secondary.senderEmailAddress,
           TLSEnable: this.secondary.tlsEnable,
           OAUTH: this.secondary.tlsEnable ? this.secondary.oAuthEnable : false,
@@ -2138,14 +1563,6 @@ export default {
         this.primary.port = this.$store.getters['smtp/isPrimaryConfig'].port;
         this.primary.senderEmailAddress =
           this.$store.getters['smtp/isPrimaryConfig'].senderEmailAddress;
-        this.primary.recipientEmailAddress1 =
-          this.$store.getters['smtp/isPrimaryConfig'].recipientEmailAddress1;
-        this.primary.recipientEmailAddress2 =
-          this.$store.getters['smtp/isPrimaryConfig'].recipientEmailAddress2;
-        this.primary.recipientEmailAddress3 =
-          this.$store.getters['smtp/isPrimaryConfig'].recipientEmailAddress3;
-        this.primary.recipientEmailAddress4 =
-          this.$store.getters['smtp/isPrimaryConfig'].recipientEmailAddress4;
         this.primary.tlsEnable =
           this.$store.getters['smtp/isPrimaryConfig'].tlsEnable;
         this.primary.authentication =
@@ -2164,25 +1581,6 @@ export default {
           this.$store.getters['smtp/isPrimaryConfig'].oAuthEnable;
         this.primary.accessToken =
           this.$store.getters['smtp/isPrimaryConfig'].accessToken;
-        this.primary.recipientEmail2 = this.primary.recipientEmailAddress2
-          ? true
-          : false;
-        this.primary.recipientEmail3 = this.primary.recipientEmailAddress3
-          ? true
-          : false;
-        this.primary.recipientEmail4 = this.primary.recipientEmailAddress4
-          ? true
-          : false;
-        this.primary.recipientCount = 1;
-        if (this.primary.recipientEmailAddress2) {
-          this.primary.recipientCount = 2;
-        }
-        if (this.primary.recipientEmailAddress3) {
-          this.primary.recipientCount = 3;
-        }
-        if (this.primary.recipientEmailAddress4) {
-          this.primary.recipientCount = 4;
-        }
       } else {
         this.primary.cacertModifiedDate =
           this.$store.getters['smtp/isPrimaryConfig'].cacertModifiedDate;
@@ -2200,14 +1598,6 @@ export default {
           this.$store.getters['smtp/isSecondaryConfig'].port;
         this.secondary.senderEmailAddress =
           this.$store.getters['smtp/isSecondaryConfig'].senderEmailAddress;
-        this.secondary.recipientEmailAddress1 =
-          this.$store.getters['smtp/isSecondaryConfig'].recipientEmailAddress1;
-        this.secondary.recipientEmailAddress2 =
-          this.$store.getters['smtp/isSecondaryConfig'].recipientEmailAddress2;
-        this.secondary.recipientEmailAddress3 =
-          this.$store.getters['smtp/isSecondaryConfig'].recipientEmailAddress3;
-        this.secondary.recipientEmailAddress4 =
-          this.$store.getters['smtp/isSecondaryConfig'].recipientEmailAddress4;
         this.secondary.tlsEnable =
           this.$store.getters['smtp/isSecondaryConfig'].tlsEnable;
         this.secondary.authentication =
@@ -2226,25 +1616,6 @@ export default {
           this.$store.getters['smtp/isSecondaryConfig'].oAuthEnable;
         this.secondary.accessToken =
           this.$store.getters['smtp/isSecondaryConfig'].accessToken;
-        this.secondary.recipientEmail2 = this.secondary.recipientEmailAddress2
-          ? true
-          : false;
-        this.secondary.recipientEmail3 = this.secondary.recipientEmailAddress3
-          ? true
-          : false;
-        this.secondary.recipientEmail4 = this.secondary.recipientEmailAddress4
-          ? true
-          : false;
-        this.secondary.recipientCount = 1;
-        if (this.secondary.recipientEmailAddress2) {
-          this.secondary.recipientCount = 2;
-        }
-        if (this.secondary.recipientEmailAddress3) {
-          this.secondary.recipientCount = 3;
-        }
-        if (this.secondary.recipientEmailAddress4) {
-          this.secondary.recipientCount = 4;
-        }
       } else {
         this.secondary.cacertModifiedDate =
           this.$store.getters['smtp/isSecondaryConfig'].cacertModifiedDate;
@@ -2333,60 +1704,6 @@ export default {
     secondaryAuthChange() {
       this.secondary.username = '';
       this.secondary.password = '';
-    },
-    addPrimaryRecipientEmail() {
-      this.primary.recipientCount++;
-      if (!this.primary.recipientEmail2) {
-        this.primary.recipientEmail2 = true;
-      } else if (!this.primary.recipientEmail3) {
-        this.primary.recipientEmail3 = true;
-      } else if (!this.primary.recipientEmail4) {
-        this.primary.recipientEmail4 = true;
-      }
-    },
-    addSecondaryRecipientEmail() {
-      this.secondary.recipientCount++;
-      if (!this.secondary.recipientEmail2) {
-        this.secondary.recipientEmail2 = true;
-      } else if (!this.secondary.recipientEmail3) {
-        this.secondary.recipientEmail3 = true;
-      } else if (!this.secondary.recipientEmail4) {
-        this.secondary.recipientEmail4 = true;
-      }
-    },
-    cancelRecipient(id) {
-      document.getElementById(id).style.display = 'none';
-      this.primary.recipientCount--;
-    },
-    cancelPrimaryRecipientEmail(id) {
-      if (id.indexOf('2') != -1) {
-        this.primary.recipientEmail2 = false;
-        this.primary.recipientEmailAddress2 = '';
-      }
-      if (id.indexOf('3') != -1) {
-        this.primary.recipientEmail3 = false;
-        this.primary.recipientEmailAddress3 = '';
-      }
-      if (id.indexOf('4') != -1) {
-        this.primary.recipientEmail4 = false;
-        this.primary.recipientEmailAddress4 = '';
-      }
-      this.primary.recipientCount--;
-    },
-    cancelSecondaryRecipientEmail(id) {
-      if (id.indexOf('2') != -1) {
-        this.secondary.recipientEmail2 = false;
-        this.secondary.recipientEmailAddress2 = '';
-      }
-      if (id.indexOf('3') != -1) {
-        this.secondary.recipientEmail3 = false;
-        this.secondary.recipientEmailAddress3 = '';
-      }
-      if (id.indexOf('4') != -1) {
-        this.secondary.recipientEmail4 = false;
-        this.secondary.recipientEmailAddress4 = '';
-      }
-      this.secondary.recipientCount--;
     },
     onFileUpload(file, type, config) {
       if (file) {

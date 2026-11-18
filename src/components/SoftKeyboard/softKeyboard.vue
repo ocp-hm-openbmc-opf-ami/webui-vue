@@ -113,15 +113,6 @@ export default {
       ],
     };
   },
-  mounted() {
-    this.renderSoftkeyboard('displayObjEnglish');
-    this.$root.$on('enable-softkeyboard-btn', () =>
-      this.handleSoftkeyboardDropdown(false),
-    );
-    this.$root.$on('disable-softkeyboard-btn', () =>
-      this.handleSoftkeyboardDropdown(true),
-    );
-  },
   computed: {
     hostKeyboardLEDState() {
       return this.$store.getters['kvm/gethostKeyboardLEDState'];
@@ -131,6 +122,15 @@ export default {
     hostKeyboardLEDState(ledState) {
       this.syncJapaneseCapsLockIndicator(ledState);
     },
+  },
+  mounted() {
+    this.renderSoftkeyboard('displayObjEnglish');
+    this.$root.$on('enable-softkeyboard-btn', () =>
+      this.handleSoftkeyboardDropdown(false),
+    );
+    this.$root.$on('disable-softkeyboard-btn', () =>
+      this.handleSoftkeyboardDropdown(true),
+    );
   },
   methods: {
     handleSoftkeyboardDropdown(status) {
