@@ -2362,6 +2362,7 @@
         },
         "modal": {
             "addNewRoleGroup": "Add New Role group",
+            "changeServiceTypeMessage": "Applying the selected service's settings will disable %{otherService}. Continue?",
             "deleteRoleGroupBatchConfirmMessage": "Are you sure you want to delete %{count} role group? This action cannot be undone. | Are you sure you want to delete %{count} role groups? This action cannot be undone.",
             "deleteRoleGroupConfirmMessage": "Are you sure you want to delete '%{groupName}'? This action cannot be undone.",
             "deleteRoleGroup": "Delete Role Group",

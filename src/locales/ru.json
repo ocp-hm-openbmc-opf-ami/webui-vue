@@ -2307,6 +2307,7 @@
         },
         "modal": {
             "addNewRoleGroup": "Добавить новую группу ролей",
+            "changeServiceTypeMessage": "При применении настроек выбранной службы %{otherService} будет отключена. Продолжить?",
             "deleteRoleGroupBatchConfirmMessage": "Вы уверены, что хотите удалить %{count} группу ролей? Это действие нельзя отменить. | Вы уверены, что хотите удалить %{count} группы ролей? Это действие нельзя отменить.",
             "deleteRoleGroupConfirmMessage": "Вы уверены, что хотите удалить '%{groupName}'? Это действие нельзя отменить.",
             "deleteRoleGroup": "Удалить группу ролей",

@@ -2309,6 +2309,7 @@
         },
         "modal": {
             "addNewRoleGroup": "添加新角色组",
+            "changeServiceTypeMessage": "应用所选服务的设置将禁用 %{otherService}。是否继续？",
             "deleteRoleGroupBatchConfirmMessage": "您确定要删除%{count}个角色组吗？此操作无法撤消。 | 您确定要删除%{count}个角色组吗？此操作无法撤消。",
             "deleteRoleGroupConfirmMessage": "您确定要删除'%{groupName}'吗？此操作无法撤消。",
             "deleteRoleGroup": "删除角色组",

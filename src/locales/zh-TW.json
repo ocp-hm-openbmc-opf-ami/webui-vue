@@ -2312,6 +2312,7 @@
         },
         "modal": {
             "addNewRoleGroup": "新增角色群組",
+            "changeServiceTypeMessage": "套用所選服務的設定將停用 %{otherService}。是否繼續？",
             "deleteRoleGroupBatchConfirmMessage": "您確定要刪除%{count}個角色群組嗎？此動作無法復原。 | 您確定要刪除%{count}個角色群組嗎？此動作無法復原。",
             "deleteRoleGroupConfirmMessage": "您確定要刪除'%{groupName}'嗎？此動作無法復原。",
             "deleteRoleGroup": "刪除角色群組",

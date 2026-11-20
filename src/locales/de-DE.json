@@ -2312,6 +2312,7 @@
         },
         "modal": {
             "addNewRoleGroup": "Neue Rollengruppe hinzufügen",
+            "changeServiceTypeMessage": "Beim Anwenden der Einstellungen des ausgewählten Dienstes wird %{otherService} deaktiviert. Fortfahren?",
             "deleteRoleGroupBatchConfirmMessage": "Möchten Sie wirklich %{count} Rollengruppe löschen? Diese Aktion kann nicht rückgängig gemacht werden. | Möchten Sie wirklich %{count} Rollengruppen löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
             "deleteRoleGroupConfirmMessage": "Möchten Sie wirklich '%{groupName}' löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
             "deleteRoleGroup": "Rollengruppe löschen",

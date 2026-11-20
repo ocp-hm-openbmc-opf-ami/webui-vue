@@ -812,18 +812,6 @@ export default {
       ];
     },
   },
-  watch: {
-    isServiceEnabled: function () {
-      const svc = this.form.activeDirectoryEnabled
-        ? this.activeDirectory
-        : this.ldap;
-      this.form.ldapAuthenticationEnabled = svc.serviceEnabled || false;
-    },
-    isActiveDirectoryEnabled: function (value) {
-      this.form.activeDirectoryEnabled = value;
-      this.setFormValues();
-    },
-  },
   validations: {
     form: {
       ldapAuthenticationEnabled: {},
@@ -862,13 +850,15 @@ export default {
     // Initialize both services
     this.$store
       .dispatch('ldap/getAccountSettings')
+      .then(() => {
+        this.form.activeDirectoryEnabled = !!this.isActiveDirectoryEnabled;
+        this.onChangeServiceType(this.form.activeDirectoryEnabled);
+        this.$v.form.$reset();
+      })
       .finally(() => this.endLoader());
     this.$store
       .dispatch('certificates/getCertificates')
       .finally(() => this.endLoader());
-
-    // Set form values from LdapSettings
-    this.setFormValues();
   },
   methods: {
     setActiveMainTab(tabId) {
@@ -877,7 +867,7 @@ export default {
     // Methods from LdapSettings
     setFormValues(serviceType) {
       if (!serviceType) {
-        serviceType = this.isActiveDirectoryEnabled
+        serviceType = this.form.activeDirectoryEnabled
           ? this.activeDirectory
           : this.ldap;
       }
@@ -901,9 +891,31 @@ export default {
       this.form.userIdAttribute = userAttribute;
       this.form.groupIdAttribute = groupsAttribute;
     },
-    handleSubmit() {
+    async handleSubmit() {
       this.$v.$touch();
       if (this.$v.$invalid) return;
+      const otherService = this.form.activeDirectoryEnabled
+        ? this.ldap
+        : this.activeDirectory;
+      if (otherService.serviceEnabled) {
+        const otherServiceName = this.$t(
+          this.form.activeDirectoryEnabled
+            ? 'pageLdap.form.openLDAP'
+            : 'pageLdap.form.activeDirectory',
+        );
+        const confirmed = await this.$bvModal.msgBoxConfirm(
+          this.$t('pageLdap.modal.changeServiceTypeMessage', {
+            otherService: otherServiceName,
+          }),
+          {
+            title: this.$t('pageLdap.form.serviceType'),
+            okTitle: this.$t('global.action.confirm'),
+            cancelTitle: this.$t('global.action.cancel'),
+            autoFocusButton: 'cancel',
+          },
+        );
+        if (!confirmed) return;
+      }
       const data = {
         serviceEnabled: this.form.ldapAuthenticationEnabled,
         activeDirectoryEnabled: this.form.activeDirectoryEnabled,
@@ -915,11 +927,11 @@ export default {
         groupIdAttribute: this.form.groupIdAttribute,
       };
       this.startLoader();
-      this.$store
+      return this.$store
         .dispatch('ldap/saveAccountSettings', data)
         .then((success) => {
           this.successToast(success);
-          this.setFormValues();
+          this.onChangeServiceType(this.form.activeDirectoryEnabled);
         })
         .catch(({ message }) => {
           this.errorToast(message);
@@ -936,12 +948,14 @@ export default {
         ? this.activeDirectory
         : this.ldap;
       this.setFormValues(serviceType);
-      this.form.ldapAuthenticationEnabled = serviceType.serviceEnabled || false;
+      this.form.ldapAuthenticationEnabled = serviceType.serviceEnabled;
     },
     onChangeldapAuthenticationEnabled(isServiceEnabled) {
       this.$v.form.ldapAuthenticationEnabled.$touch();
       if (!isServiceEnabled) {
-        this.setFormValues();
+        this.setFormValues(
+          this.form.activeDirectoryEnabled ? this.activeDirectory : this.ldap,
+        );
       }
       this.$v.form.$reset();
     },
