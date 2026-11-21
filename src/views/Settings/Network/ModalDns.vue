@@ -6,6 +6,14 @@
     :title="$t('pageNetwork.table.addDnsAddress')"
     @hidden="resetForm"
   >
+    <b-alert
+      v-if="bothDnsEnabled"
+      show
+      variant="warning"
+      data-test-id="modalDns-alert-staticDnsRestricted"
+    >
+      {{ restrictionMessage }}
+    </b-alert>
     <b-form id="form-dns" @submit.prevent="handleSubmit">
       <b-row>
         <b-col sm="6">
@@ -19,6 +27,7 @@
               v-model="form.staticDns"
               data-test-id="modalDns-input-staticDns"
               type="text"
+              :disabled="bothDnsEnabled"
               :state="getValidationState($v.form.staticDns)"
               @input="$v.form.staticDns.$touch()"
             />
@@ -33,6 +42,15 @@
                 v-if="$v.form.staticDns.required && !$v.form.staticDns.pattern"
               >
                 {{ $t('global.form.invalidFormat') }}
+              </template>
+              <template
+                v-if="
+                  $v.form.staticDns.required &&
+                  $v.form.staticDns.pattern &&
+                  !$v.form.staticDns.allowedVersion
+                "
+              >
+                {{ restrictionMessage }}
               </template>
             </b-form-invalid-feedback>
           </b-form-group>
@@ -68,6 +86,7 @@ import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import { required } from 'vuelidate/lib/validators';
 import IconCancel from '@carbon/icons-vue/es/rule--cancelled/20';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
+import { mapState } from 'vuex';
 
 export default {
   components: {
@@ -89,8 +108,35 @@ export default {
     };
   },
   computed: {
+    ...mapState('network', ['ethernetData', 'selectedInterfaceId']),
+    selectedInterface() {
+      return this.ethernetData.find(
+        (item) => item.Id === this.selectedInterfaceId,
+      );
+    },
+    ipv4DnsEnabled() {
+      return Boolean(this.selectedInterface?.DHCPv4?.UseDNSServers);
+    },
+    ipv6DnsEnabled() {
+      return Boolean(this.selectedInterface?.DHCPv6?.UseDNSServers);
+    },
+    bothDnsEnabled() {
+      return this.ipv4DnsEnabled && this.ipv6DnsEnabled;
+    },
+    restrictionMessage() {
+      if (this.bothDnsEnabled) {
+        return this.$t('pageNetwork.modal.staticDnsNotAllowed');
+      }
+      if (this.ipv4DnsEnabled) {
+        return this.$t('pageNetwork.modal.ipv4StaticDnsNotAllowed');
+      }
+      if (this.ipv6DnsEnabled) {
+        return this.$t('pageNetwork.modal.ipv6StaticDnsNotAllowed');
+      }
+      return '';
+    },
     isAddDisabled() {
-      return this.$v.$anyDirty && this.$v.$invalid;
+      return this.bothDnsEnabled || (this.$v.$anyDirty && this.$v.$invalid);
     },
   },
   validations() {
@@ -101,6 +147,12 @@ export default {
           pattern: function (val) {
             return this.ipStartValidation(val);
           },
+          allowedVersion: function (val) {
+            if (!val || this.bothDnsEnabled) return !this.bothDnsEnabled;
+            if (this.ipv4DnsEnabled) return !String(val).includes('.');
+            if (this.ipv6DnsEnabled) return !String(val).includes(':');
+            return true;
+          },
         },
       },
     };
@@ -108,7 +160,7 @@ export default {
   methods: {
     handleSubmit() {
       this.$v.$touch();
-      if (this.$v.$invalid) return;
+      if (this.bothDnsEnabled || this.$v.$invalid) return;
       this.$emit('ok', [this.form.staticDns]);
       this.closeModal();
     },

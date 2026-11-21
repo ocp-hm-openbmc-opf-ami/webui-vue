@@ -549,6 +549,28 @@ const NetworkStore = {
     },
     async saveDnsAddress({ dispatch, state }, dnsForm) {
       const newAddress = dnsForm;
+      const ethernetInterface = state.ethernetData.find(
+        (item) => item.Id === state.selectedInterfaceId,
+      );
+      const ipv4DnsEnabled = ethernetInterface?.DHCPv4?.UseDNSServers;
+      const ipv6DnsEnabled = ethernetInterface?.DHCPv6?.UseDNSServers;
+      if (ipv4DnsEnabled && ipv6DnsEnabled) {
+        throw new Error(i18n.t('pageNetwork.modal.staticDnsNotAllowed'));
+      }
+      if (
+        newAddress.some(
+          (address) => ipv4DnsEnabled && String(address).includes('.'),
+        )
+      ) {
+        throw new Error(i18n.t('pageNetwork.modal.ipv4StaticDnsNotAllowed'));
+      }
+      if (
+        newAddress.some(
+          (address) => ipv6DnsEnabled && String(address).includes(':'),
+        )
+      ) {
+        throw new Error(i18n.t('pageNetwork.modal.ipv6StaticDnsNotAllowed'));
+      }
       const originalAddresses =
         state.ethernetData[state.selectedInterfaceIndex].StaticNameServers;
       const newDnsArray = originalAddresses.concat(newAddress);

@@ -169,9 +169,11 @@ export default {
         .catch(({ message }) => this.errorToast(message));
     },
     initDnsModal() {
-      this.$store.dispatch('network/refreshSelectedEthernetData').then(() => {
-        this.$bvModal.show('modal-dns');
-      });
+      return this.$store
+        .dispatch('network/refreshSelectedEthernetData')
+        .then(() => {
+          this.$bvModal.show('modal-dns');
+        });
     },
   },
 };
