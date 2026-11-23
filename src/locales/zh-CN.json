@@ -1739,6 +1739,15 @@
             "fileInformation": "文件信息",
             "id": "ID"
         },
+        "help": {
+            "errorRecoveryMode": "检测到错误时选择错误恢复模式。无表示禁用恢复，热复位会重新启动服务，冷复位会执行完整的系统复位。",
+            "harvest": "启用微代码 (uCode) 和处理器序列号 (PPIN) 数据收集，以便收集崩溃转储。",
+            "mcaPolling": "机器检查架构 (MCA) 轮询用于监控硬件错误。启用后，请设置轮询间隔（0-100 秒）。",
+            "dramCeccPolling": "DRAM 可纠正错误校验码 (CECC) 轮询用于监控内存错误。启用后，请设置轮询间隔（0-100 秒）。",
+            "pcieAerPolling": "PCIe 高级错误报告 (AER) 轮询用于监控 PCIe 总线错误。启用后，请设置轮询间隔（0-100 秒）。",
+            "retry": "报告失败前的重试次数（1–99）。",
+            "polling": "启用轮询监控并设置各自的间隔（0-100 秒）。启用监控后必须设置间隔。"
+        },
         "harvestUcode": "获取 uCode",
         "harvestPpin": "获取 PPIN",
         "mcaPolling": "MCA 轮询",

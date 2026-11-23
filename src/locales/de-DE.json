@@ -1742,6 +1742,15 @@
             "fileInformation": "Dateiinformationen",
             "id": "ID"
         },
+        "help": {
+            "errorRecoveryMode": "Wählen Sie den Fehlerbehebungsmodus aus, der bei einem erkannten Fehler verwendet werden soll. „Keine“ deaktiviert die Fehlerbehebung, „Warmer Neustart“ startet die Dienste neu und „Kalter Neustart“ führt einen vollständigen Systemneustart durch.",
+            "harvest": "Aktivieren Sie die Erfassung von Mikrocode (uCode) und Prozessorseriennummern (PPIN) für die Sammlung von Absturzabbildern.",
+            "mcaPolling": "Die Abfrage der Machine Check Architecture (MCA) überwacht Hardwarefehler. Aktivieren Sie die Abfrage und legen Sie das Intervall fest (0-100 Sekunden).",
+            "dramCeccPolling": "Die Abfrage des DRAM Correctable Error Check Code (CECC) überwacht Speicherfehler. Aktivieren Sie die Abfrage und legen Sie das Intervall fest (0-100 Sekunden).",
+            "pcieAerPolling": "Die Abfrage von PCIe Advanced Error Reporting (AER) überwacht PCIe-Busfehler. Aktivieren Sie die Abfrage und legen Sie das Intervall fest (0-100 Sekunden).",
+            "retry": "Anzahl der Wiederholungsversuche (1–99), bevor ein Fehler gemeldet wird.",
+            "polling": "Aktivieren Sie die Überwachungsabfragen und legen Sie für jede ein Intervall fest (0-100 s). Bei aktivierter Überwachung muss ein Intervall angegeben werden."
+        },
         "harvestUcode": "uCode erfassen",
         "harvestPpin": "PPIN erfassen",
         "mcaPolling": "MCA-Abfrage",

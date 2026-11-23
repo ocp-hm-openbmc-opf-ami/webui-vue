@@ -1768,11 +1768,11 @@
         "help": {
             "errorRecoveryMode": "Select the error recovery mode when an error is detected. None disables recovery, Warm Reset restarts services, Cold Reset performs a full system reset.",
             "harvest": "Enable harvesting of microcode (uCode) and processor serial number (PPIN) data for crash dump collection.",
-            "mcaPolling": "Machine Check Architecture (MCA) polling monitors hardware errors. Enable and set the polling period (1–99 seconds).",
-            "dramCeccPolling": "DRAM Correctable Error Check Code (CECC) polling monitors memory errors. Enable and set the polling period (1–99 seconds).",
-            "pcieAerPolling": "PCIe Advanced Error Reporting (AER) polling monitors PCIe bus errors. Enable and set the polling period (1–99 seconds).",
+            "mcaPolling": "Machine Check Architecture (MCA) polling monitors hardware errors. Enable and set the polling period (0-100 seconds).",
+            "dramCeccPolling": "DRAM Correctable Error Check Code (CECC) polling monitors memory errors. Enable and set the polling period (0-100 seconds).",
+            "pcieAerPolling": "PCIe Advanced Error Reporting (AER) polling monitors PCIe bus errors. Enable and set the polling period (0-100 seconds).",
             "retry": "Number of retry attempts (1–99) before reporting a failure.",
-            "polling": "Enable polling monitors and set each period (1–99 s). Period is required when the monitor is enabled."
+            "polling": "Enable polling monitors and set each period (0-100 s). Period is required when the monitor is enabled."
         },
         "alert": {
             "serviceUnavailable1": "No ADDC configuration is available.",

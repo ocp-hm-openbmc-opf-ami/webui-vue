@@ -1742,6 +1742,15 @@
             "fileInformation": "檔案資訊",
             "id": "ID"
         },
+        "help": {
+            "errorRecoveryMode": "偵測到錯誤時，請選擇錯誤復原模式。「無」會停用復原，「熱重設」會重新啟動服務，「冷重設」會執行完整的系統重設。",
+            "harvest": "啟用微碼 (uCode) 和處理器序號 (PPIN) 資料收集，以供當機轉儲收集使用。",
+            "mcaPolling": "機器檢查架構 (MCA) 輪詢會監控硬體錯誤。啟用後，請設定輪詢間隔（0-100 秒）。",
+            "dramCeccPolling": "DRAM 可更正錯誤檢查碼 (CECC) 輪詢會監控記憶體錯誤。啟用後，請設定輪詢間隔（0-100 秒）。",
+            "pcieAerPolling": "PCIe 進階錯誤回報 (AER) 輪詢會監控 PCIe 匯流排錯誤。啟用後，請設定輪詢間隔（0-100 秒）。",
+            "retry": "回報失敗前的重試次數（1–99）。",
+            "polling": "啟用輪詢監控並設定各項輪詢間隔（0-100 秒）。啟用監控時必須設定間隔。"
+        },
         "harvestUcode": "收穫u碼",
         "harvestPpin": "收穫PPIN",
         "mcaPolling": "馬華民調",
