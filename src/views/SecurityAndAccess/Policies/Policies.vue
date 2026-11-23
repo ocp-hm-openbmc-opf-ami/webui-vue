@@ -843,6 +843,8 @@
                                     )
                                   "
                                   class="protocol-input"
+                                  inputmode="numeric"
+                                  :formatter="digitsOnly"
                                   @input="
                                     $v[media.validationKey].vmInterval.$touch()
                                   "
@@ -922,6 +924,8 @@
                                     )
                                   "
                                   class="protocol-input"
+                                  inputmode="numeric"
+                                  :formatter="digitsOnly"
                                   @input="
                                     $v[media.validationKey].vmCount.$touch()
                                   "
@@ -2736,6 +2740,9 @@ export default {
     },
     vmRetryCountValidation(val) {
       return this.validateRange(val, 3, 6);
+    },
+    digitsOnly(value) {
+      return String(value ?? '').replace(/\D/g, '');
     },
   },
 };

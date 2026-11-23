@@ -3613,6 +3613,7 @@
         "vmMaxSession": "Виртуальные носители",
         "webMaxSession": "Веб",
         "solSshPortValueLimits": "Пожалуйста, введите значения между %{min} и %{max}.",
+        "valueRange": "Значение должно быть от %{min} до %{max}.",
         "webPortValueLimits": "Пожалуйста, введите значения между %{min} и %{max}.",
         "policeskvm1": "KVM 1",
         "enableKvm1": "Включить службу KVM 1",

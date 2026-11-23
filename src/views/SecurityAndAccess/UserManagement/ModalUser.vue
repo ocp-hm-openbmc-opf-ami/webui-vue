@@ -1231,10 +1231,9 @@ export default {
       this.form.encryption = null;
       this.form.algorithm = null;
       this.form.readWritePermission = 'ReadOnly';
-      this.form.channelList = new Array(this.form.channelAccess.length).fill(
-        'ReadOnly',
-      );
-      this.form.channelAccess = [];
+      const channelCount = this.networkChannelList?.length || 0;
+      this.form.channelList = new Array(channelCount).fill('ReadOnly');
+      this.form.channelAccess = new Array(channelCount).fill(false);
       this.$v.$reset();
       this.$emit('hidden');
     },

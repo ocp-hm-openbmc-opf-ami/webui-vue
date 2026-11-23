@@ -3680,6 +3680,7 @@
         "vmMaxSession": "Virtual Media",
         "webMaxSession": "Web",
         "solSshPortValueLimits": "Kindly enter the values between %{min} and %{max}.",
+        "valueRange": "Value must be between %{min} and %{max}.",
         "webPortValueLimits": "Kindly enter the values between %{min} and %{max}.",
         "policeskvm1": "KVM 1",
         "enableKvm1": "Enable KVM 1 Service",
