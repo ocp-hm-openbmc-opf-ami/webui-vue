@@ -23,12 +23,19 @@ const mapSensorResponseToRow = (responseData, sensorUri = null) => ({
   units: responseData.ReadingUnits,
 });
 
+// Stop re-requesting a sensor URI after this many failed attempts (e.g. HTTP 500).
+const MAX_SENSOR_FETCH_ATTEMPTS = 3;
+// Pause after a batch with failures so retries don't hammer the BMC.
+const SENSOR_RETRY_DELAY_MS = 1000;
+
 const SensorsStore = {
   namespaced: true,
   state: {
     sensors: [],
     sensorCatalog: [],
     loadedSensorUris: [],
+    sensorFetchFailures: {},
+    skippedSensorUris: [],
     totalSensors: 0,
     graphSensors: {},
     sensorGraphRefresh: true,
@@ -37,7 +44,8 @@ const SensorsStore = {
     sensors: (state) => state.sensors,
     totalSensors: (state) => state.totalSensors,
     hasMoreSensors: (state) =>
-      state.loadedSensorUris.length < state.totalSensors,
+      state.loadedSensorUris.length + state.skippedSensorUris.length <
+      state.totalSensors,
     graphSensors: (state) => state.graphSensors,
     sensorGraphRefreshGet: (state) => state.sensorGraphRefresh,
   },
@@ -49,6 +57,8 @@ const SensorsStore = {
       state.sensors = [];
       state.sensorCatalog = [];
       state.loadedSensorUris = [];
+      state.sensorFetchFailures = {};
+      state.skippedSensorUris = [];
       state.totalSensors = 0;
     },
     setSensorCatalog: (state, sensorCatalog) => {
@@ -59,6 +69,20 @@ const SensorsStore = {
       state.loadedSensorUris = Array.from(
         new Set([...state.loadedSensorUris, ...uris]),
       );
+    },
+    // Count a failed fetch; give up on the URI once the attempt limit is hit.
+    recordSensorFetchFailure: (state, uri) => {
+      const attempts = (state.sensorFetchFailures[uri] ?? 0) + 1;
+      state.sensorFetchFailures = {
+        ...state.sensorFetchFailures,
+        [uri]: attempts,
+      };
+      if (
+        attempts >= MAX_SENSOR_FETCH_ATTEMPTS &&
+        !state.skippedSensorUris.includes(uri)
+      ) {
+        state.skippedSensorUris = [...state.skippedSensorUris, uri];
+      }
     },
     setGraphSensors: (state, sensors) => {
       state.graphSensors = sensors;
@@ -115,9 +139,12 @@ const SensorsStore = {
       });
     },
     async fetchNextSensorsBatch({ commit, state }, { count = 20 } = {}) {
-      const loadedSet = new Set(state.loadedSensorUris);
+      const doneSet = new Set([
+        ...state.loadedSensorUris,
+        ...state.skippedSensorUris,
+      ]);
       const remainingSensorUris = state.sensorCatalog.filter(
-        (uri) => !loadedSet.has(uri),
+        (uri) => !doneSet.has(uri),
       );
       const batchUris = remainingSensorUris.slice(0, count);
       if (!batchUris.length) return [];
@@ -127,6 +154,7 @@ const SensorsStore = {
 
       const sensorData = [];
       const succeededUris = [];
+      let hasFailures = false;
       results.forEach((result, index) => {
         const uri = batchUris[index];
         if (result.status === 'fulfilled' && result.value?.data) {
@@ -134,11 +162,18 @@ const SensorsStore = {
           succeededUris.push(uri);
         } else {
           console.log(result.reason ?? 'Failed to fetch sensor', uri);
+          commit('recordSensorFetchFailure', uri);
+          hasFailures = true;
         }
       });
 
       commit('setSensors', sensorData);
       commit('addLoadedSensorUris', succeededUris);
+      if (hasFailures) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, SENSOR_RETRY_DELAY_MS),
+        );
+      }
       return sensorData;
     },
     async getChassisCollection() {

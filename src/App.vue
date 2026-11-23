@@ -93,8 +93,7 @@ export default {
         Cookies.get('loginSessionSuccess') === 'false' &&
         window.name != 'kvmConsoleWindow' &&
         window.name != 'kvm1ConsoleWindow' &&
-        window.location.href.indexOf('serial-over-lan-console') == -1 &&
-        window.location.href.indexOf('/redfish/v1') != -1
+        window.location.href.indexOf('serial-over-lan-console') == -1
       ) {
         this.$bvModal.msgBoxOk(
           this.$tc('global.action.same_session_running_information'),

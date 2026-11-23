@@ -46,8 +46,10 @@ function allowRouterToNavigate(to, next, currentUserRole) {
 
 router.beforeEach((to, from, next) => {
   // Block user navigation while global processing overlay is active.
+  // Never block /login: the forced redirect after a 401 logout must go through.
   if (
     store.getters['global/isProcessingActive'] &&
+    to.path !== '/login' &&
     to.fullPath !== from.fullPath
   ) {
     next(false);
