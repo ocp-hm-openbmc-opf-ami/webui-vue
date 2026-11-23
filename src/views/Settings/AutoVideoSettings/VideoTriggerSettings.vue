@@ -843,26 +843,21 @@ export default {
         .then(() => {
           const config =
             this.$store.getters['autoVideo/getVideoTriggerValues'] || {};
+          const triggerEvents = config.TriggerEvents || {};
           this.videoTriggerEvent = {
-            criticalTmpVolt:
-              config.TriggerEvents.criticalTmpVolt == 0 ? false : true,
+            criticalTmpVolt: triggerEvents.criticalTmpVolt == 0 ? false : true,
             nonCriticalTmpVolt:
-              config.TriggerEvents.nonCriticalTmpVolt == 0 ? false : true,
-            nonRecovTmpVolt:
-              config.TriggerEvents.nonRecovTmpVolt == 0 ? false : true,
-            fanstatechanged:
-              config.TriggerEvents.fanstatechanged == 0 ? false : true,
-            watchdogTimer:
-              config.TriggerEvents.watchdogTimer == 0 ? false : true,
-            chassisPowerOn:
-              config.TriggerEvents.chassisPowerOn == 0 ? false : true,
-            chassisPowerOff:
-              config.TriggerEvents.chassisPowerOff == 0 ? false : true,
-            chassisReset: config.TriggerEvents.chassisReset == 0 ? false : true,
-            lPCReset: config.TriggerEvents.lPCReset == 0 ? false : true,
+              triggerEvents.nonCriticalTmpVolt == 0 ? false : true,
+            nonRecovTmpVolt: triggerEvents.nonRecovTmpVolt == 0 ? false : true,
+            fanstatechanged: triggerEvents.fanstatechanged == 0 ? false : true,
+            watchdogTimer: triggerEvents.watchdogTimer == 0 ? false : true,
+            chassisPowerOn: triggerEvents.chassisPowerOn == 0 ? false : true,
+            chassisPowerOff: triggerEvents.chassisPowerOff == 0 ? false : true,
+            chassisReset: triggerEvents.chassisReset == 0 ? false : true,
+            lPCReset: triggerEvents.lPCReset == 0 ? false : true,
             preEventVideoRec:
-              config.TriggerEvents.preEventVideoRec == 0 ? false : true,
-            dateandTime: config.TriggerEvents.dateandTime == 0 ? false : true,
+              triggerEvents.preEventVideoRec == 0 ? false : true,
+            dateandTime: triggerEvents.dateandTime == 0 ? false : true,
             Date: config.Date,
             Time: config.Time,
           };

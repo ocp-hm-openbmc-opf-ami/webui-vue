@@ -48,7 +48,7 @@
       </b-card>
 
       <!-- Tab Content -->
-      <div class="tab-content-wrapper">
+      <div v-if="isSettingsLoaded" class="tab-content-wrapper">
         <!-- Video Trigger Settings Tab -->
         <div
           v-if="tabIndex === 0"
@@ -118,6 +118,7 @@ export default {
     return {
       tabIndex: 0,
       showHelp: false,
+      isSettingsLoaded: false,
     };
   },
   computed: {
@@ -158,6 +159,7 @@ export default {
     this.$store.dispatch('autoVideo/getActiveBmcVideoSettings').finally(() => {
       this.endLoader();
       this.isBusy = false;
+      this.isSettingsLoaded = true;
     });
   },
   methods: {
