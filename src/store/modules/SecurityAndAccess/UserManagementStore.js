@@ -73,6 +73,26 @@ const UserManagementStore = {
           console.log('Client Session Data:', error);
         });
     },
+    async terminateUserSessions({ dispatch }, username) {
+      const allSessions = (await dispatch('getSessionsData')) || [];
+      const sessionUris = allSessions
+        .filter(
+          (session) =>
+            session?.UserName === username && Boolean(session?.['@odata.id']),
+        )
+        .map((session) => session['@odata.id']);
+
+      if (!sessionUris.length) return;
+
+      await api.all(
+        sessionUris.map((sessionUri) =>
+          api.delete(sessionUri).catch((error) => {
+            console.log(`Failed to delete session ${sessionUri}:`, error);
+            return error;
+          }),
+        ),
+      );
+    },
     async getUsers({ commit }) {
       return await api
         .get('/redfish/v1/AccountService/Accounts')
@@ -396,8 +416,10 @@ const UserManagementStore = {
         });
     },
     async deleteUser({ dispatch }, username) {
-      return await api
-        .delete(`/redfish/v1/AccountService/Accounts/${username}`)
+      return await dispatch('terminateUserSessions', username)
+        .then(() =>
+          api.delete(`/redfish/v1/AccountService/Accounts/${username}`),
+        )
         .then(() => dispatch('getUsers'))
         .then(() =>
           i18n.t('pageUserManagement.toast.successDeleteUser', {
@@ -413,6 +435,25 @@ const UserManagementStore = {
         });
     },
     async deleteUsers({ dispatch }, users) {
+      const usernames = new Set(users.map(({ username }) => username));
+      const allSessions = (await dispatch('getSessionsData')) || [];
+      const sessionDeletePromises = allSessions
+        .filter(
+          (session) =>
+            usernames.has(session?.UserName) && Boolean(session?.['@odata.id']),
+        )
+        .map((session) => {
+          const sessionUri = session['@odata.id'];
+          return api.delete(sessionUri).catch((error) => {
+            console.log(`Failed to delete session ${sessionUri}:`, error);
+            return error;
+          });
+        });
+
+      if (sessionDeletePromises.length > 0) {
+        await api.all(sessionDeletePromises);
+      }
+
       const promises = users.map(({ username }) => {
         return api
           .delete(`/redfish/v1/AccountService/Accounts/${username}`)

@@ -711,7 +711,6 @@ import BVTableSelectableMixin, {
 } from '@/components/Mixins/BVTableSelectableMixin';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
-import i18n from '@/i18n';
 
 export default {
   name: 'UserManagement',
@@ -985,38 +984,13 @@ export default {
     deleteUser({ username }) {
       this.startLoader();
       this.$store
-        .dispatch('userManagement/getSessionsData')
-        .then((allSessions) => {
-          let userDelete = true;
-          allSessions.forEach((session) => {
-            if (
-              session.SessionType == 'WebUI' &&
-              session.UserName == username
-            ) {
-              userDelete = false;
-            }
-          });
-          return userDelete;
+        .dispatch('userManagement/deleteUser', username)
+        .then((success) => {
+          this.successToast(success);
+          this.getUsersInit();
         })
-        .then((userDelete) => {
-          if (userDelete) {
-            this.$store
-              .dispatch('userManagement/deleteUser', username)
-              .then((success) => {
-                this.successToast(success);
-                this.getUsersInit();
-              })
-              .catch(({ message }) => this.errorToast(message))
-              .finally(() => this.endLoader());
-          } else {
-            this.endLoader();
-            this.errorToast(
-              i18n.t('pageUserManagement.toast.errorDeleteLoggedUser', {
-                username,
-              }),
-            );
-          }
-        });
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     onBatchAction(action) {
       switch (action) {
