@@ -108,12 +108,18 @@ export default {
     },
   },
   created() {
-    this.$store.dispatch('dashboard/fetchDashboardData');
-    this.$store.dispatch('eventLog/getEventLogData').finally(() => {
+    this.$store.dispatch('dashboard/fetchDashboardData').finally(() => {
       this.$root.$emit('overview-events-complete');
     });
+    this.$root.$once('overview-load-complete', this.loadEventLogs);
+  },
+  beforeDestroy() {
+    this.$root.$off('overview-load-complete', this.loadEventLogs);
   },
   methods: {
+    loadEventLogs() {
+      this.$store.dispatch('eventLog/getEventLogData');
+    },
     exportFileNameByDate() {
       // Create export file name based on date
       let date = new Date();

@@ -133,7 +133,8 @@ export default {
   },
   created() {
     Promise.all([
-      this.$store.dispatch('firmware/getFirmwareInformation'),
+      this.$store.dispatch('firmware/getActiveBmcFirmware'),
+      this.$store.dispatch('firmware/getBmcFirmwareInventory'),
       this.$store.dispatch('system/getSystem'),
     ]).finally(() => {
       this.$root.$emit('overview-firmware-complete');

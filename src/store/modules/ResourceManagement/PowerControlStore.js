@@ -27,8 +27,7 @@ const PowerControlStore = {
     },
     async getChassisCollection() {
       return await api
-        .get('/redfish/v1/')
-        .then((response) => api.get(response.data.Chassis['@odata.id']))
+        .get('/redfish/v1/Chassis')
         .then(({ data: { Members } }) =>
           Members.map((member) => member['@odata.id']),
         )
@@ -43,9 +42,13 @@ const PowerControlStore = {
       });
       if (!targetChassis) return;
       return await api
-        .get(targetChassis)
-        .then((response) =>
-          api.get(response.data.EnvironmentMetrics['@odata.id']),
+        .get(`${targetChassis}/EnvironmentMetrics`)
+        .catch(() =>
+          api
+            .get(targetChassis)
+            .then((response) =>
+              api.get(response.data.EnvironmentMetrics['@odata.id']),
+            ),
         )
         .then((response) => {
           const powerCapUri = response.data['@odata.id'];

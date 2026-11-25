@@ -238,6 +238,40 @@ const FirmwareStore = {
           console.log(error);
         });
     },
+    async getBmcFirmwareInventory({ commit, dispatch }) {
+      if (isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
+        return dispatch('getFirmwareInventory');
+      }
+      const members = await api
+        .get('/redfish/v1/UpdateService/FirmwareInventory')
+        .then(({ data: { Members = [] } = {} }) => Members)
+        .catch((error) => console.log(error));
+      if (!members) return;
+      const bmcMembers = members.filter((item) =>
+        item['@odata.id']?.split('/')?.pop()?.startsWith('bmc'),
+      );
+      if (!bmcMembers.length) return dispatch('getFirmwareInventory');
+      return api
+        .all(bmcMembers.map((item) => api.get(item['@odata.id'])))
+        .then((responses) => {
+          const bmcFirmware = responses
+            .map(({ data }) => data)
+            .filter((data) => {
+              const type = data?.RelatedItem?.[0]?.['@odata.id']
+                ?.split('/')
+                ?.pop();
+              return type === 'bmc' || type === 'ps-scm';
+            })
+            .map((data) => ({
+              version: data?.Version,
+              id: data?.Id,
+              location: data?.['@odata.id'],
+              status: data?.Status?.Health,
+            }));
+          commit('setBmcFirmware', bmcFirmware);
+        })
+        .catch((error) => console.log(error));
+    },
     async getUpdateServiceSettings({ commit }) {
       return await api
         .get('/redfish/v1/UpdateService')

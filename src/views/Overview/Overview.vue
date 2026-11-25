@@ -170,7 +170,10 @@ export default {
     ];
     if (this.showInventory) promises.push(inventoryPromise);
     if (this.showDumps) promises.push(dumpsPromise);
-    Promise.all(promises).finally(() => this.endLoader());
+    Promise.all(promises).finally(() => {
+      this.endLoader();
+      this.$root.$emit('overview-load-complete');
+    });
   },
 };
 </script>

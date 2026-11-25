@@ -53,13 +53,9 @@ export default {
       this.clearLoadingInterval();
       this.clearTimeout();
       this.loadingIndicatorValue = 100;
-      this.timeoutId = setTimeout(() => {
-        // Let animation complete before hiding
-        // the loading bar
-        this.isLoadingComplete = true;
-        this.setProcessingState(false);
-        this.$emit('load', this.isLoadingComplete);
-      }, 1000);
+      this.isLoadingComplete = true;
+      this.setProcessingState(false);
+      this.$emit('load', this.isLoadingComplete);
     },
     hideLoadingBar() {
       this.clearLoadingInterval();

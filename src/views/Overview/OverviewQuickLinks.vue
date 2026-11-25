@@ -81,7 +81,7 @@ export default {
     },
   },
   created() {
-    Promise.all([this.$store.dispatch('global/getBmcTime')]).finally(() => {
+    this.$store.dispatch('dashboard/fetchDashboardData').finally(() => {
       this.$root.$emit('overview-quicklinks-complete');
     });
   },
