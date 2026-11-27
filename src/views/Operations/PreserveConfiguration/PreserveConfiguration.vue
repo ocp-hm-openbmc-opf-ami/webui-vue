@@ -457,9 +457,10 @@ export default {
     },
     visibleKeys() {
       const hidden = [];
-      if (this.isPSMEnabled) {
-        hidden.push('bootOverride', 'extLog', 'sol', 'ubootEnv');
+      if (this.isPSMEnabled || this.isRMEnabled) {
+        hidden.push('bootOverride', 'extLog', 'sol');
       }
+      if (this.isPSMEnabled) hidden.push('ubootEnv');
       if (!this.isKVMEnabled) hidden.push('kvm');
       if (!this.isRMEnabled) hidden.push('rackmanager');
       return Object.keys(this.checkboxes).filter(
@@ -502,7 +503,7 @@ export default {
         network: config.NETWORK,
         ntp: config.NTP,
         redfish: config.REDFISH,
-        rackmanager: config.RACK_MANAGER,
+        rackmanager: config.RackManager,
         sdr: config.SDR,
         sel: config.SEL,
         smtp: config.SMTP,
