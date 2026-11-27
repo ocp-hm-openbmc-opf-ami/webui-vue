@@ -5977,6 +5977,7 @@
         "healthStatus": "Health Status",
         "uuid": "UUID",
         "noData": "No inventory data available",
+        "noNodes": "No node available",
         "healthy": "Healthy",
         "warning": "Warning",
         "critical": "Critical",
