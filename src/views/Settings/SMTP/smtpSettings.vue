@@ -292,7 +292,7 @@
                     </label>
                     <b-form-group label-for="port">
                       <b-form-input
-                        id="port"
+                        id="primary-port"
                         v-model="primary.port"
                         data-test-id="smtpSettings-input-port"
                         :disabled="!primary.enableConfiguration"
@@ -333,7 +333,7 @@
                     </label>
                     <b-form-group label-for="smtp-sender-email-address">
                       <b-form-input
-                        id="smtp-sender-email-address"
+                        id="primary-smtp-sender-email-address"
                         v-model="primary.senderEmailAddress"
                         data-test-id="smtp-input-senderEmailAddress"
                         :disabled="!primary.enableConfiguration"
@@ -834,7 +834,7 @@
                     </label>
                     <b-form-group label-for="port">
                       <b-form-input
-                        id="port"
+                        id="secondary-port"
                         v-model="secondary.port"
                         data-test-id="smtpSettings-input-portSecondary"
                         :disabled="!secondary.enableConfiguration"
@@ -876,7 +876,7 @@
                     </label>
                     <b-form-group label-for="smtp-sender-email-address">
                       <b-form-input
-                        id="smtp-sender-email-address"
+                        id="secondary-smtp-sender-email-address"
                         v-model="secondary.senderEmailAddress"
                         data-test-id="smtp-input-senderEmailAddressSecondary"
                         :disabled="!secondary.enableConfiguration"
