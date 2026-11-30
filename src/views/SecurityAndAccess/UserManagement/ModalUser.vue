@@ -805,7 +805,7 @@
           data-test-id="userManagement-button-submit"
           type="submit"
           variant="primary"
-          :disabled="globalPrivilege !== 'Administrator'"
+          :disabled="isSubmitDisabled"
           @click="onOk"
         >
           <template v-if="newUser">
@@ -930,6 +930,16 @@ export default {
   computed: {
     newUser() {
       return this.user ? false : true;
+    },
+    isSubmitDisabled() {
+      if (this.globalPrivilege === 'Administrator') return false;
+      const currentUser = this.$store.getters['global/username'];
+      if (this.newUser || this.originalUsername !== currentUser) return true;
+      const originalEmail = this.user.Oem?.Ami?.SMTP?.SMTPMailId || '';
+      return (
+        this.form.email === originalEmail &&
+        !(this.form.changePassword && this.form.password)
+      );
     },
     accountSettings() {
       return this.$store.getters['userManagement/accountSettings'];
@@ -1092,6 +1102,7 @@ export default {
   },
   methods: {
     handleSubmit() {
+      if (this.isSubmitDisabled) return;
       let userData = {};
 
       // Validate channel list only if channels are enabled
@@ -1172,7 +1183,7 @@ export default {
         if (this.$v.form.vmediaAccess.$dirty) {
           userData.accountTypes = this.dynamicAccountTypes;
         }
-        if (this.$v.form.password.$dirty) {
+        if (this.form.changePassword && this.$v.form.password.$dirty) {
           userData.password = this.form.password;
         }
         if (this.form.email || this.form.email === '') {
