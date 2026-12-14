@@ -4,6 +4,7 @@ import { setupCache, buildWebStorage } from 'axios-cache-interceptor';
 //Exact match alias set to support
 //dotenv customizations.
 import store from '../store';
+import { isFeatureEnabled } from '@/components/Mixins/FeatureMixin';
 
 Axios.defaults.headers.common['Accept'] = 'application/json';
 Axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
@@ -11,6 +12,96 @@ Axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 const axiosInstance = Axios.create({
   withCredentials: true,
 });
+
+const REDFISH_LOGGER_ENABLED =
+  process.env.VUE_APP_ENABLE_REDFISH_LOGGER === 'true';
+
+const generateRequestId = () => {
+  if (REDFISH_LOGGER_ENABLED) {
+    store.commit('redfishLogger/incrementRequestIdCounter');
+    const counter = store.state.redfishLogger.requestIdCounter;
+    return `req-${Date.now()}-${counter}`;
+  }
+  return null;
+};
+
+const shouldLog = () =>
+  REDFISH_LOGGER_ENABLED && store.getters['redfishLogger/shouldLog'];
+
+axiosInstance.interceptors.request.use(
+  (config) => {
+    if (REDFISH_LOGGER_ENABLED) {
+      const requestId = generateRequestId();
+      config.requestId = requestId;
+
+      if (shouldLog()) {
+        let formattedData = config.data || config.params;
+        if (formattedData instanceof FormData) {
+          const jsonData = {};
+          formattedData.forEach((value, key) => {
+            if (value instanceof File) {
+              jsonData[key] = {
+                name: value.name,
+                type: value.type,
+                size: value.size,
+              };
+            } else {
+              jsonData[key] = value;
+            }
+          });
+          formattedData = jsonData;
+        }
+
+        store.commit('redfishLogger/addLogEntry', {
+          type: 'request',
+          id: requestId,
+          url: config.url,
+          method: config.method,
+          data: formattedData,
+          headers: config.headers,
+          timestamp: new Date().toISOString(),
+        });
+      }
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
+axiosInstance.interceptors.response.use(
+  (response) => {
+    if (shouldLog()) {
+      store.commit('redfishLogger/addLogEntry', {
+        type: 'response',
+        id: response.config && response.config.requestId,
+        url: response.config && response.config.url,
+        method: response.config && response.config.method,
+        status: response.status,
+        data: response.data,
+        headers: response.headers,
+        timestamp: new Date().toISOString(),
+      });
+    }
+    return response;
+  },
+  (error) => {
+    const response = error.response;
+    if (response && response.status && shouldLog()) {
+      store.commit('redfishLogger/addLogEntry', {
+        type: 'error',
+        id: response.config && response.config.requestId,
+        url: response.config && response.config.url,
+        method: response.config && response.config.method,
+        status: response.status,
+        data: response.data,
+        headers: response.headers,
+        timestamp: new Date().toISOString(),
+      });
+    }
+    return Promise.reject(error);
+  },
+);
 
 const api = setupCache(axiosInstance, {
   debug: console.log,
@@ -23,11 +114,24 @@ const api = setupCache(axiosInstance, {
   storage: buildWebStorage(localStorage, 'webui-vue-cache:'),
 });
 
+// RM node URIs carry <uuid>[-<instance>] as the 4th path segment (/redfish/v1/<Resource>/<uuid>...), or the 5th for Oem.
+const UUID_SEGMENT = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i;
+const hasNodeUuid = (url = '') => {
+  const path = url.split(/[?#]/)[0].replace(/^[a-z]+:\/\/[^/]+/i, '');
+  const segments = path.split('/').filter(Boolean);
+  // OEM URIs: /redfish/v1/Oem/<Vendor>/<uuid>/...
+  const uuidIndex = segments[2] === 'Oem' ? 4 : 3;
+  return UUID_SEGMENT.test(segments[uuidIndex] || '');
+};
+
 api.interceptors.response.use(undefined, (error) => {
   let response = error.response;
 
   // TODO: Provide user with a notification and way to keep system active
-  if (response.status == 401) {
+  const skipLogout =
+    isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED') &&
+    hasNodeUuid(response.config?.url);
+  if (response.status == 401 && !skipLogout) {
     const isConsoleWindow = store.getters['kvm/getIsConsoleWindow'];
     if (isConsoleWindow) {
       isConsoleWindow.isconsolewindowOpen.close();
@@ -81,7 +185,13 @@ api.interceptors.response.use(undefined, (error) => {
 
 export default {
   get(path) {
-    return api.get(path);
+    return api.get(path, {
+      cache: false,
+      headers: {
+        'Cache-Control': 'no-cache, no-store',
+        Pragma: 'no-cache',
+      },
+    });
   },
   delete(path, payload) {
     return api.delete(path, payload);
@@ -100,6 +210,11 @@ export default {
   },
   spread(callback) {
     return Axios.spread(callback);
+  },
+  resetApiState() {
+    if (REDFISH_LOGGER_ENABLED) {
+      store.dispatch('redfishLogger/resetOnLogout');
+    }
   },
 };
 

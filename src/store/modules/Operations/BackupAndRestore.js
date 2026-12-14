@@ -102,9 +102,13 @@ const BackupAndRestore = {
           );
         });
     },
-    async uploadRestoreFiles(_, uploadRestoreFiles) {
+    async uploadRestoreFiles(_, { file, restoreFeatures }) {
       let uploadData = new FormData();
-      uploadData.append('conf_file', uploadRestoreFiles);
+      uploadData.append('conf_file', file);
+      // Without RestoreFeatures the BMC restores every module in the backup
+      if (restoreFeatures.length) {
+        uploadData.append('RestoreFeatures', JSON.stringify(restoreFeatures));
+      }
       const config = {
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -123,8 +127,10 @@ const BackupAndRestore = {
         })
         .catch((error) => {
           console.log(error);
+          // e.g. a selected module that is not in the backup file
+          const message = error.response?.data?.error?.message;
           throw new Error(
-            i18n.t('pageBackupAndRestore.toast.fileUploadedError'),
+            message || i18n.t('pageBackupAndRestore.toast.fileUploadedError'),
           );
         });
     },

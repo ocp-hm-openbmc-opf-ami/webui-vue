@@ -1,43 +1,28 @@
 <template>
   <transition name="fade">
-    <div v-if="!isLoadingComplete">
-      <b-overlay
-        :blur="blur"
-        :show="true"
-        opacity="0.6"
-        no-wrap
-        fixed
-        class="full-overlay"
-      >
-        <template #overlay>
-          <div class="text-center">
-            <b-icon icon="stopwatch" font-scale="3" animation="cylon"></b-icon>
-            <p id="cancel-label">{{ $t('global.ariaLabel.waitLoadingBar') }}</p>
-          </div>
-        </template>
-      </b-overlay>
+    <div v-if="!isLoadingComplete" class="loading-bar-container">
+      <div class="loading-content">
+        <span class="loading-spinner"></span>
+        <span class="loading-label">Processing</span>
+        <!-- <span class="loading-percentage">{{ loadingIndicatorValue }}%</span> -->
+      </div>
     </div>
   </transition>
 </template>
 
 <script>
-import { BIcon, BOverlay } from 'bootstrap-vue';
 export default {
-  components: {
-    BIcon,
-    BOverlay,
-  },
   data() {
     return {
       loadingIndicatorValue: 0,
       isLoadingComplete: false,
       loadingIntervalId: null,
       timeoutId: null,
-      blur: '3px',
     };
   },
   created() {
     this.$emit('load', this.isLoadingComplete);
+    this.setProcessingState(!this.isLoadingComplete);
     this.$root.$on('loader-start', () => {
       this.startLoadingInterval();
     });
@@ -49,11 +34,15 @@ export default {
     });
   },
   methods: {
+    setProcessingState(isProcessingActive) {
+      this.$store.commit('global/setProcessingActive', isProcessingActive);
+    },
     startLoadingInterval() {
       this.clearLoadingInterval();
       this.clearTimeout();
       this.loadingIndicatorValue = 0;
       this.isLoadingComplete = false;
+      this.setProcessingState(true);
       this.$emit('load', this.isLoadingComplete);
       this.loadingIntervalId = setInterval(() => {
         this.loadingIndicatorValue += 1;
@@ -64,18 +53,16 @@ export default {
       this.clearLoadingInterval();
       this.clearTimeout();
       this.loadingIndicatorValue = 100;
-      this.timeoutId = setTimeout(() => {
-        // Let animation complete before hiding
-        // the loading bar
-        this.isLoadingComplete = true;
-        this.$emit('load', this.isLoadingComplete);
-      }, 1000);
+      this.isLoadingComplete = true;
+      this.setProcessingState(false);
+      this.$emit('load', this.isLoadingComplete);
     },
     hideLoadingBar() {
       this.clearLoadingInterval();
       this.clearTimeout();
       this.loadingIndicatorValue = 0;
       this.isLoadingComplete = true;
+      this.setProcessingState(false);
       this.$emit('load', this.isLoadingComplete);
     },
     clearLoadingInterval() {
@@ -91,22 +78,143 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.4rem;
-  opacity: 1;
-  transition: opacity $duration--moderate-01 $standard-easing--productive;
-  height: 0.4rem;
+.loading-bar-container {
+  position: fixed;
+  top: 70px;
+  right: 20px;
+  z-index: 9999;
+  background: rgba(
+    247,
+    248,
+    250,
+    0.98
+  ); // Using overview background color with high opacity
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 20px rgba(65, 111, 137, 0.15); // Using overview shadow color
+  border: 1px solid rgba(65, 111, 137, 0.2); // Using primary color for border
+  min-width: 140px;
+  max-width: 220px;
+  animation: slideInRight 0.3s ease-out;
+}
 
-  &.fade-enter, // Remove this vue2 based only class when switching to vue3
-  &.fade-enter-from, // This is vue3 based only class modified from 'fade-enter'
-  &.fade-leave-to {
+@keyframes slideInRight {
+  from {
     opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
-.progress-bar {
-  background-color: $loading-color;
+
+.loading-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.loading-label {
+  font-size: 17px;
+  font-weight: 700;
+  color: #466d89; // Using overview primary color
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+
+.loading-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(65, 111, 137, 0.25);
+  border-top-color: #466d89; // Using overview primary color
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-percentage {
+  font-size: 11px;
+  font-weight: 700;
+  color: #466d89; // Using overview primary color
+  white-space: nowrap;
+  background: linear-gradient(
+    135deg,
+    #466d89,
+    #3b5d6b
+  ); // Using overview gradient colors
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+// Fade transitions
+.fade-enter-active,
+.fade-leave-active {
+  transition: all 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+// Dark mode support
+@media (prefers-color-scheme: dark) {
+  .loading-bar-container {
+    background: rgba(59, 93, 107, 0.98); // Using overview secondary color
+    border: 1px solid rgba(65, 111, 137, 0.3); // Using overview primary color for border
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .loading-spinner {
+    border-color: #bfcad6; // Using overview divider color
+    border-top-color: #eaf2fa; // Using overview description text color
+  }
+
+  .loading-label {
+    color: #eaf2fa; // Using overview description text color
+  }
+
+  .loading-percentage {
+    color: #eaf2fa; // Using overview description text color
+  }
+}
+
+// Responsive design for smaller screens
+@media (max-width: 768px) {
+  .loading-bar-container {
+    top: 150px;
+    right: 10px;
+    padding: 6px 10px;
+    min-width: 100px;
+    max-width: 160px;
+  }
+
+  .loading-label {
+    font-size: 10px;
+  }
+
+  .loading-spinner {
+    width: 10px;
+    height: 10px;
+  }
+
+  .loading-percentage {
+    font-size: 10px;
+  }
 }
 </style>

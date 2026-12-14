@@ -2,13 +2,19 @@
   <b-modal
     id="modal-flashall-firewall"
     ref="modal"
+    data-test-id="modalFlashAllFirewall-modal"
     :title="$t('pageFireWall.firewallSettings.flushAll')"
     @hidden="resetForm"
   >
-    <b-form id="form-flushallFirewall" @submit.prevent="handleSubmit">
+    <b-form
+      id="form-flushallFirewall"
+      data-test-id="modalFlashAllFirewall-form"
+      @submit.prevent="handleSubmit"
+    >
       <b-row>
         <b-col sm="6">
           <b-form-group
+            data-test-id="modalFlashAllFirewall-label-flushAll"
             :label="$t('pageFireWall.firewallSettings.flushAll')"
             label-for="flushAll"
           >
@@ -21,12 +27,19 @@
               :state="getValidationState($v.form.flushAll)"
             >
               <template #first>
-                <b-form-select-option :value="valuedefault" disabled>
+                <b-form-select-option
+                  :value="valuedefault"
+                  disabled
+                  data-test-id="modalFlashAllFirewall-option-selectAnOption"
+                >
                   {{ $t('global.form.selectAnOption') }}
                 </b-form-select-option>
               </template></b-form-select
             >
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalFlashAllFirewall-text-flushAllInvalid"
+            >
               <template v-if="!$v.form.flushAll.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -36,11 +49,21 @@
       </b-row>
     </b-form>
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
+      <b-button
+        data-test-id="modalFlashAllFirewall-button-cancel"
+        variant="secondary"
+        @click="cancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
-      <b-button form="form-ipv6" type="submit" variant="primary" @click="onOk">
+      <b-button
+        data-test-id="modalFlashAllFirewall-button-submit"
+        form="form-ipv6"
+        type="submit"
+        variant="primary"
+        @click="onOk"
+      >
         <icon-save />
         {{ $t('global.action.save') }}
       </b-button>

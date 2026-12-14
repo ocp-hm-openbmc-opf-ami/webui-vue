@@ -2,9 +2,14 @@
   <div>
     <page-section class="card_overflow">
       <b-card-group deck>
-        <b-card>
+        <b-card
+          data-test-id="firmwareJsonFormat-card-multiPartUploadJsonFormat"
+        >
           <template #header>
-            <p class="font-weight-bold m-0">
+            <p
+              class="font-weight-bold m-0"
+              data-test-id="firmwareJsonFormat-title-multiPartUploadJsonFormat"
+            >
               {{
                 $t('pageFirmware.form.updateFirmware.multiPartUploadJsonFormat')
               }}
@@ -14,9 +19,11 @@
             <b-col sm="12">
               <dl class="mb-0">
                 <dt>
-                  <pre class="card_overflow_hidden">{{
-                    multipartJsonContent
-                  }}</pre>
+                  <pre
+                    class="card_overflow_hidden"
+                    data-test-id="firmwareJsonFormat-value-multipartJsonContent"
+                    >{{ multipartJsonContent }}</pre
+                  >
                 </dt>
               </dl>
             </b-col>

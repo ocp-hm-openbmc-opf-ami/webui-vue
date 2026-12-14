@@ -1,5 +1,5 @@
 ﻿<template>
-  <div>
+  <div class="policies-page">
     <div v-if="policiesOverlay">
       <b-overlay :show="true" opacity="0.6" no-wrap fixed class="full-overlay">
         <template #overlay>
@@ -8,1617 +8,1725 @@
       </b-overlay>
     </div>
     <b-container fluid="xl">
-      <page-title />
-      <b-row>
-        <b-col md="12">
-          <b-row>
-            <b-col>
-              <page-section
-                class="page-section"
-                :section-title="$t('pagePolicies.servicesPolicies')"
-              >
-                <b-row v-if="!modifySSHPolicyDisabled" class="setting-section">
-                  <b-col
-                    lg="8"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-4 w-75">
-                      <dt>{{ $t('pagePolicies.ssh') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.sshDescription') }}
-                      </dd>
-                    </dl>
-                    <b-form-checkbox
-                      id="sshSwitch"
-                      v-model="sshProtocolState"
-                      data-test-id="policies-toggle-bmcShell"
-                      switch
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @change="changeSshProtocolState"
+      <div class="policies-header-modern" data-test-id="policies-header-page">
+        <div class="policies-header-left">
+          <div class="policies-header-title">
+            <h1 data-test-id="policies-title-page">
+              {{ $t('appPageTitle.policies') }}
+              <b-icon-question-circle
+                v-b-tooltip.hover
+                :title="$t('pagePolicies.helpToggle')"
+                data-test-id="policies-icon-helpToggle"
+                class="help-toggle-icon ml-2"
+                font-scale="1"
+                @click="showHelp = !showHelp"
+              />
+            </h1>
+            <p
+              class="policies-header-desc"
+              data-test-id="policies-text-pageDescription"
+            >
+              {{ $t('pagePolicies.pageDescription') }}
+            </p>
+          </div>
+        </div>
+      </div>
+      <!-- Services Policies Card -->
+      <div class="policies-section">
+        <div class="policies-card">
+          <div class="policies-card-header common-p">
+            <icon-services class="service-icon mr-2" />
+            <span
+              class="policies-header-text"
+              data-test-id="policies-header-servicesPolicies"
+              >{{ $t('pagePolicies.servicesPolicies') }}</span
+            >
+          </div>
+          <div class="config-grid-layout">
+            <div class="row">
+              <!-- Network Services, Web, Security Policies, and KVM -->
+              <div class="col-12 col-lg-6 d-flex flex-column">
+                <!-- Network Services -->
+                <div class="config-card d-flex flex-column">
+                  <div class="policies-card-header common-p">
+                    <icon-network class="network-icon mr-2" />
+                    <span
+                      class="policies-header-text"
+                      data-test-id="policies-header-networkServices"
+                      >{{ $t('pagePolicies.networkServices') }}</span
                     >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.ssh') }}
-                      </span>
-                      <span v-if="sshProtocolState">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-4 w-75">
-                      <dt>{{ $t('pagePolicies.ipmi') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.ipmiDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-checkbox
-                      id="ipmiSwitch"
-                      v-model="ipmiProtocolState"
-                      data-test-id="polices-toggle-networkIpmi"
-                      switch
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @change="changeIpmiProtocolState"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.ipmi') }}
-                      </span>
-                      <span v-if="ipmiProtocolState">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <b-row v-if="DisplaySection" class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-4 w-75">
-                      <dt>{{ $t('pagePolicies.vtpm') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.vtpmDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-checkbox
-                      id="vtpmSwitch"
-                      v-model="vtpmState"
-                      data-test-id="policies-toggle-vtpm"
-                      switch
-                      @change="changeVtpmState"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.vtpm') }}
-                      </span>
-                      <span v-if="vtpmState">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <b-row v-if="DisplaySection" class="setting-section">
-                  <b-col class="d-flex align-items-center">
-                    <dl class="mt-3 mr-4 w-75">
-                      <dt>{{ $t('pagePolicies.rtad') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.rtadDescription') }}
-                      </dd>
-                    </dl>
-                    <b-form-checkbox
-                      id="rtadSwitch"
-                      v-model="rtadState"
-                      data-test-id="policies-toggle-rtad"
-                      switch
-                      @change="changeRtadState"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.rtad') }}
-                      </span>
-                      <span v-if="rtadState">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <!-- KVM Section with Dual Host Support -->
-                <b-row
-                  v-if="!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')"
-                  class="setting-section"
-                >
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-4 w-75">
-                      <dt>{{ $t('pagePolicies.kvm') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.kvmDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                </b-row>
-                <b-row
-                  v-if="!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')"
-                  class="setting-section"
-                >
-                  <b-col lg="7">
-                    <!-- Tab Navigation for Dual Hosts -->
-                    <b-card no-body class="vm-card">
-                      <b-tabs pills card>
-                        <!-- KVM Tab -->
-                        <b-tab :title="$t('pagePolicies.kvm')" active>
-                          <b-row class="mb-3">
-                            <b-col
-                              lg="12"
-                              class="d-flex align-items-center justify-content-between"
+                  </div>
+                  <div class="card-body protocols-grid flex-grow-1">
+                    <!-- SSH -->
+                    <div v-if="!modifySSHPolicyDisabled" class="protocol-card">
+                      <div class="protocol-card-header common-p ml-1 mr-1">
+                        <span data-test-id="policies-label-ssh">
+                          {{ $t('pagePolicies.ssh') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.sshHelp')"
+                            data-test-id="policies-icon-sshHelp"
+                            class="ml-1 align-middle"
+                          />
+                        </span>
+                        <div class="d-flex align-items-center">
+                          <b-form-checkbox
+                            id="sshSwitch"
+                            v-model="sshProtocolState"
+                            data-test-id="policies-toggle-bmcShell"
+                            switch
+                            :disabled="userPrivilege !== privilegesId.admin"
+                            @change="changeSshProtocolState"
+                          >
+                            <span
+                              v-if="sshProtocolState"
+                              data-test-id="policies-status-sshEnabled"
+                              >{{ $t('global.status.enabled') }}</span
                             >
-                              <span>{{ $t('pagePolicies.enableKvm') }}</span>
+                            <span
+                              v-else
+                              data-test-id="policies-status-sshDisabled"
+                              >{{ $t('global.status.disabled') }}</span
+                            >
+                          </b-form-checkbox>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- IPMI -->
+                    <div class="protocol-card">
+                      <div class="protocol-card-header common-p ml-1 mr-1">
+                        <span data-test-id="policies-label-ipmi">
+                          {{ $t('pagePolicies.ipmi') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.ipmiHelp')"
+                            data-test-id="policies-icon-ipmiHelp"
+                            class="ml-1 align-middle"
+                          />
+                        </span>
+                        <div class="d-flex align-items-center">
+                          <b-form-checkbox
+                            id="ipmiSwitch"
+                            v-model="ipmiProtocolState"
+                            data-test-id="polices-toggle-networkIpmi"
+                            switch
+                            :disabled="userPrivilege !== privilegesId.admin"
+                            @change="changeIpmiProtocolState"
+                          >
+                            <span
+                              v-if="ipmiProtocolState"
+                              data-test-id="policies-status-ipmiEnabled"
+                              >{{ $t('global.status.enabled') }}</span
+                            >
+                            <span
+                              v-else
+                              data-test-id="policies-status-ipmiDisabled"
+                              >{{ $t('global.status.disabled') }}</span
+                            >
+                          </b-form-checkbox>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- VTPM -->
+                    <div v-if="DisplaySection" class="protocol-card">
+                      <div class="protocol-card-header common-p ml-1 mr-1">
+                        <span data-test-id="policies-label-vtpm">
+                          {{ $t('pagePolicies.vtpm') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.vtpmDescription')"
+                            data-test-id="policies-icon-vtpmHelp"
+                            class="ml-1 align-middle"
+                          />
+                        </span>
+                        <div class="d-flex align-items-center">
+                          <b-form-checkbox
+                            id="vtpmSwitch"
+                            v-model="vtpmState"
+                            data-test-id="policies-toggle-vtpm"
+                            switch
+                            @change="changeVtpmState"
+                          >
+                            <span
+                              v-if="vtpmState"
+                              data-test-id="policies-status-vtpmEnabled"
+                              >{{ $t('global.status.enabled') }}</span
+                            >
+                            <span
+                              v-else
+                              data-test-id="policies-status-vtpmDisabled"
+                              >{{ $t('global.status.disabled') }}</span
+                            >
+                          </b-form-checkbox>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- RTAD -->
+                    <div v-if="DisplaySection" class="protocol-card">
+                      <div class="protocol-card-header common-p ml-1 mr-1">
+                        <span data-test-id="policies-label-rtad">
+                          {{ $t('pagePolicies.rtad') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.rtadDescription')"
+                            data-test-id="policies-icon-rtadHelp"
+                            class="ml-1 align-middle"
+                          />
+                        </span>
+                        <div class="d-flex align-items-center">
+                          <b-form-checkbox
+                            id="rtadSwitch"
+                            v-model="rtadState"
+                            data-test-id="policies-toggle-rtad"
+                            switch
+                            @change="changeRtadState"
+                          >
+                            <span
+                              v-if="rtadState"
+                              data-test-id="policies-status-rtadEnabled"
+                              >{{ $t('global.status.enabled') }}</span
+                            >
+                            <span
+                              v-else
+                              data-test-id="policies-status-rtadDisabled"
+                              >{{ $t('global.status.disabled') }}</span
+                            >
+                          </b-form-checkbox>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="config-card service-settings-card d-flex flex-column"
+                >
+                  <div class="policies-card-header common-p">
+                    <icon-network class="network-icon mr-2" />
+                    <span class="policies-header-text">
+                      {{ $t('pagePolicies.webMaxSession') }}
+                    </span>
+                  </div>
+                  <div class="card-body protocols-grid">
+                    <div class="protocol-card p-2">
+                      <div class="protocol-card-body">
+                        <div class="vmc-row-single">
+                          <div v-if="webPort !== undefined">
+                            <label
+                              for="input-web-port"
+                              class="vmc-input-label"
+                              data-test-id="policies-label-webPortValue"
+                            >
+                              {{ $t('pagePolicies.webPortValue') }}
+                              <b-icon-question-circle
+                                v-if="showHelp"
+                                v-b-tooltip.hover
+                                :title="$t('pagePolicies.webPortHelp')"
+                                data-test-id="policies-icon-webPortHelp"
+                                class="ml-1 align-middle"
+                              />
+                            </label>
+                            <b-form-input
+                              id="input-web-port"
+                              v-model.number="webPort"
+                              data-test-id="input-webPort"
+                              type="number"
+                              :disabled="userPrivilege !== privilegesId.admin"
+                              :state="getValidationState($v.webPort)"
+                              class="protocol-input"
+                              @input="$v.webPort.$touch()"
+                            ></b-form-input>
+                            <b-form-invalid-feedback
+                              role="alert"
+                              data-test-id="policies-text-webPortInvalid"
+                              :force-show="
+                                getValidationState($v.webPort) === false
+                              "
+                            >
+                              <template v-if="!$v.webPort.required">
+                                {{ $t('global.form.fieldRequired') }}
+                              </template>
+                              <template v-else-if="!$v.webPort.pattern">
+                                {{
+                                  $t('pagePolicies.webPortValueLimits', {
+                                    min: 1,
+                                    max: 65535,
+                                  })
+                                }}
+                              </template>
+                            </b-form-invalid-feedback>
+                          </div>
+                          <div>
+                            <label
+                              for="web-session-timeout"
+                              class="vmc-input-label"
+                              data-test-id="policies-label-webSessionTimeout"
+                            >
+                              {{ $t('pagePolicies.webSessionTimeOut') }}
+                              <b-icon-question-circle
+                                v-if="showHelp"
+                                v-b-tooltip.hover
+                                :title="
+                                  $t('pagePolicies.webSessionTimeoutHelp')
+                                "
+                                data-test-id="policies-icon-webSessionTimeoutHelp"
+                                class="ml-1 align-middle"
+                              />
+                            </label>
+                            <b-form-input
+                              id="web-session-timeout"
+                              v-model="webSessionTimeoutValue"
+                              data-test-id="web-session-timeout"
+                              type="number"
+                              :disabled="userPrivilege !== privilegesId.admin"
+                              :state="
+                                getValidationState($v.webSessionTimeoutValue)
+                              "
+                              class="protocol-input"
+                              @input="$v.webSessionTimeoutValue.$touch()"
+                            ></b-form-input>
+                            <b-form-invalid-feedback
+                              role="alert"
+                              data-test-id="policies-text-webSessionTimeoutInvalid"
+                              :force-show="
+                                getValidationState(
+                                  $v.webSessionTimeoutValue,
+                                ) === false
+                              "
+                            >
+                              <template
+                                v-if="!$v.webSessionTimeoutValue.required"
+                              >
+                                {{ $t('global.form.fieldRequired') }}
+                              </template>
+                              <template
+                                v-else-if="!$v.webSessionTimeoutValue.pattern"
+                              >
+                                {{
+                                  $t('pagePolicies.webSessionTimeoutLimits', {
+                                    min: 30,
+                                    max: 86400,
+                                  })
+                                }}
+                              </template>
+                            </b-form-invalid-feedback>
+                          </div>
+                          <b-button
+                            variant="primary"
+                            type="button"
+                            data-test-id="button-save-web-configuration"
+                            :disabled="
+                              userPrivilege !== privilegesId.admin ||
+                              savingWebConfiguration
+                            "
+                            class="policies-save-btn-p config-save-btn"
+                            @click="saveWebConfiguration"
+                          >
+                            <icon-save />
+                            {{ $t('global.action.save') }}
+                          </b-button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Security Policies -->
+                <div class="config-card d-flex flex-column">
+                  <div class="policies-card-header common-p">
+                    <icon-security class="security-icon mr-2" />
+                    <span
+                      class="policies-header-text"
+                      data-test-id="policies-header-securityPolicies"
+                      >{{ $t('pagePolicies.securityPolicies') }}</span
+                    >
+                  </div>
+                  <div
+                    class="card-body protocols-grid flex-grow-1 security-row"
+                  >
+                    <div class="security-row">
+                      <div class="security-col">
+                        <label
+                          class="security-label"
+                          data-test-id="policies-label-complexity"
+                        >
+                          {{ $t('pagePolicies.complexity') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.complexityDescription')"
+                            data-test-id="policies-icon-complexityHelp"
+                            class="ml-1 align-middle"
+                          />
+                        </label>
+                        <b-form-select
+                          id="complexity"
+                          v-model="complexityState"
+                          data-test-id="policies-select-complexity"
+                          :disabled="userPrivilege !== privilegesId.admin"
+                          :options="complexityOptions"
+                          class="protocol-input"
+                          @change="changeComplexity"
+                        ></b-form-select>
+                      </div>
+                      <div class="security-col">
+                        <label
+                          class="security-label"
+                          data-test-id="policies-label-passwordHistory"
+                        >
+                          {{ $t('pagePolicies.passwordHistory') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="
+                              $t('pagePolicies.passwordHistoryDescription')
+                            "
+                            data-test-id="policies-icon-passwordHistoryHelp"
+                            class="ml-1 align-middle"
+                          />
+                        </label>
+                        <b-form-select
+                          id="password-history"
+                          v-model="passwordHistoryState"
+                          data-test-id="policies-select-passwordHistory"
+                          :disabled="userPrivilege !== privilegesId.admin"
+                          :options="passwordHistoryOptions"
+                          class="protocol-input"
+                          @change="changePasswordHistory"
+                        ></b-form-select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="config-card service-settings-card d-flex flex-column"
+                >
+                  <div class="policies-card-header common-p">
+                    <icon-media class="media-icon mr-2" />
+                    <span class="policies-header-text">
+                      {{ $t('pagePolicies.kvm') }}
+                    </span>
+                  </div>
+                  <div class="card-body sol-bitrate-body">
+                    <b-tabs
+                      class="sol-bitrate-tabs"
+                      nav-class="sol-bitrate-nav"
+                      content-class="sol-bitrate-content"
+                    >
+                      <b-tab :title="$t('pagePolicies.kvm')">
+                        <div v-if="isVmediaEnabled" class="protocol-card">
+                          <div class="protocol-card-header common-p ml-1 mr-1">
+                            <span data-test-id="policies-label-kvm">
+                              {{ $t('pagePolicies.kvm') }}
+                              <b-icon-question-circle
+                                v-if="showHelp"
+                                v-b-tooltip.hover
+                                :title="$t('pagePolicies.kvmHelp')"
+                                data-test-id="policies-icon-kvmHelp"
+                                class="ml-1 align-middle"
+                              />
+                            </span>
+                            <div class="d-flex align-items-center">
                               <b-form-checkbox
-                                id="kvmSwitchHost1"
+                                id="kvmSwitch"
                                 v-model="kvmState"
                                 data-test-id="policies-toggle-kvm-host1"
                                 switch
                                 :disabled="userPrivilege !== privilegesId.admin"
                                 @change="changeKmvState"
                               >
-                                <span class="sr-only">
-                                  {{ $t('pagePolicies.kvm') }} - Host 1
-                                </span>
-                                <span v-if="kvmState">
-                                  {{ $t('global.status.enabled') }}
-                                </span>
-                                <span v-else>{{
-                                  $t('global.status.disabled')
-                                }}</span>
+                                <span
+                                  v-if="kvmState"
+                                  data-test-id="policies-status-kvmEnabled"
+                                  >{{ $t('global.status.enabled') }}</span
+                                >
+                                <span
+                                  v-else
+                                  data-test-id="policies-status-kvmDisabled"
+                                  >{{ $t('global.status.disabled') }}</span
+                                >
                               </b-form-checkbox>
-                            </b-col>
-                          </b-row>
-
-                          <div v-if="kvmState && !isMultiHostEnabled">
-                            <b-row>
-                              <b-col cols="12" md="4" class="mb-4">
-                                <b-form-group
-                                  id="input-group-kvm-port-host1"
-                                  :label="$t('pagePolicies.kvmPortValue')"
-                                  label-for="input-kvm-port-host1"
-                                >
-                                  <b-form-input
-                                    id="input-kvm-port-host1"
-                                    v-model.number="kvmPort"
-                                    data-test-id="input-kvmPort-host1"
-                                    type="number"
-                                    :disabled="
-                                      userPrivilege !== privilegesId.admin
-                                    "
-                                    aria-describedby="power-help-text"
-                                    :state="getValidationState($v.kvmPort)"
-                                    @input="$v.kvmPort.$touch()"
-                                  ></b-form-input>
-                                  <b-form-invalid-feedback role="alert">
-                                    <template v-if="!$v.kvmPort.required">
-                                      {{ $t('global.form.fieldRequired') }}
-                                    </template>
-                                    <template v-else-if="!$v.kvmPort.pattern">
-                                      {{
-                                        $t('pagePolicies.kvmPortValueLimits', {
-                                          min: 1,
-                                          max: 65535,
-                                        })
-                                      }}
-                                    </template>
-                                  </b-form-invalid-feedback>
-                                </b-form-group>
-                              </b-col>
-                              <b-col
-                                cols="12"
-                                md="3"
-                                class="d-flex align-items-center mb-3"
-                              >
-                                <b-button
-                                  variant="primary"
-                                  type="submit"
-                                  :disabled="
-                                    userPrivilege !== privilegesId.admin
-                                  "
-                                  data-test-id="button-saveKVMPortValue-host1"
-                                  @click="saveKVMPortValue"
-                                >
-                                  <icon-save />
-                                  {{ $t('global.action.save') }}
-                                </b-button>
-                              </b-col>
-                            </b-row>
-                          </div>
-                        </b-tab>
-
-                        <!-- KVM 1 Tab -->
-                        <b-tab
-                          v-if="isMultiHostEnabled"
-                          :title="$t('pagePolicies.policeskvm1')"
-                        >
-                          <b-row class="mb-3">
-                            <b-col
-                              lg="12"
-                              class="d-flex align-items-center justify-content-between"
-                            >
-                              <span>{{ $t('pagePolicies.enableKvm1') }}</span>
-                              <b-form-checkbox
-                                id="kvmSwitchHost2"
-                                v-model="kvmStateHost2"
-                                data-test-id="policies-toggle-kvm-host2"
-                                switch
-                                :disabled="userPrivilege !== privilegesId.admin"
-                                @change="changeKmvStateHost2"
-                              >
-                                <span class="sr-only">
-                                  {{ $t('pagePolicies.kvm') }} - Host 2
-                                </span>
-                                <span v-if="kvmStateHost2">
-                                  {{ $t('global.status.enabled') }}
-                                </span>
-                                <span v-else>{{
-                                  $t('global.status.disabled')
-                                }}</span>
-                              </b-form-checkbox>
-                            </b-col>
-                          </b-row>
-
-                          <!-- <div>
-                            <b-row>
-                              <b-col cols="12" md="4" class="mb-4">
-                                <b-form-group
-                                  id="input-group-kvm-port-host2"
-                                  :label="$t('pagePolicies.kvmPortValue')"
-                                  label-for="input-kvm-port-host2"
-                                >
-                                  <b-form-input
-                                    id="input-kvm-port-host2"
-                                    v-model.number="kvmPortHost2"
-                                    data-test-id="input-kvmPort-host2"
-                                    type="number"
-                                    :disabled="
-                                      userPrivilege !== privilegesId.admin
-                                    "
-                                    aria-describedby="power-help-text"
-                                    :state="getValidationState($v.kvmPortHost2)"
-                                    @input="$v.kvmPortHost2.$touch()"
-                                  ></b-form-input>
-                                  <b-form-invalid-feedback role="alert">
-                                    <template v-if="!$v.kvmPortHost2.required">
-                                      {{ $t('global.form.fieldRequired') }}
-                                    </template>
-                                    <template
-                                      v-else-if="
-                                        $v.kvmPortHost2.required &&
-                                        !$v.kvmPortHost2.pattern
-                                      "
-                                    >
-                                      {{
-                                        $t('pagePolicies.kvmPortValueLimits', {
-                                          min: 1,
-                                          max: 65535,
-                                        })
-                                      }}
-                                    </template>
-                                  </b-form-invalid-feedback>
-                                </b-form-group>
-                              </b-col>
-                              <b-col
-                                cols="12"
-                                md="3"
-                                class="d-flex align-items-center mb-3"
-                              >
-                                <b-button
-                                  variant="primary"
-                                  type="submit"
-                                  :disabled="
-                                    userPrivilege !== privilegesId.admin
-                                  "
-                                  data-test-id="button-saveKVMPortValue-host2"
-                                  @click="saveKVMPortValueHost2"
-                                >
-                                  <icon-save />
-                                  {{ $t('global.action.save') }}
-                                </b-button>
-                              </b-col>
-                            </b-row>
-                          </div> -->
-                        </b-tab>
-                      </b-tabs>
-                    </b-card>
-                  </b-col>
-                </b-row>
-                <b-row
-                  v-if="!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')"
-                  class="setting-section"
-                >
-                  <b-col
-                    cols="3"
-                    class="d-flex align-items-center mt-3 mr-4 w-75"
-                  >
-                    <b-form-group
-                      id="input-group-web-port"
-                      :label="$t('pagePolicies.webPortValue')"
-                      label-for="input-web-port"
-                    >
-                      <b-form-input
-                        id="input-web-port"
-                        v-model.number="webPort"
-                        data-test-id="input-webPort"
-                        type="number"
-                        :disabled="userPrivilege !== privilegesId.admin"
-                        aria-describedby="power-help-text"
-                        :state="getValidationState($v.webPort)"
-                        @input="$v.webPort.$touch()"
-                      ></b-form-input>
-                      <b-form-invalid-feedback role="alert">
-                        <template v-if="!$v.webPort.required">
-                          {{ $t('global.form.fieldRequired') }}
-                        </template>
-                        <template v-else-if="!$v.webPort.pattern">
-                          {{
-                            $t('pagePolicies.webPortValueLimits', {
-                              min: 1,
-                              max: 65535,
-                            })
-                          }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                  </b-col>
-                  <b-col class="d-flex align-items-center">
-                    <b-button
-                      variant="primary"
-                      type="submit"
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      data-test-id="button-saveWebPortValue"
-                      @click="saveWebPortValue"
-                    >
-                      <icon-save />
-                      {{ $t('global.action.save') }}
-                    </b-button>
-                  </b-col>
-                </b-row>
-                <!-- Virtual Media Section with Dual Host Support -->
-                <b-row
-                  v-if="!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')"
-                  class="setting-section"
-                >
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-4 w-75">
-                      <dt>{{ $t('pagePolicies.vmc') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.vmcDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                </b-row>
-                <b-row
-                  v-if="!isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')"
-                  class="setting-section"
-                >
-                  <b-col lg="7">
-                    <!-- Tab Navigation for Dual Hosts -->
-                    <b-card no-body class="vm-card">
-                      <b-tabs pills card>
-                        <!-- Host 1 Tab -->
-                        <b-tab :title="$t('pagePolicies.vmc')" active>
-                          <b-row class="mb-3">
-                            <b-col
-                              lg="12"
-                              class="d-flex align-items-center justify-content-between"
-                            >
-                              <span>{{
-                                $t('pagePolicies.enableVirtualMedia')
-                              }}</span>
-                              <b-form-checkbox
-                                id="vmcSwitchHost1"
-                                v-model="vmcState"
-                                data-test-id="policies-toggle-vmc-host1"
-                                switch
-                                :disabled="userPrivilege !== privilegesId.admin"
-                                @change="changeVmcState"
-                              >
-                                <span class="sr-only">
-                                  {{ $t('pagePolicies.vmc') }} - Host 1
-                                </span>
-                                <span v-if="vmcState">
-                                  {{ $t('global.status.enabled') }}
-                                </span>
-                                <span v-else>{{
-                                  $t('global.status.disabled')
-                                }}</span>
-                              </b-form-checkbox>
-                            </b-col>
-                          </b-row>
-
-                          <div v-if="vmcState && !isMultiHostEnabled">
-                            <b-row>
-                              <b-col cols="12" md="3" class="mb-3">
-                                <b-form-group
-                                  id="input-group-vm-interval-host1"
-                                  :label="$t('pagePolicies.retryInterval')"
-                                  label-for="input-vm-interval-host1"
-                                >
-                                  <b-form-input
-                                    id="input-vm-interval-host1"
-                                    v-model="vmReconnectValues.vmInterval"
-                                    :disabled="
-                                      userPrivilege !== privilegesId.admin
-                                    "
-                                    data-test-id="input-vminterval-host1"
-                                    type="number"
-                                    aria-describedby="power-help-text"
-                                    :state="
-                                      getValidationState(
-                                        $v.vmReconnectValues.vmInterval,
-                                      )
-                                    "
-                                    @input="
-                                      $v.vmReconnectValues.vmInterval.$touch()
-                                    "
-                                  ></b-form-input>
-                                  <b-form-invalid-feedback role="alert">
-                                    <template
-                                      v-if="
-                                        !$v.vmReconnectValues.vmInterval
-                                          .required
-                                      "
-                                    >
-                                      {{ $t('global.form.fieldRequired') }}
-                                    </template>
-                                    <template
-                                      v-else-if="
-                                        $v.vmReconnectValues.vmInterval
-                                          .required &&
-                                        !$v.vmReconnectValues.vmInterval.pattern
-                                      "
-                                    >
-                                      {{
-                                        $t('pagePolicies.vmVMValueLimits', {
-                                          min: 15,
-                                          max: 30,
-                                        })
-                                      }}
-                                    </template>
-                                  </b-form-invalid-feedback>
-                                </b-form-group>
-                              </b-col>
-                              <b-col cols="12" md="3" class="mb-3">
-                                <b-form-group
-                                  id="input-group-vm-count-host1"
-                                  :label="$t('pagePolicies.retryCount')"
-                                  label-for="input-vm-count-host1"
-                                >
-                                  <b-form-input
-                                    id="input-vm-count-host1"
-                                    v-model="vmReconnectValues.vmCount"
-                                    data-test-id="input-vmcount-host1"
-                                    type="number"
-                                    aria-describedby="power-help-text"
-                                    :disabled="
-                                      userPrivilege !== privilegesId.admin
-                                    "
-                                    :state="
-                                      getValidationState(
-                                        $v.vmReconnectValues.vmCount,
-                                      )
-                                    "
-                                    @input="
-                                      $v.vmReconnectValues.vmCount.$touch()
-                                    "
-                                  ></b-form-input>
-                                  <b-form-invalid-feedback role="alert">
-                                    <template
-                                      v-if="
-                                        !$v.vmReconnectValues.vmCount.required
-                                      "
-                                    >
-                                      {{ $t('global.form.fieldRequired') }}
-                                    </template>
-                                    <template
-                                      v-else-if="
-                                        $v.vmReconnectValues.vmCount.required &&
-                                        !$v.vmReconnectValues.vmCount.pattern
-                                      "
-                                    >
-                                      {{
-                                        $t('pagePolicies.vmVMValueLimits', {
-                                          min: 3,
-                                          max: 6,
-                                        })
-                                      }}
-                                    </template>
-                                  </b-form-invalid-feedback>
-                                </b-form-group>
-                              </b-col>
-                              <b-col
-                                cols="12"
-                                md="3"
-                                class="d-flex align-items-center mb-3"
-                              >
-                                <b-button
-                                  variant="primary"
-                                  type="submit"
-                                  :disabled="
-                                    userPrivilege !== privilegesId.admin
-                                  "
-                                  data-test-id="button-saveVMReconnectValues-host1"
-                                  @click="saveVMReconnectValues"
-                                >
-                                  <icon-save />
-                                  {{ $t('global.action.save') }}
-                                </b-button>
-                              </b-col>
-                            </b-row>
-                          </div>
-                        </b-tab>
-
-                        <!-- Host 2 Tab -->
-                        <b-tab
-                          v-if="isMultiHostEnabled"
-                          :title="$t('pagePolicies.vmc1')"
-                          :disabled="vmcStateHost2 === null"
-                        >
-                          <b-row class="mb-3">
-                            <b-col
-                              lg="12"
-                              class="d-flex align-items-center justify-content-between"
-                            >
-                              <span>{{
-                                $t('pagePolicies.enableVirtualMedia')
-                              }}</span>
-                              <b-form-checkbox
-                                id="vmcSwitchHost2"
-                                v-model="vmcStateHost2"
-                                data-test-id="policies-toggle-vmc-host2"
-                                switch
-                                :disabled="userPrivilege !== privilegesId.admin"
-                                @change="changeVmcStateHost2"
-                              >
-                                <span class="sr-only">
-                                  {{ $t('pagePolicies.vmc') }} - Host 2
-                                </span>
-                                <span v-if="vmcStateHost2">
-                                  {{ $t('global.status.enabled') }}
-                                </span>
-                                <span v-else>{{
-                                  $t('global.status.disabled')
-                                }}</span>
-                              </b-form-checkbox>
-                            </b-col>
-                          </b-row>
-
-                          <div v-if="vmcStateHost2 && !isMultiHostEnabled">
-                            <b-row>
-                              <b-col cols="12" md="3" class="mb-3">
-                                <b-form-group
-                                  id="input-group-vm-interval-host2"
-                                  :label="$t('pagePolicies.retryInterval')"
-                                  label-for="input-vm-interval-host2"
-                                >
-                                  <b-form-input
-                                    id="input-vm-interval-host2"
-                                    v-model="vmReconnectValuesHost2.vmInterval"
-                                    :disabled="
-                                      userPrivilege !== privilegesId.admin
-                                    "
-                                    data-test-id="input-vminterval-host2"
-                                    type="number"
-                                    aria-describedby="power-help-text"
-                                    :state="
-                                      getValidationState(
-                                        $v.vmReconnectValuesHost2.vmInterval,
-                                      )
-                                    "
-                                    @input="
-                                      $v.vmReconnectValuesHost2.vmInterval.$touch()
-                                    "
-                                  ></b-form-input>
-                                  <b-form-invalid-feedback role="alert">
-                                    <template
-                                      v-if="
-                                        !$v.vmReconnectValuesHost2.vmInterval
-                                          .required
-                                      "
-                                    >
-                                      {{ $t('global.form.fieldRequired') }}
-                                    </template>
-                                    <template
-                                      v-else-if="
-                                        $v.vmReconnectValuesHost2.vmInterval
-                                          .required &&
-                                        !$v.vmReconnectValuesHost2.vmInterval
-                                          .pattern
-                                      "
-                                    >
-                                      {{
-                                        $t('pagePolicies.vmVMValueLimits', {
-                                          min: 15,
-                                          max: 30,
-                                        })
-                                      }}
-                                    </template>
-                                  </b-form-invalid-feedback>
-                                </b-form-group>
-                              </b-col>
-                              <b-col cols="12" md="3" class="mb-3">
-                                <b-form-group
-                                  id="input-group-vm-count-host2"
-                                  :label="$t('pagePolicies.retryCount')"
-                                  label-for="input-vm-count-host2"
-                                >
-                                  <b-form-input
-                                    id="input-vm-count-host2"
-                                    v-model="vmReconnectValuesHost2.vmCount"
-                                    data-test-id="input-vmcount-host2"
-                                    type="number"
-                                    aria-describedby="power-help-text"
-                                    :disabled="
-                                      userPrivilege !== privilegesId.admin
-                                    "
-                                    :state="
-                                      getValidationState(
-                                        $v.vmReconnectValuesHost2.vmCount,
-                                      )
-                                    "
-                                    @input="
-                                      $v.vmReconnectValuesHost2.vmCount.$touch()
-                                    "
-                                  ></b-form-input>
-                                  <b-form-invalid-feedback role="alert">
-                                    <template
-                                      v-if="
-                                        !$v.vmReconnectValuesHost2.vmCount
-                                          .required
-                                      "
-                                    >
-                                      {{ $t('global.form.fieldRequired') }}
-                                    </template>
-                                    <template
-                                      v-else-if="
-                                        $v.vmReconnectValuesHost2.vmCount
-                                          .required &&
-                                        !$v.vmReconnectValuesHost2.vmCount
-                                          .pattern
-                                      "
-                                    >
-                                      {{
-                                        $t('pagePolicies.vmVMValueLimits', {
-                                          min: 3,
-                                          max: 6,
-                                        })
-                                      }}
-                                    </template>
-                                  </b-form-invalid-feedback>
-                                </b-form-group>
-                              </b-col>
-                              <b-col
-                                cols="12"
-                                md="3"
-                                class="d-flex align-items-center mb-3"
-                              >
-                                <b-button
-                                  variant="primary"
-                                  type="submit"
-                                  :disabled="
-                                    userPrivilege !== privilegesId.admin
-                                  "
-                                  data-test-id="button-saveVMReconnectValues-host2"
-                                  @click="saveVMReconnectValuesHost2"
-                                >
-                                  <icon-save />
-                                  {{ $t('global.action.save') }}
-                                </b-button>
-                              </b-col>
-                            </b-row>
-                          </div>
-                        </b-tab>
-                      </b-tabs>
-                    </b-card>
-                  </b-col>
-                </b-row>
-                <!-- SOL Console Section with Dual Host Support -->
-                <b-row v-if="isSolEnabled" class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-4 w-75">
-                      <dt>{{ $t('pagePolicies.solssh') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.solDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                </b-row>
-                <b-row v-if="isSolEnabled" class="setting-section">
-                  <b-col lg="7">
-                    <!-- Tab Navigation for SOL Console -->
-                    <b-card no-body class="vm-card">
-                      <b-tabs pills card>
-                        <!-- SOL Console Tab -->
-                        <b-tab :title="$t('pagePolicies.solssh')" active>
-                          <b-row v-if="!isMultiSolMode" class="mb-3">
-                            <b-col
-                              lg="12"
-                              class="d-flex align-items-center justify-content-between"
-                            >
-                              <span>{{
-                                $t('pagePolicies.enableSolService')
-                              }}</span>
-                              <b-form-checkbox
-                                id="solSwitch"
-                                v-model="solState"
-                                data-test-id="policies-toggle-sol"
-                                switch
-                                :disabled="
-                                  userPrivilege === privilegesId.readOnly
-                                "
-                                @change="changeSOLState"
-                              >
-                                <span class="sr-only">
-                                  {{ $t('pagePolicies.solssh') }}
-                                </span>
-                                <span v-if="solState">
-                                  {{ $t('global.status.enabled') }}
-                                </span>
-                                <span v-else>{{
-                                  $t('global.status.disabled')
-                                }}</span>
-                              </b-form-checkbox>
-                            </b-col>
-                          </b-row>
-
-                          <div v-if="solState && !isMultiSolMode">
-                            <b-row>
-                              <b-col cols="12" md="3" class="mb-3">
-                                <b-form-group
-                                  id="input-group-sol-port"
-                                  :label="$t('pagePolicies.solSshPortLabel')"
-                                  label-for="input-sol-port"
-                                >
-                                  <b-form-input
-                                    id="input-solSsh-port"
-                                    v-model.number="solSshPort"
-                                    data-test-id="input-solSshPort"
-                                    type="number"
-                                    :disabled="
-                                      userPrivilege === privilegesId.readOnly
-                                    "
-                                    aria-describedby="power-help-text"
-                                    :state="getValidationState($v.solSshPort)"
-                                    @input="$v.solSshPort.$touch()"
-                                  ></b-form-input>
-                                  <b-form-invalid-feedback role="alert">
-                                    <template v-if="!$v.solSshPort.required">
-                                      {{ $t('global.form.fieldRequired') }}
-                                    </template>
-                                    <template
-                                      v-else-if="!$v.solSshPort.pattern"
-                                    >
-                                      {{
-                                        $t(
-                                          'pagePolicies.solSshPortValueLimits',
-                                          {
-                                            min: 1,
-                                            max: 65535,
-                                          },
-                                        )
-                                      }}
-                                    </template>
-                                  </b-form-invalid-feedback>
-                                </b-form-group>
-                              </b-col>
-                              <b-col
-                                cols="12"
-                                md="3"
-                                class="d-flex align-items-center mb-3"
-                              >
-                                <b-button
-                                  variant="primary"
-                                  type="submit"
-                                  :disabled="
-                                    userPrivilege === privilegesId.readOnly
-                                  "
-                                  data-test-id="power-button-saveIpmiPortValue"
-                                  @click="saveSolSshPortValue"
-                                >
-                                  <icon-save />
-                                  {{ $t('global.action.save') }}
-                                </b-button>
-                              </b-col>
-                            </b-row>
-                          </div>
-
-                          <div
-                            v-if="isMultiSolMode && multiSolSshList.length > 0"
-                          >
-                            <dl class="mt-3 mb-4">
-                              <dt>{{ $t('pagePolicies.multiSolSsh') }}</dt>
-                              <dd>
-                                {{ $t('pagePolicies.multiSolSshDescription') }}
-                              </dd>
-                            </dl>
-                            <div>
-                              <b-row
-                                v-for="solService in multiSolSshList"
-                                :key="solService.Id"
-                                class="mb-3"
-                              >
-                                <b-col
-                                  lg="7"
-                                  class="d-flex align-items-center justify-content-between"
-                                >
-                                  <dl class="mt-3 mr-4 w-75">
-                                    <dt>
-                                      {{
-                                        $t('pagePolicies.solSshService', {
-                                          solId: solService.Id,
-                                        })
-                                      }}
-                                    </dt>
-                                  </dl>
-                                </b-col>
-                                <b-col lg="3" class="session-timeout">
-                                  <b-form-checkbox
-                                    :id="`solSwitch-${solService.Id}`"
-                                    :checked="!solService.Masked"
-                                    :data-test-id="`policies-toggle-sol-${solService.Id}`"
-                                    switch
-                                    :disabled="
-                                      userPrivilege === privilegesId.readOnly
-                                    "
-                                    @change="
-                                      changeMultiSOLState(solService.Id, $event)
-                                    "
-                                  >
-                                    <span class="sr-only">
-                                      {{
-                                        $t('pagePolicies.solSshService', {
-                                          solId: solService.Id,
-                                        })
-                                      }}
-                                    </span>
-                                    <span v-if="solService.Masked == false">
-                                      {{ $t('global.status.enabled') }}
-                                    </span>
-                                    <span v-else>{{
-                                      $t('global.status.disabled')
-                                    }}</span>
-                                  </b-form-checkbox>
-                                </b-col>
-                              </b-row>
                             </div>
                           </div>
-                        </b-tab>
-
-                        <!-- SOL Console 1 Tab -->
-                        <b-tab
-                          v-if="isMultiHostEnabled"
-                          :title="$t('pagePolicies.policiessolssh1')"
-                          :disabled="solStateHost2 === null"
-                        >
-                          <b-row v-if="!isMultiSolModeHost2" class="mb-3">
-                            <b-col
-                              lg="12"
-                              class="d-flex align-items-center justify-content-between"
-                            >
-                              <span>{{
-                                $t('pagePolicies.enableSol1Service')
-                              }}</span>
-                              <b-form-checkbox
-                                id="solSwitchHost2"
-                                v-model="solStateHost2"
-                                data-test-id="policies-toggle-sol-host2"
-                                switch
-                                :disabled="
-                                  userPrivilege === privilegesId.readOnly
-                                "
-                                @change="changeSOLStateHost2"
-                              >
-                                <span class="sr-only">
-                                  {{ $t('pagePolicies.solssh1') }} - Host 2
-                                </span>
-                                <span v-if="solStateHost2">
-                                  {{ $t('global.status.enabled') }}
-                                </span>
-                                <span v-else>{{
-                                  $t('global.status.disabled')
-                                }}</span>
-                              </b-form-checkbox>
-                            </b-col>
-                          </b-row>
-
-                          <div v-if="solStateHost2 && !isMultiSolModeHost2">
-                            <b-row>
-                              <b-col cols="12" md="3" class="mb-3">
-                                <b-form-group
-                                  id="input-group-sol-port-host2"
-                                  :label="$t('pagePolicies.solSshPortLabel')"
-                                  label-for="input-sol-port-host2"
+                        </div>
+                        <div class="protocol-card p-2">
+                          <div class="protocol-card-body">
+                            <div class="vmc-row-single">
+                              <div>
+                                <label
+                                  for="input-kvm-port"
+                                  class="vmc-input-label"
+                                  data-test-id="policies-label-kvmPortValue"
                                 >
-                                  <b-form-input
-                                    id="input-solSsh-port-host2"
-                                    v-model.number="solSshPortHost2"
-                                    data-test-id="input-solSshPort-host2"
-                                    type="number"
-                                    :disabled="
-                                      userPrivilege === privilegesId.readOnly
-                                    "
-                                    aria-describedby="power-help-text"
-                                    :state="
-                                      getValidationState($v.solSshPortHost2)
-                                    "
-                                    @input="$v.solSshPortHost2.$touch()"
-                                  ></b-form-input>
-                                  <b-form-invalid-feedback role="alert">
-                                    <template
-                                      v-if="!$v.solSshPortHost2.required"
-                                    >
-                                      {{ $t('global.form.fieldRequired') }}
-                                    </template>
-                                    <template
-                                      v-else-if="!$v.solSshPortHost2.pattern"
-                                    >
-                                      {{
-                                        $t(
-                                          'pagePolicies.solSshPortValueLimits',
-                                          {
-                                            min: 1,
-                                            max: 65535,
-                                          },
-                                        )
-                                      }}
-                                    </template>
-                                  </b-form-invalid-feedback>
-                                </b-form-group>
-                              </b-col>
-                              <b-col
-                                cols="12"
-                                md="3"
-                                class="d-flex align-items-center mb-3"
-                              >
-                                <b-button
-                                  variant="primary"
-                                  type="submit"
-                                  :disabled="
-                                    userPrivilege === privilegesId.readOnly
-                                  "
-                                  data-test-id="button-savesolSshPortValue-host2"
-                                  @click="saveSolSshPortValueHost2"
-                                >
-                                  <icon-save />
-                                  {{ $t('global.action.save') }}
-                                </b-button>
-                              </b-col>
-                            </b-row>
-                          </div>
-
-                          <div
-                            v-if="
-                              isMultiSolModeHost2 &&
-                              multiSolSshListHost2.length > 0
-                            "
-                          >
-                            <dl class="mt-3 mb-4">
-                              <dt>{{ $t('pagePolicies.multiSolSsh') }}</dt>
-                              <dd>
-                                {{ $t('pagePolicies.multiSolSshDescription') }}
-                              </dd>
-                            </dl>
-                            <div>
-                              <b-row
-                                v-for="solService in multiSolSshListHost2"
-                                :key="solService.Id"
-                                class="mb-3"
-                              >
-                                <b-col
-                                  lg="7"
-                                  class="d-flex align-items-center justify-content-between"
-                                >
-                                  <dl class="mt-3 mr-4 w-75">
-                                    <dt>
-                                      {{
-                                        $t('pagePolicies.solSshService', {
-                                          solId: solService.Id,
-                                        })
-                                      }}
-                                    </dt>
-                                  </dl>
-                                </b-col>
-                                <b-col lg="3" class="session-timeout">
-                                  <b-form-checkbox
-                                    :id="`solSwitch-host2-${solService.Id}`"
-                                    :checked="!solService.Masked"
-                                    :data-test-id="`policies-toggle-sol-host2-${solService.Id}`"
-                                    switch
-                                    :disabled="
-                                      userPrivilege === privilegesId.readOnly
-                                    "
-                                    @change="
-                                      changeMultiSOLStateHost2(
-                                        solService.Id,
-                                        $event,
-                                      )
-                                    "
-                                  >
-                                    <span class="sr-only">
-                                      {{
-                                        $t('pagePolicies.solSshService', {
-                                          solId: solService.Id,
-                                        })
-                                      }}
-                                    </span>
-                                    <span v-if="solService.Masked == false">
-                                      {{ $t('global.status.enabled') }}
-                                    </span>
-                                    <span v-else>{{
-                                      $t('global.status.disabled')
-                                    }}</span>
-                                  </b-form-checkbox>
-                                </b-col>
-                              </b-row>
-                            </div>
-                          </div>
-                        </b-tab>
-                      </b-tabs>
-                    </b-card>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dt>{{ $t('pagePolicies.ssdpProtocol') }}</dt>
-                      <dd>{{ $t('pagePolicies.ssdpDescription') }}</dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-checkbox
-                      id="ssdpSwitch"
-                      v-model="ssdpState"
-                      data-test-id="policies-toggle-sol"
-                      switch
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @change="changeSSDPLState"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.ssdpProtocol') }}
-                      </span>
-                      <span v-if="ssdpState">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <b-row v-if="ssdpState" class="setting-section">
-                  <b-col cols="3" class="d-flex align-items-center">
-                    <dl class="mt-3 mr-4 w-75">
-                      <dt>
-                        <b>{{ $t('pagePolicies.SsdpPortLabel') }}</b>
-                      </dt>
-                      <dd>
-                        {{ ssdpPortValue }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dt>{{ $t('pagePolicies.snmpProtocol') }}</dt>
-                      <dd>{{ $t('pagePolicies.snmpDescription') }}</dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-checkbox
-                      id="snmpSwitch"
-                      v-model="snmpState"
-                      data-test-id="policies-toggle-sol"
-                      switch
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @change="changeSNMPState"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.snmpProtocol') }}
-                      </span>
-                      <span v-if="snmpState">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dd>{{ $t('pagePolicies.snmpv1Description') }}</dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-checkbox
-                      id="snmpv1Switch"
-                      v-model="snmpv1State"
-                      data-test-id="policies-toggle-sol"
-                      switch
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @change="changeSNMPv1State"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.snmpv1') }}
-                      </span>
-                      <span v-if="snmpv1State">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dd>{{ $t('pagePolicies.snmpv2cDescription') }}</dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-checkbox
-                      id="snmpv2cSwitch"
-                      v-model="snmpv2cState"
-                      data-test-id="policies-toggle-sol"
-                      switch
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @change="changeSNMPv2cState"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.snmpv2c') }}
-                      </span>
-                      <span v-if="snmpv2cState">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dd>{{ $t('pagePolicies.snmpv3Description') }}</dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-checkbox
-                      id="snmpv3Switch"
-                      v-model="snmpv3State"
-                      data-test-id="policies-toggle-sol"
-                      switch
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @change="changeSNMPv3State"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.snmpv3') }}
-                      </span>
-                      <span v-if="snmpv3State">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dd>{{ $t('pageSnmp.snmpTrap') }}</dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-checkbox
-                      id="snmpTrapSwitch"
-                      v-model="snmpTrapState"
-                      data-test-id="policies-toggle-snmp-trap"
-                      switch
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @change="changeSNMPTrapState"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pageSnmp.snmpTrap') }}
-                      </span>
-                      <span v-if="snmpTrapState">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dt>{{ $t('pagePolicies.openSslFipsLable') }}</dt>
-                      <dd>{{ $t('pagePolicies.openSslFipsDescription') }}</dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-checkbox
-                      id="sslFipsSwitch"
-                      v-model="openSslFipsState"
-                      data-test-id="policies-toggle-sol"
-                      switch
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @change="changeOpenSslFipsState"
-                    >
-                      <span class="sr-only">
-                        {{ $t('pagePolicies.openSslFipsLable') }}
-                      </span>
-                      <span v-if="openSslFipsState">
-                        {{ $t('global.status.enabled') }}
-                      </span>
-                      <span v-else>{{ $t('global.status.disabled') }}</span>
-                    </b-form-checkbox>
-                  </b-col>
-                </b-row>
-              </page-section>
-            </b-col>
-          </b-row>
-          <b-row>
-            <b-col>
-              <page-section
-                :section-title="$t('pagePolicies.configurationPolicies')"
-              >
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dt>{{ $t('pagePolicies.webSessionTimeOut') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.webSessionTimeOutDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout text-right mb-3">
-                    <b-form-group>
-                      <b-form-input
-                        id="web-session-timeout"
-                        v-model="webSessionTimeoutValue"
-                        data-test-id="web-session-timeout"
-                        aria-describedby="power-help-text"
-                        type="text"
-                        :disabled="userPrivilege !== privilegesId.admin"
-                        :state="getValidationState($v.webSessionTimeoutValue)"
-                        @input="$v.webSessionTimeoutValue.$touch()"
-                      >
-                        <template #first>
-                          <b-form-select-option :value="null" disabled>
-                            {{ $t('global.form.selectAnOption') }}
-                          </b-form-select-option>
-                        </template>
-                      </b-form-input>
-                      <b-form-invalid-feedback role="alert">
-                        <template v-if="!$v.webSessionTimeoutValue.required">
-                          {{ $t('global.form.fieldRequired') }}
-                        </template>
-                        <template
-                          v-else-if="!$v.webSessionTimeoutValue.pattern"
-                        >
-                          {{
-                            $t('pagePolicies.webSessionTimeoutLimits', {
-                              min: 30,
-                              max: 86400,
-                            })
-                          }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                    <b-button
-                      variant="primary"
-                      type="submit"
-                      data-test-id="button-web-session-timeout"
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @click="saveWebSessionTimeoutValue"
-                    >
-                      <icon-save />
-                      {{ $t('global.action.save') }}
-                    </b-button>
-                  </b-col>
-                </b-row>
-                <b-row v-if="isKVMEnabled" class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dt>{{ $t('pagePolicies.kvmSessionTimeOut') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.kvmSessionTimeOutDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout text-right mt-3">
-                    <b-form-group>
-                      <b-form-input
-                        id="kvm-session"
-                        v-model="kvmSessionTimeOutValue"
-                        data-test-id="kvm-session-timeout"
-                        type="text"
-                        :disabled="userPrivilege !== privilegesId.admin"
-                        aria-describedby="power-help-text"
-                        :state="getValidationState($v.kvmSessionTimeOutValue)"
-                        @input="$v.kvmSessionTimeOutValue.$touch()"
-                      ></b-form-input>
-                      <b-form-invalid-feedback role="alert">
-                        <template v-if="!$v.kvmSessionTimeOutValue.required">
-                          {{ $t('global.form.fieldRequired') }}
-                        </template>
-                        <template
-                          v-else-if="!$v.kvmSessionTimeOutValue.pattern"
-                        >
-                          {{
-                            $t('pagePolicies.kvmTimeoutValueLimits', {
-                              min: 30,
-                              max: 86400,
-                            })
-                          }}
-                        </template>
-                      </b-form-invalid-feedback>
-                    </b-form-group>
-                    <b-button
-                      variant="primary"
-                      type="submit"
-                      data-test-id="button-kvm-session-timeout"
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      @click="saveKVMSessionTimeoutValue"
-                    >
-                      <icon-save />
-                      {{ $t('global.action.save') }}
-                    </b-button>
-                  </b-col>
-                </b-row>
-                <!--SOL Non-Volatile Bit Rate Section with Dual Host Support -->
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-4 w-75">
-                      <dt>{{ $t('pagePolicies.solBitRateTitle') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.solBitRateDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                </b-row>
-                <!-- Tab Navigation for SOL Non-Volatile Bit Rate -->
-                <b-row class="setting-section">
-                  <b-col lg="7">
-                    <b-card no-body class="vm-card">
-                      <b-tabs pills card>
-                        <!-- SOL Non-Volatile Bit Rate Tab -->
-                        <b-tab :title="$t('pagePolicies.solBitRateTab')" active>
-                          <b-row v-if="isSolEnabled">
-                            <b-col cols="12" md="4" class="mb-4 m0">
-                              <b-form-group
-                                id="input-group-sol-baudRate"
-                                :label="$t('pagePolicies.solBitRate')"
-                                label-for="input-sol-baudRate"
-                              >
-                                <b-form-select
-                                  id="sol-baudRate"
-                                  v-model="baudRateState"
+                                  {{ $t('pagePolicies.kvmPortValue') }}
+                                  <b-icon-question-circle
+                                    v-if="showHelp"
+                                    v-b-tooltip.hover
+                                    :title="$t('pagePolicies.kvmPortValueHelp')"
+                                    data-test-id="policies-icon-kvmPortValueHelp"
+                                    class="ml-1 align-middle"
+                                  />
+                                </label>
+                                <b-form-input
+                                  id="input-kvm-port"
+                                  v-model.number="kvmPort"
+                                  data-test-id="input-kvmPort-host1"
+                                  type="number"
                                   :disabled="
                                     userPrivilege !== privilegesId.admin
                                   "
-                                  data-test-id="sol-select-baudRate"
-                                  :options="baudRateOptions"
-                                ></b-form-select>
-                              </b-form-group>
-                            </b-col>
-                            <b-col
-                              cols="12"
-                              md="3"
-                              class="d-flex align-items-center mb-3 m0"
-                            >
+                                  :state="getValidationState($v.kvmPort)"
+                                  class="protocol-input"
+                                  @input="$v.kvmPort.$touch()"
+                                ></b-form-input>
+                                <b-form-invalid-feedback role="alert">
+                                  <template v-if="!$v.kvmPort.required">
+                                    {{ $t('global.form.fieldRequired') }}
+                                  </template>
+                                  <template v-else-if="!$v.kvmPort.pattern">
+                                    {{
+                                      $t('pagePolicies.kvmPortValueLimits', {
+                                        min: 1,
+                                        max: 65535,
+                                      })
+                                    }}
+                                  </template>
+                                </b-form-invalid-feedback>
+                              </div>
+                              <div v-if="isKVMEnabled">
+                                <label
+                                  for="kvm-session-timeout"
+                                  class="vmc-input-label"
+                                  data-test-id="policies-label-kvmSessionTimeout"
+                                >
+                                  {{ $t('pagePolicies.kvmSessionTimeOut') }}
+                                  <b-icon-question-circle
+                                    v-if="showHelp"
+                                    v-b-tooltip.hover
+                                    :title="
+                                      $t('pagePolicies.kvmSessionTimeoutHelp')
+                                    "
+                                    data-test-id="policies-icon-kvmSessionTimeoutHelp"
+                                    class="ml-1 align-middle"
+                                  />
+                                </label>
+                                <b-form-input
+                                  id="kvm-session-timeout"
+                                  v-model="kvmSessionTimeOutValue"
+                                  data-test-id="kvm-session-timeout"
+                                  type="number"
+                                  :placeholder="
+                                    $t('global.status.notAvailable')
+                                  "
+                                  :disabled="
+                                    userPrivilege !== privilegesId.admin
+                                  "
+                                  :state="
+                                    getValidationState(
+                                      $v.kvmSessionTimeOutValue,
+                                    )
+                                  "
+                                  class="protocol-input"
+                                  @input="$v.kvmSessionTimeOutValue.$touch()"
+                                ></b-form-input>
+                                <b-form-invalid-feedback role="alert">
+                                  <template
+                                    v-if="!$v.kvmSessionTimeOutValue.required"
+                                  >
+                                    {{ $t('global.form.fieldRequired') }}
+                                  </template>
+                                  <template
+                                    v-else-if="
+                                      !$v.kvmSessionTimeOutValue.pattern
+                                    "
+                                  >
+                                    {{
+                                      $t('pagePolicies.kvmTimeoutValueLimits', {
+                                        min: 30,
+                                        max: 86400,
+                                      })
+                                    }}
+                                  </template>
+                                </b-form-invalid-feedback>
+                              </div>
                               <b-button
                                 variant="primary"
-                                type="submit"
-                                :disabled="userPrivilege !== privilegesId.admin"
-                                data-test-id="sol-button-saveBaudRateValue"
-                                @click="saveBaudRateValue"
+                                type="button"
+                                data-test-id="button-save-kvm-configuration"
+                                :disabled="
+                                  userPrivilege !== privilegesId.admin ||
+                                  savingKvmConfiguration
+                                "
+                                class="policies-save-btn-p config-save-btn"
+                                @click="saveKvmConfiguration"
                               >
                                 <icon-save />
                                 {{ $t('global.action.save') }}
                               </b-button>
-                            </b-col>
-                          </b-row>
-                        </b-tab>
-
-                        <!-- SOL 1 Non-Volatile Bit Rate Tab -->
-                        <b-tab
-                          v-if="isMultiHostEnabled"
-                          :title="$t('pagePolicies.sol1BitRateTab')"
-                          :disabled="solStateHost2 === null"
-                        >
-                          <div v-if="isMultiHostEnabled">
-                            <b-row>
-                              <b-col cols="12" md="4" class="mb-4 m0">
-                                <b-form-group
-                                  id="input-group-sol1-baudRate"
-                                  :label="$t('pagePolicies.solBitRate')"
-                                  label-for="input-sol1-baudRate"
-                                >
-                                  <b-form-select
-                                    id="sol1-baudRate"
-                                    v-model="baudRate1State"
-                                    :disabled="
-                                      userPrivilege !== privilegesId.admin
-                                    "
-                                    data-test-id="sol1-select-baudRate"
-                                    :options="baudRateOptions"
-                                  ></b-form-select>
-                                </b-form-group>
-                              </b-col>
-                              <b-col
-                                cols="12"
-                                md="3"
-                                class="d-flex align-items-center mb-3 m0"
+                            </div>
+                          </div>
+                        </div>
+                      </b-tab>
+                      <b-tab
+                        v-if="isMultiHostEnabled"
+                        :title="$t('pagePolicies.policeskvm1')"
+                      >
+                        <div v-if="isVmediaEnabled" class="protocol-card">
+                          <div class="protocol-card-header common-p ml-1 mr-1">
+                            <span data-test-id="policies-label-kvm-host2">
+                              {{ $t('pagePolicies.policeskvm1') }}
+                              <b-icon-question-circle
+                                v-if="showHelp"
+                                v-b-tooltip.hover
+                                :title="$t('pagePolicies.kvmHelp')"
+                                data-test-id="policies-icon-kvmHelp-host2"
+                                class="ml-1 align-middle"
+                              />
+                            </span>
+                            <b-form-checkbox
+                              id="kvmSwitch-host2"
+                              v-model="kvmStateHost2"
+                              data-test-id="policies-toggle-kvm-host2"
+                              switch
+                              :disabled="userPrivilege !== privilegesId.admin"
+                              @change="changeKmvStateHost2"
+                            >
+                              <span
+                                v-if="kvmStateHost2"
+                                data-test-id="policies-status-kvmEnabled-host2"
                               >
-                                <b-button
-                                  variant="primary"
-                                  type="submit"
+                                {{ $t('global.status.enabled') }}
+                              </span>
+                              <span
+                                v-else
+                                data-test-id="policies-status-kvmDisabled-host2"
+                              >
+                                {{ $t('global.status.disabled') }}
+                              </span>
+                            </b-form-checkbox>
+                          </div>
+                        </div>
+                        <div class="protocol-card p-2">
+                          <div class="protocol-card-body">
+                            <div class="vmc-row-single">
+                              <div>
+                                <label
+                                  for="input-kvm-port-host2"
+                                  class="vmc-input-label"
+                                  data-test-id="policies-label-kvmPortValue-host2"
+                                >
+                                  {{ $t('pagePolicies.kvmPortValue') }}
+                                  <b-icon-question-circle
+                                    v-if="showHelp"
+                                    v-b-tooltip.hover
+                                    :title="$t('pagePolicies.kvmPortValueHelp')"
+                                    data-test-id="policies-icon-kvmPortValueHelp-host2"
+                                    class="ml-1 align-middle"
+                                  />
+                                </label>
+                                <b-form-input
+                                  id="input-kvm-port-host2"
+                                  v-model.number="kvmPortHost2"
+                                  data-test-id="input-kvmPort-host2"
+                                  type="number"
                                   :disabled="
                                     userPrivilege !== privilegesId.admin
                                   "
-                                  data-test-id="sol1-button-saveBaudRateValue"
-                                  @click="saveBaudRate1Value"
+                                  :state="getValidationState($v.kvmPortHost2)"
+                                  class="protocol-input"
+                                  @input="$v.kvmPortHost2.$touch()"
+                                ></b-form-input>
+                              </div>
+                              <div v-if="isKVMEnabled">
+                                <label
+                                  for="kvm-session-timeout-host2"
+                                  class="vmc-input-label"
+                                  data-test-id="policies-label-kvmSessionTimeout-host2"
                                 >
-                                  <icon-save />
-                                  {{ $t('global.action.save') }}
-                                </b-button>
-                              </b-col>
-                            </b-row>
+                                  {{ $t('pagePolicies.kvm1SessionTimeOut') }}
+                                  <b-icon-question-circle
+                                    v-if="showHelp"
+                                    v-b-tooltip.hover
+                                    :title="
+                                      $t('pagePolicies.kvmSessionTimeoutHelp')
+                                    "
+                                    data-test-id="policies-icon-kvmSessionTimeoutHelp-host2"
+                                    class="ml-1 align-middle"
+                                  />
+                                </label>
+                                <b-form-input
+                                  id="kvm-session-timeout-host2"
+                                  v-model="kvmSessionTimeOutValueHost2"
+                                  data-test-id="kvm-session-timeout-host2"
+                                  type="number"
+                                  :placeholder="
+                                    $t('global.status.notAvailable')
+                                  "
+                                  :disabled="
+                                    userPrivilege !== privilegesId.admin
+                                  "
+                                  :state="
+                                    getValidationState(
+                                      $v.kvmSessionTimeOutValueHost2,
+                                    )
+                                  "
+                                  class="protocol-input"
+                                  @input="
+                                    $v.kvmSessionTimeOutValueHost2.$touch()
+                                  "
+                                ></b-form-input>
+                              </div>
+                              <b-button
+                                variant="primary"
+                                type="button"
+                                data-test-id="button-save-kvm-configuration-host2"
+                                :disabled="
+                                  userPrivilege !== privilegesId.admin ||
+                                  savingKvmConfigurationHost2
+                                "
+                                class="policies-save-btn-p config-save-btn"
+                                @click="saveKvmConfiguration('host2')"
+                              >
+                                <icon-save />
+                                {{ $t('global.action.save') }}
+                              </b-button>
+                            </div>
                           </div>
-                        </b-tab>
-                      </b-tabs>
-                    </b-card>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dt>{{ $t('pagePolicies.complexity') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.complexityDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-select
-                      id="complexity"
-                      v-model="complexityState"
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      :options="complexityOptions"
-                      @change="changeComplexity"
+                        </div>
+                      </b-tab>
+                    </b-tabs>
+                  </div>
+                </div>
+              </div>
+              <!-- Virtual Media & Console + SOL SSH -->
+              <div class="col-12 col-lg-6 d-flex flex-column">
+                <!-- Virtual Media & Console -->
+                <div
+                  v-if="isVmediaEnabled"
+                  class="config-card service-settings-card d-flex flex-column"
+                >
+                  <div class="policies-card-header common-p">
+                    <icon-media class="media-icon mr-2" />
+                    <span
+                      class="policies-header-text"
+                      data-test-id="policies-header-virtualMediaConsole"
+                      >{{ $t('pagePolicies.virtualMediaConsole') }}</span
                     >
-                    </b-form-select>
-                  </b-col>
-                </b-row>
-                <b-row class="setting-section">
-                  <b-col
-                    lg="7"
-                    class="d-flex align-items-center justify-content-between"
-                  >
-                    <dl class="mt-3 mr-3 w-75">
-                      <dt>{{ $t('pagePolicies.passwordHistory') }}</dt>
-                      <dd>
-                        {{ $t('pagePolicies.passwordHistoryDescription') }}
-                      </dd>
-                    </dl>
-                  </b-col>
-                  <b-col lg="3" class="session-timeout">
-                    <b-form-select
-                      id="password-history"
-                      v-model="passwordHistoryState"
-                      :disabled="userPrivilege !== privilegesId.admin"
-                      :options="passwordHistoryOptions"
-                      @change="changePasswordHistory"
+                  </div>
+                  <div class="card-body sol-bitrate-body">
+                    <b-tabs
+                      class="sol-bitrate-tabs"
+                      nav-class="sol-bitrate-nav"
+                      content-class="sol-bitrate-content"
                     >
-                    </b-form-select>
-                  </b-col> </b-row
-              ></page-section>
-            </b-col>
-          </b-row>
-          <b-row>
-            <b-col>
-              <page-section
-                class="page-section"
-                :section-title="$t('pagePolicies.maxSession')"
+                      <b-tab
+                        v-for="media in virtualMediaTabs"
+                        :key="media.id"
+                        :title="media.title"
+                      >
+                        <div class="protocol-card">
+                          <div class="protocol-card-header common-p ml-1 mr-1">
+                            <span
+                              :data-test-id="
+                                media.id === 'host1'
+                                  ? 'policies-label-enableVmc'
+                                  : 'policies-label-enableVmc-host2'
+                              "
+                            >
+                              {{ media.title }}
+                              <b-icon-question-circle
+                                v-if="showHelp"
+                                v-b-tooltip.hover
+                                :title="$t('pagePolicies.vmcHelp')"
+                                :data-test-id="
+                                  media.id === 'host1'
+                                    ? 'policies-icon-vmcHelp'
+                                    : 'policies-icon-vmcHelp-host2'
+                                "
+                                class="ml-1 align-middle"
+                              />
+                            </span>
+                            <div class="d-flex align-items-center">
+                              <b-form-checkbox
+                                :id="
+                                  media.id === 'host1'
+                                    ? 'vmcSwitch'
+                                    : 'vmcSwitch-host2'
+                                "
+                                :checked="media.enabled"
+                                :data-test-id="`policies-toggle-vmc-${media.id}`"
+                                switch
+                                :disabled="
+                                  userPrivilege === privilegesId.readOnly
+                                "
+                                @change="
+                                  media.id === 'host2'
+                                    ? changeVmcStateHost2($event)
+                                    : changeVmcState($event)
+                                "
+                              >
+                                <span
+                                  v-if="media.enabled"
+                                  :data-test-id="
+                                    media.id === 'host1'
+                                      ? 'policies-status-vmc'
+                                      : 'policies-status-vmc-host2'
+                                  "
+                                >
+                                  {{ $t('global.status.enabled') }}
+                                </span>
+                                <span
+                                  v-else
+                                  :data-test-id="
+                                    media.id === 'host1'
+                                      ? 'policies-status-vmc'
+                                      : 'policies-status-vmc-host2'
+                                  "
+                                >
+                                  {{ $t('global.status.disabled') }}
+                                </span>
+                              </b-form-checkbox>
+                            </div>
+                          </div>
+                        </div>
+                        <div
+                          v-if="media.enabled && !isMultiHostEnabled"
+                          class="protocol-card p-2"
+                        >
+                          <div class="protocol-card-body">
+                            <div class="vmc-row-single">
+                              <div>
+                                <label
+                                  :for="
+                                    media.id === 'host1'
+                                      ? 'input-vm-interval'
+                                      : 'input-vm-interval-host2'
+                                  "
+                                  class="vmc-input-label"
+                                  :data-test-id="
+                                    media.id === 'host1'
+                                      ? 'policies-label-retryInterval'
+                                      : 'policies-label-retryInterval-host2'
+                                  "
+                                >
+                                  {{ $t('pagePolicies.retryInterval') }}
+                                  <b-icon-question-circle
+                                    v-if="showHelp"
+                                    v-b-tooltip.hover
+                                    :title="
+                                      $t('pagePolicies.vmRetryIntervalHelp')
+                                    "
+                                    :data-test-id="
+                                      media.id === 'host1'
+                                        ? 'policies-icon-vmRetryIntervalHelp'
+                                        : 'policies-icon-vmRetryIntervalHelp-host2'
+                                    "
+                                    class="ml-1 align-middle"
+                                  />
+                                </label>
+                                <b-form-input
+                                  :id="
+                                    media.id === 'host1'
+                                      ? 'input-vm-interval'
+                                      : 'input-vm-interval-host2'
+                                  "
+                                  v-model="media.values.vmInterval"
+                                  :disabled="
+                                    userPrivilege === privilegesId.readOnly
+                                  "
+                                  :data-test-id="`input-vminterval-${media.id}`"
+                                  :state="
+                                    getValidationState(
+                                      $v[media.validationKey].vmInterval,
+                                    )
+                                  "
+                                  class="protocol-input"
+                                  inputmode="numeric"
+                                  :formatter="digitsOnly"
+                                  @input="
+                                    $v[media.validationKey].vmInterval.$touch()
+                                  "
+                                ></b-form-input>
+                                <b-form-invalid-feedback
+                                  role="alert"
+                                  :force-show="
+                                    getValidationState(
+                                      $v[media.validationKey].vmInterval,
+                                    ) === false
+                                  "
+                                >
+                                  <template
+                                    v-if="
+                                      !$v[media.validationKey].vmInterval
+                                        .required
+                                    "
+                                  >
+                                    {{ $t('global.form.fieldRequired') }}
+                                  </template>
+                                  <template
+                                    v-else-if="
+                                      !$v[media.validationKey].vmInterval
+                                        .pattern
+                                    "
+                                  >
+                                    {{
+                                      $t('pagePolicies.kvmTimeoutValueLimits', {
+                                        min: 15,
+                                        max: 30,
+                                      })
+                                    }}
+                                  </template>
+                                </b-form-invalid-feedback>
+                              </div>
+                              <div>
+                                <label
+                                  :for="
+                                    media.id === 'host1'
+                                      ? 'input-vm-count'
+                                      : 'input-vm-count-host2'
+                                  "
+                                  class="vmc-input-label"
+                                  :data-test-id="
+                                    media.id === 'host1'
+                                      ? 'policies-label-retryCount'
+                                      : 'policies-label-retryCount-host2'
+                                  "
+                                >
+                                  {{ $t('pagePolicies.retryCount') }}
+                                  <b-icon-question-circle
+                                    v-if="showHelp"
+                                    v-b-tooltip.hover
+                                    :title="$t('pagePolicies.vmRetryCountHelp')"
+                                    :data-test-id="
+                                      media.id === 'host1'
+                                        ? 'policies-icon-vmRetryCountHelp'
+                                        : 'policies-icon-vmRetryCountHelp-host2'
+                                    "
+                                    class="ml-1 align-middle"
+                                  />
+                                </label>
+                                <b-form-input
+                                  :id="
+                                    media.id === 'host1'
+                                      ? 'input-vm-count'
+                                      : 'input-vm-count-host2'
+                                  "
+                                  v-model="media.values.vmCount"
+                                  :data-test-id="`input-vmcount-${media.id}`"
+                                  :disabled="
+                                    userPrivilege === privilegesId.readOnly
+                                  "
+                                  :state="
+                                    getValidationState(
+                                      $v[media.validationKey].vmCount,
+                                    )
+                                  "
+                                  class="protocol-input"
+                                  inputmode="numeric"
+                                  :formatter="digitsOnly"
+                                  @input="
+                                    $v[media.validationKey].vmCount.$touch()
+                                  "
+                                ></b-form-input>
+                                <b-form-invalid-feedback
+                                  role="alert"
+                                  :force-show="
+                                    getValidationState(
+                                      $v[media.validationKey].vmCount,
+                                    ) === false
+                                  "
+                                >
+                                  <template
+                                    v-if="
+                                      !$v[media.validationKey].vmCount.required
+                                    "
+                                  >
+                                    {{ $t('global.form.fieldRequired') }}
+                                  </template>
+                                  <template
+                                    v-else-if="
+                                      !$v[media.validationKey].vmCount.pattern
+                                    "
+                                  >
+                                    {{
+                                      $t('pagePolicies.kvmPortValueLimits', {
+                                        min: 3,
+                                        max: 6,
+                                      })
+                                    }}
+                                  </template>
+                                </b-form-invalid-feedback>
+                              </div>
+                              <b-button
+                                variant="primary"
+                                type="button"
+                                :disabled="
+                                  userPrivilege === privilegesId.readOnly
+                                "
+                                :data-test-id="`button-saveVMReconnectValues-${media.id}`"
+                                class="policies-save-btn-p config-save-btn"
+                                @click="
+                                  media.id === 'host2'
+                                    ? saveVMReconnectValuesHost2()
+                                    : saveVMReconnectValues()
+                                "
+                              >
+                                <icon-save />
+                                {{ $t('global.action.save') }}
+                              </b-button>
+                            </div>
+                          </div>
+                        </div>
+                      </b-tab>
+                    </b-tabs>
+                  </div>
+                </div>
+                <!-- SOL SSH -->
+                <div
+                  v-if="!isMultiSolMode"
+                  class="config-card d-flex flex-column"
+                >
+                  <div class="policies-card-header common-p">
+                    <icon-terminal class="terminal-icon mr-2" />
+                    <span
+                      class="policies-header-text"
+                      data-test-id="policies-header-solSsh"
+                      >{{ $t('pagePolicies.solssh') }}</span
+                    >
+                  </div>
+                  <div class="card-body protocols-grid flex-grow-1">
+                    <div class="protocol-card-snmp">
+                      <div class="protocol-card-header common-p mb-3 ml-3">
+                        <span
+                          class="ml-3 align-middle"
+                          data-test-id="policies-label-solSshEnabling"
+                        >
+                          {{ $t('pagePolicies.solSshEnabling') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.solSshHelp')"
+                            data-test-id="policies-icon-solSshHelp"
+                            class="ml-1 align-middle"
+                          />
+                        </span>
+                        <b-form-checkbox
+                          id="solSwitch"
+                          v-model="solState"
+                          class="custom-switch-solssh"
+                          data-test-id="policies-toggle-sol"
+                          switch
+                          :disabled="userPrivilege === privilegesId.readOnly"
+                          @change="changeSOLState"
+                        >
+                          <span
+                            v-if="solState"
+                            data-test-id="policies-status-solEnabled"
+                            >{{ $t('global.status.enabled') }}</span
+                          >
+                          <span
+                            v-else
+                            data-test-id="policies-status-solDisabled"
+                            >{{ $t('global.status.disabled') }}</span
+                          >
+                        </b-form-checkbox>
+                      </div>
+                      <div class="protocol-card-body">
+                        <div
+                          v-if="solState && !isMultiSolMode"
+                          class="protocol-port mt-2"
+                        >
+                          <span data-test-id="policies-label-solSshPort">
+                            {{ $t('pagePolicies.solSshPortLabel') }}
+                            <b-icon-question-circle
+                              v-if="showHelp"
+                              v-b-tooltip.hover
+                              :title="$t('pagePolicies.solSshPortLabelHelp')"
+                              data-test-id="policies-icon-solSshPortHelp"
+                              class="ml-1 align-middle"
+                            />
+                          </span>
+                          <div class="common-p mt-1">
+                            <b-form-input
+                              id="input-solSsh-port"
+                              v-model.number="solSshPort"
+                              data-test-id="input-solSshPort"
+                              type="number"
+                              :disabled="
+                                userPrivilege === privilegesId.readOnly
+                              "
+                              :state="getValidationState($v.solSshPort)"
+                              class="protocol-input mr-2"
+                              @input="$v.solSshPort.$touch()"
+                            ></b-form-input>
+                            <b-button
+                              variant="primary"
+                              type="submit"
+                              :disabled="
+                                userPrivilege === privilegesId.readOnly
+                              "
+                              data-test-id="power-button-saveIpmiPortValue"
+                              class="policies-save-btn-p config-save-btn"
+                              @click="saveSolSshPortValue"
+                            >
+                              <icon-save />
+                              {{ $t('global.action.save') }}
+                            </b-button>
+                          </div>
+                          <b-form-invalid-feedback
+                            role="alert"
+                            data-test-id="policies-text-solSshPortInvalid"
+                            :force-show="
+                              getValidationState($v.solSshPort) === false
+                            "
+                          >
+                            <template v-if="!$v.solSshPort.required">
+                              {{ $t('global.form.fieldRequired') }}
+                            </template>
+                            <template v-else-if="!$v.solSshPort.pattern">
+                              {{
+                                $t('pagePolicies.solSshPortValueLimits', {
+                                  min: 1,
+                                  max: 65535,
+                                })
+                              }}
+                            </template>
+                          </b-form-invalid-feedback>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Multi SOL SSH -->
+                <div
+                  v-if="isMultiSolMode"
+                  class="config-card d-flex flex-column"
+                >
+                  <div class="policies-card-header common-p">
+                    <icon-terminal class="terminal-icon mr-2" />
+                    <span
+                      class="policies-header-text"
+                      data-test-id="policies-header-multiSolSsh"
+                      >{{ $t('pagePolicies.multiSolSsh') }}
+                      <b-icon-question-circle
+                        v-if="showHelp"
+                        v-b-tooltip.hover
+                        :title="$t('pagePolicies.multiSolSshDescription')"
+                        data-test-id="policies-icon-multiSolSshHelp"
+                        class="ml-1 align-middle"
+                      />
+                    </span>
+                  </div>
+                  <div class="card-body flex-grow-1 sol-bitrate-body">
+                    <b-tabs
+                      class="sol-bitrate-tabs"
+                      nav-class="sol-bitrate-nav"
+                      content-class="sol-bitrate-content"
+                    >
+                      <b-tab
+                        v-for="console in multiSolConsoleTabs"
+                        :key="console.id"
+                        :title="console.title"
+                      >
+                        <div
+                          v-if="console.services.length > 0"
+                          class="protocol-card p-2"
+                        >
+                          <div class="protocol-card-body">
+                            <div class="row">
+                              <div
+                                v-for="solService in console.services"
+                                :key="solService.Id"
+                                class="col-6 mb-2"
+                              >
+                                <div class="max-session-service-item">
+                                  <div
+                                    class="d-flex align-items-center justify-content-between py-1 px-2"
+                                  >
+                                    <span
+                                      class="switch-label"
+                                      :data-test-id="
+                                        console.id === 'sol'
+                                          ? `policies-label-solSshService-${solService.Id}`
+                                          : `policies-label-solSshService-${solService.Id}-host2`
+                                      "
+                                    >
+                                      {{
+                                        $t('pagePolicies.solSshService', {
+                                          solId: solService.Id,
+                                        })
+                                      }}
+                                    </span>
+                                    <div class="d-flex align-items-center">
+                                      <b-form-checkbox
+                                        :id="`${console.id === 'sol1' ? 'solSwitch-host2' : 'solSwitch'}-${solService.Id}`"
+                                        :checked="!solService.Masked"
+                                        :data-test-id="`policies-toggle-${console.id}-${solService.Id}`"
+                                        switch
+                                        size="sm"
+                                        :disabled="
+                                          userPrivilege ===
+                                          privilegesId.readOnly
+                                        "
+                                        class="mb-0 compact-switch"
+                                        @change="
+                                          console.id === 'sol1'
+                                            ? changeMultiSOLStateHost2(
+                                                solService.Id,
+                                                $event,
+                                              )
+                                            : changeMultiSOLState(
+                                                solService.Id,
+                                                $event,
+                                              )
+                                        "
+                                      >
+                                        <span class="sr-only">
+                                          {{
+                                            $t('pagePolicies.solSshService', {
+                                              solId: solService.Id,
+                                            })
+                                          }}
+                                        </span>
+                                      </b-form-checkbox>
+                                      <span
+                                        :class="[
+                                          'service-status',
+                                          solService.Masked
+                                            ? 'text-muted'
+                                            : 'text-primary font-weight-bold',
+                                        ]"
+                                        :data-test-id="
+                                          console.id === 'sol'
+                                            ? `policies-status-solSshService-${solService.Id}`
+                                            : `policies-status-solSshService-${solService.Id}-host2`
+                                        "
+                                      >
+                                        {{
+                                          solService.Masked
+                                            ? $t('global.status.disabled')
+                                            : $t('global.status.enabled')
+                                        }}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </b-tab>
+                    </b-tabs>
+                  </div>
+                </div>
+              </div>
+              <!-- End right column -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Combined card for Network Protocols, Max Session Service Information, and Configuration Policies -->
+      <div class="policies-section">
+        <div class="policies-card">
+          <div class="policies-card-header center-header">
+            <div class="center-header common-p">
+              <icon-config class="mr-2" />
+              <span data-test-id="policies-header-configurationPolicies">{{
+                $t('pagePolicies.configurationPolicies')
+              }}</span>
+            </div>
+          </div>
+          <div class="config-grid-layout">
+            <div class="row">
+              <!-- Network Protocols Card -->
+              <div class="col-12 col-lg-4 d-flex">
+                <div class="config-card d-flex flex-column network-protocols">
+                  <div class="policies-card-header common-p network-protocols">
+                    <icon-protocol class="icon-white mr-2" />
+                    <span data-test-id="policies-header-networkProtocols">{{
+                      $t('pagePolicies.networkProtocols')
+                    }}</span>
+                  </div>
+                  <div
+                    class="card-body protocols-grid flex-grow-1 p-2 network-protocols"
+                  >
+                    <!-- SSDP -->
+                    <div
+                      class="protocol-card d-flex align-items-center justify-content-between network-protocols"
+                    >
+                      <div class="d-flex align-items-center">
+                        <icon-ssdp class="icon-white mr-2" />
+                        <span
+                          class="protocol-label"
+                          data-test-id="policies-label-ssdpProtocol"
+                        >
+                          {{ $t('pagePolicies.ssdpProtocol') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.ssdpProtocolHelp')"
+                            data-test-id="policies-icon-ssdpProtocolHelp"
+                            class="ml-1 align-middle icon-white"
+                          />
+                        </span>
+                      </div>
+                      <div class="d-flex align-items-center">
+                        <b-form-checkbox
+                          id="ssdpSwitch"
+                          v-model="ssdpState"
+                          data-test-id="policies-toggle-ssdp"
+                          switch
+                          :disabled="userPrivilege !== privilegesId.admin"
+                          @change="changeSSDPLState"
+                        >
+                          <span
+                            v-if="ssdpState"
+                            data-test-id="policies-status-ssdpEnabled"
+                            >{{ $t('global.status.enabled') }}</span
+                          >
+                          <span
+                            v-else
+                            data-test-id="policies-status-ssdpDisabled"
+                            >{{ $t('global.status.disabled') }}</span
+                          >
+                        </b-form-checkbox>
+                        <span
+                          v-if="ssdpState"
+                          class="protocol-port ml-3 network-protocols"
+                          data-test-id="policies-value-ssdpPort"
+                        >
+                          {{ $t('pagePolicies.SsdpPortLabel') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.SsdpPortLabelHelp')"
+                            data-test-id="policies-icon-ssdpPortHelp"
+                            class="ml-1 align-middle icon-white"
+                          />
+                          : {{ ssdpPortValue }}
+                        </span>
+                      </div>
+                    </div>
+                    <!-- SNMP -->
+                    <div class="protocol-card-snmp network-protocols">
+                      <div
+                        class="protocol-card-snmp1 d-flex align-items-center justify-content-between"
+                      >
+                        <div class="d-flex align-items-center pl-2">
+                          <icon-snmp class="icon-white mr-2" />
+                          <span
+                            class="protocol-label"
+                            data-test-id="policies-label-snmpProtocol"
+                          >
+                            {{ $t('pagePolicies.snmpProtocol') }}
+                            <b-icon-question-circle
+                              v-if="showHelp"
+                              v-b-tooltip.hover
+                              :title="$t('pagePolicies.snmpProtocolHelp')"
+                              data-test-id="policies-icon-snmpProtocolHelp"
+                              class="ml-1 align-middle icon-white"
+                            />
+                          </span>
+                        </div>
+                        <b-form-checkbox
+                          id="snmpSwitch"
+                          v-model="snmpState"
+                          data-test-id="policies-toggle-snmp"
+                          switch
+                          :disabled="userPrivilege !== privilegesId.admin"
+                          calass="switch-snmp"
+                          @change="changeSNMPState"
+                        >
+                          <span
+                            v-if="snmpState"
+                            data-test-id="policies-status-snmpEnabled"
+                            >{{ $t('global.status.enabled') }}</span
+                          >
+                          <span
+                            v-else
+                            data-test-id="policies-status-snmpDisabled"
+                            >{{ $t('global.status.disabled') }}</span
+                          >
+                        </b-form-checkbox>
+                      </div>
+                    </div>
+                    <!-- SNMPv1 -->
+                    <div
+                      class="protocol-card d-flex align-items-center justify-content-between network-protocols"
+                    >
+                      <span
+                        class="protocol-label ml-3"
+                        data-test-id="policies-label-snmpv1"
+                        >{{ $t('pagePolicies.snmpv1Description') }}</span
+                      >
+                      <b-form-checkbox
+                        id="snmpv1Switch"
+                        v-model="snmpv1State"
+                        data-test-id="policies-toggle-snmpv1"
+                        switch
+                        :disabled="userPrivilege !== privilegesId.admin"
+                        @change="changeSNMPv1State"
+                      >
+                        <span
+                          v-if="snmpv1State"
+                          data-test-id="policies-status-snmpv1Enabled"
+                          >{{ $t('global.status.enabled') }}</span
+                        >
+                        <span
+                          v-else
+                          data-test-id="policies-status-snmpv1Disabled"
+                          >{{ $t('global.status.disabled') }}</span
+                        >
+                      </b-form-checkbox>
+                    </div>
+                    <!-- SNMPv2c -->
+                    <div
+                      class="protocol-card d-flex align-items-center justify-content-between network-protocols"
+                    >
+                      <span
+                        class="protocol-label ml-3"
+                        data-test-id="policies-label-snmpv2c"
+                        >{{ $t('pagePolicies.snmpv2cDescription') }}</span
+                      >
+                      <b-form-checkbox
+                        id="snmpv2cSwitch"
+                        v-model="snmpv2cState"
+                        data-test-id="policies-toggle-snmpv2c"
+                        switch
+                        :disabled="userPrivilege !== privilegesId.admin"
+                        @change="changeSNMPv2cState"
+                      >
+                        <span
+                          v-if="snmpv2cState"
+                          data-test-id="policies-status-snmpv2cEnabled"
+                          >{{ $t('global.status.enabled') }}</span
+                        >
+                        <span
+                          v-else
+                          data-test-id="policies-status-snmpv2cDisabled"
+                          >{{ $t('global.status.disabled') }}</span
+                        >
+                      </b-form-checkbox>
+                    </div>
+                    <!-- SNMPv3 -->
+                    <div
+                      class="protocol-card d-flex align-items-center justify-content-between network-protocols"
+                    >
+                      <span
+                        class="protocol-label ml-3"
+                        data-test-id="policies-label-snmpv3"
+                        >{{ $t('pagePolicies.snmpv3Description') }}</span
+                      >
+                      <b-form-checkbox
+                        id="snmpv3Switch"
+                        v-model="snmpv3State"
+                        data-test-id="policies-toggle-snmpv3"
+                        switch
+                        :disabled="userPrivilege !== privilegesId.admin"
+                        @change="changeSNMPv3State"
+                      >
+                        <span
+                          v-if="snmpv3State"
+                          data-test-id="policies-status-snmpv3Enabled"
+                          >{{ $t('global.status.enabled') }}</span
+                        >
+                        <span
+                          v-else
+                          data-test-id="policies-status-snmpv3Disabled"
+                          >{{ $t('global.status.disabled') }}</span
+                        >
+                      </b-form-checkbox>
+                    </div>
+                    <!-- SNMP Trap -->
+                    <div
+                      class="protocol-card d-flex align-items-center justify-content-between network-protocols"
+                    >
+                      <span
+                        class="protocol-label ml-3"
+                        data-test-id="policies-label-snmpTrap"
+                        >{{ $t('pageSnmp.snmpTrap') }}</span
+                      >
+                      <b-form-checkbox
+                        id="snmpTrapSwitch"
+                        v-model="snmpTrapState"
+                        data-test-id="policies-toggle-snmp-trap"
+                        switch
+                        :disabled="userPrivilege !== privilegesId.admin"
+                        @change="changeSNMPTrapState"
+                      >
+                        <span
+                          v-if="snmpTrapState"
+                          data-test-id="policies-status-snmpTrapEnabled"
+                          >{{ $t('global.status.enabled') }}</span
+                        >
+                        <span
+                          v-else
+                          data-test-id="policies-status-snmpTrapDisabled"
+                          >{{ $t('global.status.disabled') }}</span
+                        >
+                      </b-form-checkbox>
+                    </div>
+                    <!-- FIPS -->
+                    <div
+                      class="protocol-card d-flex align-items-center justify-content-between network-protocols"
+                    >
+                      <div class="d-flex align-items-center">
+                        <icon-fips class="icon-white mr-2" />
+                        <span data-test-id="policies-label-openSslFips">
+                          {{ $t('pagePolicies.openSslFipsLable') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.openSslFipsLableHelp')"
+                            data-test-id="policies-icon-openSslFipsHelp"
+                            class="ml-1 align-middle icon-white"
+                          />
+                        </span>
+                      </div>
+                      <b-form-checkbox
+                        id="sslFipsSwitch"
+                        v-model="openSslFipsState"
+                        data-test-id="policies-toggle-openSslFips"
+                        switch
+                        :disabled="userPrivilege !== privilegesId.admin"
+                        class="ml-auto"
+                        @change="changeOpenSslFipsState"
+                      >
+                        <span
+                          v-if="openSslFipsState"
+                          data-test-id="policies-status-openSslFipsEnabled"
+                          >{{ $t('global.status.enabled') }}</span
+                        >
+                        <span
+                          v-else
+                          data-test-id="policies-status-openSslFipsDisabled"
+                          >{{ $t('global.status.disabled') }}</span
+                        >
+                      </b-form-checkbox>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- SOL Configuration -->
+              <div
+                v-if="isSolEnabled"
+                class="col-12 col-lg-4 d-flex flex-column"
               >
-                <b-row>
-                  <b-col xl="10">
-                    <b-table
-                      ref="table"
-                      responsive="md"
-                      show-empty
-                      :fields="maxSessionServicesField"
-                      :items="maxSessionServicesInfo"
-                      :empty-text="$t('global.table.emptyMessage')"
-                      head-variant="light"
+                <div
+                  class="config-card config-card-auto bit-rate-card d-flex flex-column"
+                >
+                  <div class="policies-card-header common-p">
+                    <icon-timeout class="icon-white mr-2" /><span>{{
+                      $t('pagePolicies.solBitRate')
+                    }}</span>
+                  </div>
+                  <div class="card-body sol-bitrate-body bit-rate-body">
+                    <b-tabs
+                      class="sol-bitrate-tabs"
+                      nav-class="sol-bitrate-nav"
+                      content-class="sol-bitrate-content"
                     >
-                    </b-table>
-                  </b-col>
-                </b-row>
-              </page-section>
-            </b-col>
-          </b-row>
-        </b-col>
-      </b-row>
+                      <b-tab :title="$t('pagePolicies.solBitRateTab')">
+                        <label
+                          for="sol-baudRate"
+                          class="session-timeout-label"
+                          data-test-id="policies-label-solBitRate"
+                        >
+                          {{ $t('pagePolicies.solBitRate') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.solBitRateHelp')"
+                            data-test-id="policies-icon-solBitRateHelp"
+                            class="ml-1 align-middle icon-white"
+                          />
+                        </label>
+                        <div class="sol-bitrate-controls">
+                          <b-form-select
+                            id="sol-baudRate"
+                            v-model="baudRateState"
+                            :disabled="userPrivilege !== privilegesId.admin"
+                            data-test-id="sol-select-baudRate"
+                            :options="baudRateOptions"
+                            class="protocol-input sol-select-baudRate"
+                          >
+                            <template #first>
+                              <b-form-select-option :value="null" disabled>
+                                {{ $t('pagePolicies.selectBitRate') }}
+                              </b-form-select-option>
+                            </template>
+                          </b-form-select>
+                          <b-button
+                            variant="primary"
+                            type="button"
+                            :disabled="userPrivilege !== privilegesId.admin"
+                            data-test-id="sol-button-saveBaudRateValue"
+                            class="policies-save-btn-p config-save-btn"
+                            @click="saveBaudRateValue"
+                          >
+                            <icon-save />
+                            {{ $t('global.action.save') }}
+                          </b-button>
+                        </div>
+                      </b-tab>
+                      <b-tab
+                        v-if="isMultiHostEnabled"
+                        :title="$t('pagePolicies.sol1BitRateTab')"
+                      >
+                        <label
+                          for="sol1-baudRate"
+                          class="session-timeout-label"
+                          data-test-id="policies-label-solBitRate-host2"
+                        >
+                          {{ $t('pagePolicies.solBitRate') }}
+                          <b-icon-question-circle
+                            v-if="showHelp"
+                            v-b-tooltip.hover
+                            :title="$t('pagePolicies.solBitRateHelp')"
+                            data-test-id="policies-icon-solBitRateHelp-host2"
+                            class="ml-1 align-middle icon-white"
+                          />
+                        </label>
+                        <div class="sol-bitrate-controls">
+                          <b-form-select
+                            id="sol1-baudRate"
+                            v-model="baudRate1State"
+                            :disabled="userPrivilege !== privilegesId.admin"
+                            data-test-id="sol1-select-baudRate"
+                            :options="baudRateOptions"
+                            class="protocol-input sol-select-baudRate"
+                          >
+                            <template #first>
+                              <b-form-select-option :value="null" disabled>
+                                {{ $t('pagePolicies.selectBitRate') }}
+                              </b-form-select-option>
+                            </template>
+                          </b-form-select>
+                          <b-button
+                            variant="primary"
+                            type="button"
+                            :disabled="userPrivilege !== privilegesId.admin"
+                            data-test-id="sol1-button-saveBaudRateValue"
+                            class="policies-save-btn-p config-save-btn"
+                            @click="saveBaudRate1Value"
+                          >
+                            <icon-save />
+                            {{ $t('global.action.save') }}
+                          </b-button>
+                        </div>
+                      </b-tab>
+                    </b-tabs>
+                  </div>
+                </div>
+              </div>
+              <!-- Max Session Service Information Card -->
+              <div class="col-12 col-lg-4 d-flex">
+                <div class="config-card d-flex flex-column">
+                  <div class="policies-card-header common-p py-2">
+                    <icon-maxsession class="icon-white mr-2" /><span
+                      class="max-session-title"
+                      data-test-id="policies-header-maxSession"
+                      >{{ $t('pagePolicies.maxSession') }}</span
+                    >
+                  </div>
+                  <div class="card-body max-session-grid p-2 flex-grow-1">
+                    <div
+                      v-for="field in maxSessionServicesField"
+                      :key="field.key"
+                      class="max-session-row-exact py-2"
+                    >
+                      <span
+                        class="max-session-label-exact"
+                        :data-test-id="`policies-label-${field.key}`"
+                      >
+                        {{ field.label }}
+                        <b-icon-question-circle
+                          v-if="showHelp"
+                          v-b-tooltip.hover
+                          :title="
+                            $t('pagePolicies.' + field.key + 'Description')
+                          "
+                          :data-test-id="`policies-icon-${field.key}Help`"
+                          class="ml-1 align-middle icon-white"
+                          style="font-size: 0.9em"
+                        />
+                      </span>
+                      <span
+                        class="max-session-value-exact"
+                        style="font-size: 0.97rem"
+                        :data-test-id="`policies-value-${field.key}`"
+                      >
+                        {{ maxSessionServicesInfo[0][field.key] }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </b-container>
   </div>
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
-import PageSection from '@/components/Global/PageSection';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
-import { required } from 'vuelidate/lib/validators';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
-import { mapState } from 'vuex';
-import IconSave from '@carbon/icons-vue/es/save/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
-import { mapGetters } from 'vuex';
 import RuntimeConfig from '@/utilities/RuntimeConfig';
-import FeatureMixin from '@/components/Mixins/FeatureMixin';
+import { mapGetters, mapState } from 'vuex';
+import IconSave from '@carbon/icons-vue/es/save/20';
+import IconServices from '@carbon/icons-vue/es/settings/20';
+import IconNetwork from '@carbon/icons-vue/es/network--3/20';
+import IconMedia from '@carbon/icons-vue/es/video--filled/20';
+import IconProtocol from '@carbon/icons-vue/es/network--2/20';
+import IconConfig from '@carbon/icons-vue/es/settings--adjust/20';
+import IconTimeout from '@carbon/icons-vue/es/time/20';
+import IconSecurity from '@carbon/icons-vue/es/security/20';
+import IconMaxsession from '@carbon/icons-vue/es/user--admin/20';
+import IconSsdp from '@carbon/icons-vue/es/cloud/20'; // Use 'cloud' instead of 'cloud--services'
+import IconSnmp from '@carbon/icons-vue/es/network--4/20'; // Import SNMP icon
+import IconFips from '@carbon/icons-vue/es/security/20'; // Use 'security' instead of 'ibm--security'
+import IconTerminal from '@carbon/icons-vue/es/terminal/20';
+import { required } from 'vuelidate/lib/validators';
+
+// The store uses 'NA' when the BMC doesn't report a value; a number input can't show it.
+const toTimeoutInput = (value) =>
+  value === 'NA' || value === null || value === undefined ? '' : value;
+
 export default {
   name: 'Policies',
-  components: { PageTitle, PageSection, IconSave },
-  mixins: [LoadingBarMixin, BVToastMixin, VuelidateMixin, FeatureMixin],
+  components: {
+    IconSave,
+    IconServices,
+    IconNetwork,
+    IconMedia,
+    IconProtocol,
+    IconConfig,
+    IconTimeout,
+    IconSecurity,
+    IconMaxsession,
+    IconSsdp,
+    IconSnmp,
+    IconFips,
+    IconTerminal,
+  },
+  mixins: [LoadingBarMixin, BVToastMixin, VuelidateMixin],
   beforeRouteLeave(to, from, next) {
     this.hideLoader();
     next();
   },
   data() {
     return {
+      showHelp: false,
       policiesOverlay: false,
+      savingKvmConfiguration: false,
+      savingKvmConfigurationHost2: false,
+      savingWebConfiguration: false,
       privilegesId,
       baudRate: '',
       sessionTimeOutOptions: [
@@ -1650,7 +1758,12 @@ export default {
         { value: '57600', text: '57600' },
         { value: '115200', text: '115200' },
       ],
-      kvmSessionTimeOutValue: this.$store.getters['policies/kvmSessionTimeout'],
+      kvmSessionTimeOutValue: toTimeoutInput(
+        this.$store.getters['policies/kvmSessionTimeout'],
+      ),
+      kvmSessionTimeOutValueHost2: toTimeoutInput(
+        this.$store.getters['policies/kvmSessionTimeoutHost2'],
+      ),
       webSessionTimeoutValue:
         this.$store.getters['policies/sessionTimeoutValue'],
       kvmPort: this.$store.getters['policies/kvmPortValue'],
@@ -1670,12 +1783,18 @@ export default {
         vmCount: '',
         vmInterval: '',
       },
-      // kvmPortHost2: this.$store.getters['policies/kvmPortValueHost2'] || '',
+      kvmPortHost2: this.$store.getters['policies/kvmPortValueHost2'] || '',
     };
   },
   computed: {
     ...mapGetters('global', ['userPrivilege']),
     isMultiHostEnabled() {
+      // Use reactive Vuex store so template updates when dashboard data loads.
+      // Fall back to RuntimeConfig for the pre-fetch window.
+      const loaded = this.$store.getters['dashboard/isLoaded'];
+      if (loaded) {
+        return this.$store.getters['dashboard/isMultiHostEnabled'];
+      }
       return RuntimeConfig.isMultiHostEnabled();
     },
     sshProtocolState: {
@@ -1735,14 +1854,6 @@ export default {
         return newValue;
       },
     },
-    // kvmPortHost2: {
-    //   get() {
-    //     return this.$store.getters['policies/kvmPortValueHost2'];
-    //   },
-    //   set(newValue) {
-    //     return newValue;
-    //   },
-    // },
     vmcState: {
       get() {
         return this.$store.getters['policies/virtualMediaServiceEnabled'];
@@ -1860,7 +1971,8 @@ export default {
     },
     baudRateState: {
       get() {
-        return this.$store.getters['policies/solBitRate'];
+        const rate = this.$store.getters['policies/solBitRate'];
+        return rate === null || rate === undefined ? null : String(rate);
       },
       set(newValue) {
         this.$store.commit('policies/setSolBitRate', newValue);
@@ -1877,21 +1989,69 @@ export default {
         this.maxSessionServicesInfo && this.maxSessionServicesInfo[0];
       if (!info) return [];
       const fieldMap = [
-        { key: 'kvmMaxSession', label: this.$t('pagePolicies.kvmMaxSession') },
+        process.env.VUE_APP_ONETREE_KVM_ENABLED === 'true'
+          ? {
+              key: 'kvmMaxSession',
+              label: this.$t('pagePolicies.kvmMaxSession'),
+            }
+          : null,
+        this.isMultiHostEnabled
+          ? {
+              key: 'kvmMaxSession1',
+              label: this.$t('pagePolicies.kvm1MaxSession'),
+            }
+          : null,
         {
           key: 'redfishMaxSession',
           label: this.$t('pagePolicies.redfishMaxSession'),
         },
-        { key: 'sshMaxSession', label: this.$t('pagePolicies.sshMaxSession') },
-        { key: 'vmMaxSession', label: this.$t('pagePolicies.vmMaxSession') },
+        process.env.VUE_APP_MODIFY_SSH_POLICY_DISABLED === 'true'
+          ? null
+          : {
+              key: 'sshMaxSession',
+              label: this.$t('pagePolicies.sshMaxSession'),
+            },
+        process.env.VUE_APP_ONETREE_MEDIA_REDIRECT_ENABLED === 'true'
+          ? {
+              key: 'vmMaxSession',
+              label: this.$t('pagePolicies.vmMaxSession'),
+            }
+          : null,
+        this.isMultiHostEnabled
+          ? {
+              key: 'vmMaxSession1',
+              label: this.$t('pagePolicies.vmc1'),
+            }
+          : null,
         {
           key: 'webMaxSession',
           label: this.$t('pagePolicies.webMaxSession'),
         },
       ];
       return fieldMap
-        .filter(({ key }) => info[key] !== undefined)
+        .filter((field) => field !== null && info[field.key] !== undefined)
         .map(({ key, label }) => ({ key, label, class: 'text-center' }));
+    },
+    virtualMediaTabs() {
+      const tabs = [
+        {
+          id: 'host1',
+          title: this.$t('pagePolicies.vmc'),
+          enabled: this.vmcState,
+          values: this.vmReconnectValues,
+          validationKey: 'vmReconnectValues',
+        },
+      ];
+      if (this.isMultiHostEnabled) {
+        tabs.push({
+          id: 'host2',
+          title: this.$t('pagePolicies.vmc1'),
+          enabled: this.vmcStateHost2,
+          values: this.vmReconnectValuesHost2,
+          validationKey: 'vmReconnectValuesHost2',
+        });
+      }
+      return tabs;
     },
     isMultiSolMode() {
       return this.$store.getters['policies/isMultiSolMode'];
@@ -1905,17 +2065,35 @@ export default {
     multiSolSshListHost2() {
       return this.$store.getters['policies/multiSolSshListHost2'] || [];
     },
+    multiSolConsoleTabs() {
+      const tabs = [
+        {
+          id: 'sol',
+          title: this.$t('pagePolicies.solBitRateTab'),
+          services: this.multiSolSshList,
+        },
+      ];
+      if (this.isMultiHostEnabled) {
+        tabs.push({
+          id: 'sol1',
+          title: this.$t('pagePolicies.sol1BitRateTab'),
+          services: this.multiSolSshListHost2,
+        });
+      }
+      return tabs;
+    },
     solSshPortHost2: {
       get() {
         return this.$store.getters['policies/solSshPortValueHost2'];
       },
       set(newValue) {
-        return newValue;
+        this.$store.commit('policies/setSolBitRate', newValue);
       },
     },
     baudRate1State: {
       get() {
-        return this.$store.getters['policies/sol1BitRate'];
+        const rate = this.$store.getters['policies/sol1BitRate'];
+        return rate === null || rate === undefined ? null : String(rate);
       },
       set(newValue) {
         this.$store.commit('policies/setSol1BitRate', newValue);
@@ -1923,6 +2101,7 @@ export default {
     },
     ...mapState('policies', [
       'kvmSessionTimeout',
+      'kvmSessionTimeoutHost2',
       'kvmPortValue',
       'webPortValue',
       'sessionTimeoutValue',
@@ -1932,10 +2111,16 @@ export default {
   },
   watch: {
     kvmSessionTimeout: function (value) {
-      this.kvmSessionTimeOutValue = value;
+      this.kvmSessionTimeOutValue = toTimeoutInput(value);
+    },
+    kvmSessionTimeoutHost2: function (value) {
+      this.kvmSessionTimeOutValueHost2 = toTimeoutInput(value);
     },
     kvmPortValue: function (value) {
       this.kvmPort = value;
+    },
+    kvmPortValueHost2: function (value) {
+      this.kvmPortHost2 = value;
     },
     webPortValue: function (value) {
       this.webPort = value;
@@ -1952,8 +2137,11 @@ export default {
       this.vmReconnectValuesHost2.vmInterval = value.RetryInterval;
     },
   },
-  created() {
+  async created() {
     this.startLoader();
+    // Ensure dashboard data (and thus RuntimeConfig) is resolved before
+    // dispatching actions that branch on isMultiHostEnabled.
+    await this.$store.dispatch('dashboard/fetchDashboardData');
     Promise.all([
       // this.$store.dispatch('policies/getBiosStatus'),
       this.$store.dispatch('policies/getNetworkProtocolStatus'),
@@ -1981,6 +2169,12 @@ export default {
           return this.webKvmSessionTimeoutValidation(pw);
         },
       },
+      kvmSessionTimeOutValueHost2: {
+        required,
+        pattern: function (pw) {
+          return this.webKvmSessionTimeoutValidation(pw);
+        },
+      },
       webSessionTimeoutValue: {
         required,
         pattern: function (pw) {
@@ -1993,12 +2187,12 @@ export default {
           return this.kvmPortValueValidation(pw);
         },
       },
-      // kvmPortHost2: {
-      //   required,
-      //   pattern: function (pw) {
-      //     return this.kvmPortValueValidation(pw);
-      //   },
-      // },
+      kvmPortHost2: {
+        required,
+        pattern: function (pw) {
+          return this.kvmPortValueValidation(pw);
+        },
+      },
       webPort: {
         required,
         pattern: function (pw) {
@@ -2049,40 +2243,52 @@ export default {
   },
   methods: {
     changeIpmiProtocolState(state) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveIpmiProtocolState', state)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeSshProtocolState(state) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveSshProtocolState', state)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeRtadState(state) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveRtadState', state ? 'Enabled' : 'Disabled')
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeVtpmState(state) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveVtpmState', state ? 'Enabled' : 'Disabled')
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeKmvState(state) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveKvmState', state ? true : false)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeKmvStateHost2(state) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveKvmStateHost2', state ? true : false)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeVmcState(state) {
       this.startLoader();
@@ -2115,7 +2321,9 @@ export default {
         .dispatch('policies/saveVmcStateHost2', state ? true : false)
         .then((message) => {
           if (!state) {
-            // Handle stop media for host 2 if needed
+            if (this.$store.state.virtualMediaHost01.vmStarted > 0) {
+              this.$root.$emit('stop-vmedia-host1');
+            }
             this.endLoader();
           } else {
             setTimeout(() => {
@@ -2133,115 +2341,130 @@ export default {
         });
     },
     changeSOLState(state) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveSOLSshState', state ? true : false)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeSOLStateHost2(state) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveSOLSshStateHost2', state ? true : false)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeMultiSOLState(solId, enabled) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveMultiSOLSshState', { solId, enabled })
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeMultiSOLStateHost2(solId, enabled) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveMultiSOLSshStateHost2', { solId, enabled })
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeSSDPLState(state) {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveSSDPProtocolState', state ? true : false)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     saveSolSshPortValue() {
       this.$v.solSshPort.$touch();
       if (this.$v.solSshPort.$invalid) return;
+      this.startLoader();
       this.$store
         .dispatch('policies/saveSolSshPortState', parseInt(this.solSshPort))
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     saveSolSshPortValueHost2() {
       this.$v.solSshPortHost2.$touch();
       if (this.$v.solSshPortHost2.$invalid) return;
+      this.startLoader();
       this.$store
         .dispatch(
           'policies/saveSolSshPortStateHost2',
           parseInt(this.solSshPortHost2),
         )
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
-    },
-    saveWebSessionTimeoutValue() {
-      this.$v.webSessionTimeoutValue.$touch();
-      if (this.$v.webSessionTimeoutValue.$invalid) return;
-      this.$store
-        .dispatch(
-          'policies/saveWebSessionTimeoutValue',
-          parseInt(this.webSessionTimeoutValue),
-        )
-        .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeComplexity() {
+      this.startLoader();
       this.$store
         .dispatch('policies/saveComplexity', this.complexityState)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changePasswordHistory() {
+      this.startLoader();
       this.$store
         .dispatch(
           'policies/savePasswordHistory',
           parseInt(this.passwordHistoryState),
         )
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeSNMPState(state) {
+      this.startLoader();
       this.$store
         .dispatch('snmp/saveSnmpProtocolState', state ? true : false)
         .then((message) => {
           this.successToast(message);
           this.$store.dispatch('snmp/getSNMPProtocolStatus');
         })
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     changeSNMPv1State(state) {
       const snmpversion = {};
       snmpversion.versionType = 1;
       snmpversion.snmpVersionEnabled = state ? true : false;
+      this.startLoader();
       this.$store
         .dispatch('snmp/saveSnmpVersionState', snmpversion)
         .then((message) => this.successToast(message + ': SNMPv1.'))
-        .catch(({ message }) => this.errorToast(message + ': SNMPv1.'));
+        .catch(({ message }) => this.errorToast(message + ': SNMPv1.'))
+        .finally(() => this.endLoader());
     },
     changeSNMPv2cState(state) {
       const snmpversion = {};
       snmpversion.versionType = 2;
       snmpversion.snmpVersionEnabled = state ? true : false;
+      this.startLoader();
       this.$store
         .dispatch('snmp/saveSnmpVersionState', snmpversion)
         .then((message) => this.successToast(message + ': SNMPv2c.'))
-        .catch(({ message }) => this.errorToast(message + ': SNMPv2c.'));
+        .catch(({ message }) => this.errorToast(message + ': SNMPv2c.'))
+        .finally(() => this.endLoader());
     },
     changeSNMPv3State(state) {
       const snmpversion = {};
       snmpversion.versionType = 3;
       snmpversion.snmpVersionEnabled = state ? true : false;
+      this.startLoader();
       this.$store
         .dispatch('snmp/saveSnmpVersionState', snmpversion)
         .then((message) => this.successToast(message + ': SNMPv3.'))
-        .catch(({ message }) => this.errorToast(message + ': SNMPv3.'));
+        .catch(({ message }) => this.errorToast(message + ': SNMPv3.'))
+        .finally(() => this.endLoader());
     },
     changeSNMPTrapState(state) {
       this.$store
@@ -2264,6 +2487,7 @@ export default {
               'policies/setSslFipsProtocolEnabled',
               state ? true : false,
             );
+            this.startLoader();
             this.$store
               .dispatch(
                 'policies/saveSslFipsProtocolState',
@@ -2281,41 +2505,85 @@ export default {
                     }
                   });
               })
-              .catch(({ message }) => this.errorToast(message));
+              .catch(({ message }) => this.errorToast(message))
+              .finally(() => this.endLoader());
           } else {
             this.$store.commit('policies/setSslFipsProtocolEnabled', !state);
           }
         });
     },
-    saveKVMSessionTimeoutValue() {
-      this.$v.kvmSessionTimeOutValue.$touch();
-      if (this.$v.kvmSessionTimeOutValue.$invalid) return;
+    saveKVMSessionTimeoutValueHost2() {
+      this.$v.kvmSessionTimeOutValueHost2.$touch();
+      if (this.$v.kvmSessionTimeOutValueHost2.$invalid) return;
       this.$store
         .dispatch(
-          'policies/saveKVMSessionTimeout',
-          parseInt(this.kvmSessionTimeOutValue),
+          'policies/saveKVMSessionTimeoutHost2',
+          parseInt(this.kvmSessionTimeOutValueHost2),
         )
         .then((message) => this.successToast(message))
         .catch(({ message }) => this.errorToast(message));
     },
-    saveKVMPortValue() {
-      this.$v.kvmPort.$touch();
-      if (this.$v.kvmPort.$invalid) return;
-      this.$bvModal
-        .msgBoxConfirm(this.$tc('pagePolicies.modal.kvmPortConfirmation'), {
-          title: this.$tc('pagePolicies.modal.kvmPortTitle'),
-          okTitle: this.$tc('global.action.ok'),
-          cancelTitle: this.$t('global.action.cancel'),
-          autoFocusButton: 'ok',
-        })
-        .then((confirmation) => {
-          if (confirmation) {
-            this.$store
-              .dispatch('policies/saveKVMPortValue', parseInt(this.kvmPort))
-              .then((message) => this.successToast(message))
-              .catch(({ message }) => this.errorToast(message));
-          }
-        });
+    async saveKvmConfiguration(host) {
+      const isHost2 = host === 'host2';
+      const savingField = isHost2
+        ? 'savingKvmConfigurationHost2'
+        : 'savingKvmConfiguration';
+      const portField = isHost2 ? 'kvmPortHost2' : 'kvmPort';
+      const timeoutField = isHost2
+        ? 'kvmSessionTimeOutValueHost2'
+        : 'kvmSessionTimeOutValue';
+      if (this[savingField]) return;
+      this.$v[portField].$touch();
+      if (this.isKVMEnabled) this.$v[timeoutField].$touch();
+      if (
+        this.$v[portField].$invalid ||
+        (this.isKVMEnabled && this.$v[timeoutField].$invalid)
+      ) {
+        return;
+      }
+      const configuration = { port: Number(this[portField]) };
+      if (this.isKVMEnabled) {
+        configuration.timeout = Number(this[timeoutField]);
+      }
+      this[savingField] = true;
+      try {
+        const currentPort = isHost2
+          ? this.kvmPortValueHost2
+          : this.kvmPortValue;
+        if (configuration.port !== Number(currentPort)) {
+          const confirmed = await this.$bvModal.msgBoxConfirm(
+            this.$tc(
+              isHost2
+                ? 'pagePolicies.modal.kvm1PortConfirmation'
+                : 'pagePolicies.modal.kvmPortConfirmation',
+            ),
+            {
+              title: this.$tc(
+                isHost2
+                  ? 'pagePolicies.modal.kvm1ortTitle'
+                  : 'pagePolicies.modal.kvmPortTitle',
+              ),
+              okTitle: this.$tc('global.action.ok'),
+              cancelTitle: this.$t('global.action.cancel'),
+              autoFocusButton: 'ok',
+            },
+          );
+          if (!confirmed) return;
+        }
+        this.startLoader();
+        const message = await this.$store.dispatch(
+          isHost2
+            ? 'policies/saveKvmConfigurationHost2'
+            : 'policies/saveKvmConfiguration',
+          configuration,
+        );
+        this.successToast(message);
+      } catch ({ message }) {
+        this.errorToast(message);
+      } finally {
+        this.endLoader();
+        this[savingField] = false;
+      }
     },
     saveKVMPortValueHost2() {
       this.$v.kvmPortHost2.$touch();
@@ -2329,70 +2597,103 @@ export default {
         })
         .then((confirmation) => {
           if (confirmation) {
+            this.startLoader();
             this.$store
               .dispatch(
                 'policies/saveKVMPortValueHost2',
                 parseInt(this.kvmPortHost2),
               )
               .then((message) => this.successToast(message))
-              .catch(({ message }) => this.errorToast(message));
+              .catch(({ message }) => this.errorToast(message))
+              .finally(() => this.endLoader());
           }
         });
     },
-    saveWebPortValue() {
-      this.$v.webPort.$touch();
-      if (this.$v.webPort.$invalid) return;
-      this.$bvModal
-        .msgBoxConfirm(this.$tc('pagePolicies.modal.webPortConfirmation'), {
-          title: this.$tc('pagePolicies.modal.webPortTitle'),
-          okTitle: this.$tc('global.action.ok'),
-          cancelTitle: this.$t('global.action.cancel'),
-          autoFocusButton: 'ok',
-        })
-        .then((confirmation) => {
-          if (confirmation) {
-            this.$store
-              .dispatch('policies/saveWebPortValue', parseInt(this.webPort))
-              .then((message) => {
-                this.successToast(message);
-                this.$store.dispatch('authentication/logout');
-              })
-              .catch(({ message }) => this.errorToast(message));
-          }
-        });
+    async saveWebConfiguration() {
+      if (this.savingWebConfiguration) return;
+      const hasPort = this.webPort !== undefined;
+      if (hasPort) this.$v.webPort.$touch();
+      this.$v.webSessionTimeoutValue.$touch();
+      if (
+        (hasPort && this.$v.webPort.$invalid) ||
+        this.$v.webSessionTimeoutValue.$invalid
+      ) {
+        return;
+      }
+      const configuration = { timeout: Number(this.webSessionTimeoutValue) };
+      if (hasPort) configuration.port = Number(this.webPort);
+      const portChanged =
+        hasPort && configuration.port !== Number(this.webPortValue);
+      this.savingWebConfiguration = true;
+      try {
+        if (portChanged) {
+          const confirmed = await this.$bvModal.msgBoxConfirm(
+            this.$tc('pagePolicies.modal.webPortConfirmation'),
+            {
+              title: this.$tc('pagePolicies.modal.webPortTitle'),
+              okTitle: this.$tc('global.action.ok'),
+              cancelTitle: this.$t('global.action.cancel'),
+              autoFocusButton: 'ok',
+            },
+          );
+          if (!confirmed) return;
+        }
+        this.startLoader();
+        const message = await this.$store.dispatch(
+          'policies/saveWebConfiguration',
+          configuration,
+        );
+        this.successToast(message);
+        if (portChanged) await this.$store.dispatch('authentication/logout');
+      } catch ({ message }) {
+        this.errorToast(message);
+      } finally {
+        this.endLoader();
+        this.savingWebConfiguration = false;
+      }
     },
     saveBaudRateValue() {
+      if (!this.baudRateState) return;
+      this.startLoader();
       this.$store
         .dispatch('policies/saveSolBitRateValue', this.baudRateState)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     saveVMReconnectValues() {
       this.$v.vmReconnectValues.$touch();
-      if (this.$v.vmReconnectValues.$invalid) return;
-
+      if (this.$v.vmReconnectValues.$invalid) {
+        return;
+      }
+      this.startLoader();
       this.$store
         .dispatch('policies/saveVMReconnectValue', this.vmReconnectValues)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     saveVMReconnectValuesHost2() {
       this.$v.vmReconnectValuesHost2.$touch();
       if (this.$v.vmReconnectValuesHost2.$invalid) return;
-
+      this.startLoader();
       this.$store
         .dispatch(
           'policies/saveVMReconnectValueHost2',
           this.vmReconnectValuesHost2,
         )
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     saveBaudRate1Value() {
+      if (!this.baudRate1State) return;
+      this.startLoader();
       this.$store
         .dispatch('policies/saveSol1BitRateValue', this.baudRate1State)
         .then((message) => this.successToast(message))
-        .catch(({ message }) => this.errorToast(message));
+        .catch(({ message }) => this.errorToast(message))
+        .finally(() => this.endLoader());
     },
     webKvmSessionTimeoutValidation(val) {
       if (
@@ -2440,24 +2741,11 @@ export default {
     vmRetryCountValidation(val) {
       return this.validateRange(val, 3, 6);
     },
+    digitsOnly(value) {
+      return String(value ?? '').replace(/\D/g, '');
+    },
   },
 };
 </script>
 
-<style lang="scss" scoped>
-.setting-section {
-  border-bottom: 1px solid gray('300');
-}
-
-.session-timeout {
-  align-self: center;
-}
-
-.page-section {
-  margin-bottom: 1rem;
-}
-
-.m0 {
-  margin: 0 !important;
-}
-</style>
+<style lang="scss" src="./Policies.scss" scoped />

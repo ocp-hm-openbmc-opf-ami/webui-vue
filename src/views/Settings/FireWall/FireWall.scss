@@ -1,0 +1,364 @@
+.system-firewall {
+  padding: 0;
+
+  // Page Header Banner (like AdvancedLogSettings)
+  .page-header-banner {
+     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* justify-content: space-between; */
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+    h1 {
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      color: #fff !important;
+      line-height: 1.2 !important;
+    }
+
+    .help-toggle-icon {
+      cursor: pointer;
+      opacity: 0.9;
+      transition: opacity 0.2s ease;
+      margin-right: 1rem;
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+
+    .page-header-description {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+      margin: 0;
+    }
+  }
+
+  // Content Wrapper
+  .content-wrapper {
+    background: white;
+    border-radius: 18px 18px 0px 0px;
+    box-shadow: 0 4px 20px rgba(70, 109, 137, 0.1);
+    overflow: hidden;
+  }
+
+  // Tabs Row
+  .firewall-tabs-row {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 0.4rem;
+    border-radius: 2rem !important;
+    padding: 0 !important;
+
+    :deep(.card-body) {
+      padding: 0.45rem 0.7rem !important;
+    }
+  }
+
+  .firewall-tabs-group {
+    display: flex;
+    gap: 0.5rem;
+    background: transparent;
+  }
+
+  .firewall-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 2rem;
+    border: 1.5px solid #416f89;
+    background: #fff;
+    color: #416f89;
+    font-weight: 600;
+    margin-right: 0.2rem;
+    box-shadow: 0 1px 4px rgba(44, 62, 80, 0.07);
+    transition:
+      background 0.25s,
+      color 0.25s,
+      box-shadow 0.25s;
+    outline: none;
+    cursor: pointer;
+
+    &.active {
+      background: #416f89;
+      color: #fff;
+      border-color: #416f89;
+      box-shadow: 0 4px 16px rgba(44, 62, 80, 0.13);
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    &:not(.active):hover {
+      background: #f7f8fa;
+      color: #416f89;
+      border-color: #416f89;
+    }
+  }
+
+  .firewall-tab-label {
+    font-weight: 600;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  // Tab Icon
+  .tab-icon {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+
+  // Card Subheader (for tab content headers)
+  .firewall-card-subheader {
+    background: #4d6c82;
+    color: #ffffff;
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 15px 15px 0px 0px;
+
+    .subheader-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      svg {
+        width: 1.125rem;
+        height: 1.125rem;
+        fill: currentColor;
+      }
+    }
+
+    .subheader-right {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+  }
+
+  // Action buttons in subheader
+  .action-btn-small {
+    background: linear-gradient(135deg, #466d89 0%, #3b5d6b 100%);
+    border: none;
+    padding: 0.4rem 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s ease;
+    color: white;
+    font-size: 0.8rem;
+
+    &:hover {
+      background: linear-gradient(135deg, #3b5d6b 0%, #466d89 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(70, 109, 137, 0.3);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+
+    &:disabled {
+      background: #8fa3b3;
+      color: #ffffff;
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    &.add-rule-btn {
+      background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+
+      &:hover {
+        background: linear-gradient(135deg, #d35400 0%, #e67e22 100%);
+        box-shadow: 0 2px 8px rgba(211, 84, 0, 0.3);
+      }
+    }
+  }
+
+  // Search Section
+  .search-section {
+    padding: 1rem 1.5rem 0.5rem 1.5rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  // Tab Content
+  .tab-content {
+    background: white;
+  }
+
+  // Firewall Section
+  .firewall-section {
+    padding: 0.5rem 1.5rem 1.5rem 1.5rem;
+    background: #ffffff;
+  }
+
+  // Card Body Override
+  :deep(.card-body) {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding: 0.25rem !important;
+  }
+.card-body {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding: 0.25rem !important;
+}
+  // Responsive Design
+  @media (max-width: 992px) {
+    .page-header-banner {
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+      border-radius: 12px;
+
+      h1 {
+        font-size: 1.1rem !important;
+      }
+
+      .page-header-description {
+        font-size: 0.95rem;
+      }
+    }
+
+    .firewall-card-subheader {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+
+      .subheader-right {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .action-btn-small {
+        flex: 1;
+        justify-content: center;
+        min-width: 140px;
+      }
+    }
+
+    .search-section {
+      padding: 1rem;
+    }
+
+    .firewall-section {
+      padding: 0.5rem 1rem 1rem 1rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-header-banner {
+      padding: 1.25rem;
+      margin: 1rem 0;
+      border-radius: 10px;
+
+      h1 {
+        font-size: 1rem !important;
+      }
+
+      .page-header-description {
+        font-size: 0.9rem;
+      }
+    }
+
+    .firewall-tabs-group {
+      gap: 0.25rem;
+      padding: 0.15rem 0.2rem;
+    }
+
+    .firewall-tab-btn {
+      font-size: 0.97rem;
+      padding: 0.5rem 1.2rem;
+    }
+
+    .action-btn-small {
+      font-size: 0.75rem;
+      padding: 0.35rem 0.6rem;
+      min-width: 120px;
+    }
+
+    .search-section {
+      padding: 0.75rem;
+    }
+
+    .firewall-section {
+      padding: 0.5rem 0.75rem 1rem 0.75rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .firewall-tabs-group {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.15rem;
+      padding: 0.1rem 0.1rem;
+    }
+
+    .firewall-tab-btn {
+      width: 100%;
+      font-size: 0.93rem;
+      padding: 0.5rem 0.7rem;
+      margin: 0.1rem 0;
+    }
+
+    .firewall-card-subheader {
+      padding: 0.5rem;
+
+      .subheader-right {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .action-btn-small {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    .search-section {
+      padding: 0.5rem;
+    }
+
+    .firewall-section {
+      padding: 0.5rem;
+    }
+  }
+}
+
+// Legacy support for existing classes
+.mb10 {
+  margin: 0 0 10px 0;
+}
+
+.mr10 {
+  margin: 0 10px 0 0;
+}
+
+.table-container {
+  position: relative;
+}
+
+// Style for draggable rows
+.draggable-row {
+  cursor: move;
+}

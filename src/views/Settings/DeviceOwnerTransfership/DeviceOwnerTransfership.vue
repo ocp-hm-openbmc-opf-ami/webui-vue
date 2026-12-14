@@ -1,9 +1,30 @@
 <template>
-  <b-container fluid="xl">
-    <page-title :description="$t('pageDeviceOwnerTransfership.description')" />
-    <div v-if="moduleLoaded" class="form-background p-3">
-      <b-nav pills>
-        <!--
+  <div class="device-owner-transfership-container">
+    <b-container fluid="xl">
+      <div
+        class="device-header"
+        data-test-id="deviceOwnerTransfership-container-header"
+      >
+        <h1 data-test-id="deviceOwnerTransfership-text-title">
+          {{
+            $t('pageDeviceOwnerTransfership.title') ||
+            'Device Owner Transfership'
+          }}
+        </h1>
+        <p
+          class="header-description"
+          data-test-id="deviceOwnerTransfership-text-description"
+        >
+          {{ $t('pageDeviceOwnerTransfership.description') }}
+        </p>
+      </div>
+      <div
+        v-if="moduleLoaded"
+        class="form-background p-3"
+        data-test-id="deviceOwnerTransfership-container-steps"
+      >
+        <b-nav pills data-test-id="deviceOwnerTransfership-tabs-steps">
+          <!--
         <b-nav-item
           :active="activeStep === 0"
           :disabled="false"
@@ -31,88 +52,120 @@
           </b-badge>
         </b-nav-item>
         -->
-        <b-nav-item
-          :active="activeStep === 2"
-          :disabled="activeStep < 2"
-          @click="
-            activeStep >= 2 &&
-              $store.commit('deviceOwnerTransfership/setActiveStep', 2)
-          "
-        >
-          {{ $t('pageDeviceOwnerTransfership.step3.title') }}
-          <b-badge
-            v-if="dotEnableStatus"
-            :variant="statusVariant(dotEnableStatus)"
+          <b-nav-item
+            data-test-id="deviceOwnerTransfership-tab-step3"
+            :link-attrs="{
+              'data-test-id': 'deviceOwnerTransfership-link-step3',
+            }"
+            :active="activeStep === 2"
+            :disabled="activeStep < 2"
+            @click="
+              activeStep >= 2 &&
+                $store.commit('deviceOwnerTransfership/setActiveStep', 2)
+            "
           >
-            {{ dotEnableStatus }}
-          </b-badge>
-        </b-nav-item>
-        <b-nav-item
-          :active="activeStep === 3"
-          :disabled="activeStep < 3"
-          @click="
-            activeStep >= 3 &&
-              $store.commit('deviceOwnerTransfership/setActiveStep', 3)
-          "
-        >
-          {{ $t('pageDeviceOwnerTransfership.step4.title') }}
-          <b-badge
-            v-if="cakInstallStatus"
-            :variant="statusVariant(cakInstallStatus)"
+            {{ $t('pageDeviceOwnerTransfership.step3.title') }}
+            <b-badge
+              v-if="dotEnableStatus"
+              data-test-id="deviceOwnerTransfership-badge-step3Status"
+              :variant="statusVariant(dotEnableStatus)"
+            >
+              {{ dotEnableStatus }}
+            </b-badge>
+          </b-nav-item>
+          <b-nav-item
+            data-test-id="deviceOwnerTransfership-tab-step4"
+            :link-attrs="{
+              'data-test-id': 'deviceOwnerTransfership-link-step4',
+            }"
+            :active="activeStep === 3"
+            :disabled="activeStep < 3"
+            @click="
+              activeStep >= 3 &&
+                $store.commit('deviceOwnerTransfership/setActiveStep', 3)
+            "
           >
-            {{ cakInstallStatus }}
-          </b-badge>
-        </b-nav-item>
-        <b-nav-item
-          :active="activeStep === 4"
-          :disabled="activeStep < 4"
-          @click="
-            activeStep >= 4 &&
-              $store.commit('deviceOwnerTransfership/setActiveStep', 4)
-          "
-        >
-          {{ $t('pageDeviceOwnerTransfership.step5.title') }}
-          <b-badge v-if="cakLockStatus" :variant="statusVariant(cakLockStatus)">
-            {{ cakLockStatus }}
-          </b-badge>
-        </b-nav-item>
-        <b-nav-item
-          :active="activeStep === 5"
-          :disabled="activeStep < 5"
-          @click="
-            activeStep >= 5 &&
-              $store.commit('deviceOwnerTransfership/setActiveStep', 5)
-          "
-        >
-          {{ $t('pageDeviceOwnerTransfership.step6.title') }}
-          <b-badge v-if="cakTestStatus" :variant="statusVariant(cakTestStatus)">
-            {{ cakTestStatus }}
-          </b-badge>
-        </b-nav-item>
-        <b-nav-item
-          :active="activeStep === 6"
-          :disabled="activeStep < 6"
-          @click="
-            activeStep >= 6 &&
-              $store.commit('deviceOwnerTransfership/setActiveStep', 6)
-          "
-        >
-          {{ $t('pageDeviceOwnerTransfership.step7.title') }}
-          <b-badge
-            v-if="cakSignTestStatus"
-            :variant="statusVariant(cakSignTestStatus)"
+            {{ $t('pageDeviceOwnerTransfership.step4.title') }}
+            <b-badge
+              v-if="cakInstallStatus"
+              data-test-id="deviceOwnerTransfership-badge-step4Status"
+              :variant="statusVariant(cakInstallStatus)"
+            >
+              {{ cakInstallStatus }}
+            </b-badge>
+          </b-nav-item>
+          <b-nav-item
+            data-test-id="deviceOwnerTransfership-tab-step5"
+            :link-attrs="{
+              'data-test-id': 'deviceOwnerTransfership-link-step5',
+            }"
+            :active="activeStep === 4"
+            :disabled="activeStep < 4"
+            @click="
+              activeStep >= 4 &&
+                $store.commit('deviceOwnerTransfership/setActiveStep', 4)
+            "
           >
-            {{ cakSignTestStatus }}
-          </b-badge>
-        </b-nav-item>
-      </b-nav>
+            {{ $t('pageDeviceOwnerTransfership.step5.title') }}
+            <b-badge
+              v-if="cakLockStatus"
+              data-test-id="deviceOwnerTransfership-badge-step5Status"
+              :variant="statusVariant(cakLockStatus)"
+            >
+              {{ cakLockStatus }}
+            </b-badge>
+          </b-nav-item>
+          <b-nav-item
+            data-test-id="deviceOwnerTransfership-tab-step6"
+            :link-attrs="{
+              'data-test-id': 'deviceOwnerTransfership-link-step6',
+            }"
+            :active="activeStep === 5"
+            :disabled="activeStep < 5"
+            @click="
+              activeStep >= 5 &&
+                $store.commit('deviceOwnerTransfership/setActiveStep', 5)
+            "
+          >
+            {{ $t('pageDeviceOwnerTransfership.step6.title') }}
+            <b-badge
+              v-if="cakTestStatus"
+              data-test-id="deviceOwnerTransfership-badge-step6Status"
+              :variant="statusVariant(cakTestStatus)"
+            >
+              {{ cakTestStatus }}
+            </b-badge>
+          </b-nav-item>
+          <b-nav-item
+            data-test-id="deviceOwnerTransfership-tab-step7"
+            :link-attrs="{
+              'data-test-id': 'deviceOwnerTransfership-link-step7',
+            }"
+            :active="activeStep === 6"
+            :disabled="activeStep < 6"
+            @click="
+              activeStep >= 6 &&
+                $store.commit('deviceOwnerTransfership/setActiveStep', 6)
+            "
+          >
+            {{ $t('pageDeviceOwnerTransfership.step7.title') }}
+            <b-badge
+              v-if="cakSignTestStatus"
+              data-test-id="deviceOwnerTransfership-badge-step7Status"
+              :variant="statusVariant(cakSignTestStatus)"
+            >
+              {{ cakSignTestStatus }}
+            </b-badge>
+          </b-nav-item>
+        </b-nav>
 
-      <div class="mt-3">
-        <!--
-        <div v-if="activeStep === 0">
+        <div class="mt-3">
+          <!--
+        <div v-if="activeStep === 0" class="step-content">
           <h2>{{ $t('pageDeviceOwnerTransfership.step1.title') }}</h2>
           <p>{{ $t('pageDeviceOwnerTransfership.step1.description') }}</p>
           <b-button
+            data-test-id="deviceOwnerTransfership-button-handleStep1"
             variant="primary"
             :disabled="isLoading"
             @click="handleStep1"
@@ -126,6 +179,7 @@
             </p>
             <form-file v-model="file.step1" accept=".bin"></form-file>
             <b-button
+              data-test-id="deviceOwnerTransfership-button-uploadSignedToken"
               class="mt-2"
               variant="primary"
               :disabled="!file.step1 || isLoading"
@@ -148,6 +202,7 @@
           </p>
           <form-file v-model="file.step2_lak" accept=".pem"></form-file>
           <b-button
+            data-test-id="deviceOwnerTransfership-button-handleStep2"
             class="mt-2"
             variant="primary"
             :disabled="!file.step2_lak || isLoading"
@@ -159,157 +214,218 @@
         </div>
         -->
 
-        <!-- Step 3: Enable DOT -->
-        <div v-if="activeStep === 2">
-          <h2>{{ $t('pageDeviceOwnerTransfership.step3.title') }}</h2>
-          <p>{{ $t('pageDeviceOwnerTransfership.step3.description') }}</p>
-          <b-button
-            variant="primary"
-            data-test-id="step3-generate-token"
-            :disabled="isLoading"
-            @click="handleStep3"
+          <!-- Step 3: Enable DOT -->
+          <div
+            v-if="activeStep === 2"
+            class="step-content"
+            data-test-id="deviceOwnerTransfership-section-step3"
           >
-            <b-spinner v-if="isLoading" small></b-spinner>
-            <icon-launch v-else />
-            {{ $t('pageDeviceOwnerTransfership.step3.generateToken') }}
-          </b-button>
-          <div v-if="showFileUpload.step3" class="mt-3">
-            <p>
-              {{ $t('pageDeviceOwnerTransfership.step3.uploadSignedToken') }}
+            <h2 data-test-id="deviceOwnerTransfership-header-step3Title">
+              {{ $t('pageDeviceOwnerTransfership.step3.title') }}
+            </h2>
+            <p data-test-id="deviceOwnerTransfership-text-step3Description">
+              {{ $t('pageDeviceOwnerTransfership.step3.description') }}
+            </p>
+            <b-button
+              variant="primary"
+              data-test-id="step3-generate-token"
+              :disabled="isLoading"
+              @click="handleStep3"
+            >
+              <b-spinner v-if="isLoading" small></b-spinner>
+              <icon-launch v-else />
+              {{ $t('pageDeviceOwnerTransfership.step3.generateToken') }}
+            </b-button>
+            <div v-if="showFileUpload.step3" class="mt-3">
+              <p
+                data-test-id="deviceOwnerTransfership-label-step3UploadSignedToken"
+              >
+                {{ $t('pageDeviceOwnerTransfership.step3.uploadSignedToken') }}
+              </p>
+              <form-file
+                v-model="file.step3"
+                data-test-id="step3-upload-signed-token"
+                accept=".bin"
+              ></form-file>
+              <b-button
+                class="mt-2"
+                variant="primary"
+                data-test-id="step3-upload-button"
+                :disabled="!file.step3 || isLoading"
+                @click="uploadSignedToken(3)"
+              >
+                <b-spinner v-if="isLoading" small></b-spinner>
+                <icon-upload v-else />
+                {{ $t('pageDeviceOwnerTransfership.upload') }}
+              </b-button>
+            </div>
+          </div>
+
+          <!-- Step 4: Install CAK -->
+          <div
+            v-if="activeStep === 3"
+            class="step-content"
+            data-test-id="deviceOwnerTransfership-section-step4"
+          >
+            <h2 data-test-id="deviceOwnerTransfership-header-step4Title">
+              {{ $t('pageDeviceOwnerTransfership.step4.title') }}
+            </h2>
+            <p data-test-id="deviceOwnerTransfership-text-step4Description">
+              {{ $t('pageDeviceOwnerTransfership.step4.description') }}
+            </p>
+            <p data-test-id="deviceOwnerTransfership-label-step4UploadLakPub">
+              {{ $t('pageDeviceOwnerTransfership.step4.uploadLakPub') }}
             </p>
             <form-file
-              v-model="file.step3"
-              data-test-id="step3-upload-signed-token"
-              accept=".bin"
+              v-model="file.step4_lak"
+              data-test-id="deviceOwnerTransfership-file-step4LakPub"
+              accept=".pem"
             ></form-file>
             <b-button
               class="mt-2"
               variant="primary"
-              data-test-id="step3-upload-button"
-              :disabled="!file.step3 || isLoading"
-              @click="uploadSignedToken(3)"
+              data-test-id="step4-upload-button"
+              :disabled="!file.step4_lak || isLoading"
+              @click="handleStep4"
             >
               <b-spinner v-if="isLoading" small></b-spinner>
               <icon-upload v-else />
               {{ $t('pageDeviceOwnerTransfership.upload') }}
             </b-button>
           </div>
-        </div>
 
-        <!-- Step 4: Install CAK -->
-        <div v-if="activeStep === 3">
-          <h2>{{ $t('pageDeviceOwnerTransfership.step4.title') }}</h2>
-          <p>{{ $t('pageDeviceOwnerTransfership.step4.description') }}</p>
-          <p>{{ $t('pageDeviceOwnerTransfership.step4.uploadLakPub') }}</p>
-          <form-file v-model="file.step4_lak" accept=".pem"></form-file>
-          <b-button
-            class="mt-2"
-            variant="primary"
-            data-test-id="step4-upload-button"
-            :disabled="!file.step4_lak || isLoading"
-            @click="handleStep4"
+          <!-- Step 5: Lock CAK -->
+          <div
+            v-if="activeStep === 4"
+            class="step-content"
+            data-test-id="deviceOwnerTransfership-section-step5"
           >
-            <b-spinner v-if="isLoading" small></b-spinner>
-            <icon-upload v-else />
-            {{ $t('pageDeviceOwnerTransfership.upload') }}
-          </b-button>
-        </div>
-
-        <!-- Step 5: Lock CAK -->
-        <div v-if="activeStep === 4">
-          <h2>{{ $t('pageDeviceOwnerTransfership.step5.title') }}</h2>
-          <p>{{ $t('pageDeviceOwnerTransfership.step5.description') }}</p>
-          <p>{{ $t('pageDeviceOwnerTransfership.step4.uploadLakPub') }}</p>
-          <form-file
-            v-model="file.step5_lak"
-            data-test-id="step5-upload-public-key"
-            accept=".pem"
-          ></form-file>
-          <b-button
-            variant="primary"
-            data-test-id="step5-upload-button"
-            :disabled="!file.step5_lak || isLoading"
-            @click="handleStep5"
-          >
-            <b-spinner v-if="isLoading" small></b-spinner>
-            <icon-upload v-else />
-            {{ $t('pageDeviceOwnerTransfership.upload') }}
-          </b-button>
-        </div>
-
-        <!-- Step 6: CAK Test -->
-        <div v-if="activeStep === 5">
-          <h2>{{ $t('pageDeviceOwnerTransfership.step6.title') }}</h2>
-          <p>{{ $t('pageDeviceOwnerTransfership.step6.description') }}</p>
-          <b-button
-            variant="primary"
-            data-test-id="step6-test-cak-button"
-            :disabled="isLoading"
-            @click="handleStep6"
-          >
-            <b-spinner v-if="isLoading" small></b-spinner>
-            <icon-test v-else />
-            {{ $t('pageDeviceOwnerTransfership.step6.testCak') }}
-          </b-button>
-        </div>
-
-        <!-- Step 7: CAK Sign Test -->
-        <div v-if="activeStep === 6">
-          <h2>{{ $t('pageDeviceOwnerTransfership.step7.title') }}</h2>
-          <p>{{ $t('pageDeviceOwnerTransfership.step7.description') }}</p>
-          <b-button
-            variant="primary"
-            data-test-id="step7-generate-token"
-            :disabled="isLoading"
-            @click="handleStep7"
-          >
-            <b-spinner v-if="isLoading" small></b-spinner>
-            <icon-launch v-else />
-            {{ $t('pageDeviceOwnerTransfership.step7.generateToken') }}
-          </b-button>
-          <div v-if="showFileUpload.step7" class="mt-3">
-            <p>
-              {{ $t('pageDeviceOwnerTransfership.step7.uploadSignedToken') }}
+            <h2 data-test-id="deviceOwnerTransfership-header-step5Title">
+              {{ $t('pageDeviceOwnerTransfership.step5.title') }}
+            </h2>
+            <p data-test-id="deviceOwnerTransfership-text-step5Description">
+              {{ $t('pageDeviceOwnerTransfership.step5.description') }}
+            </p>
+            <p data-test-id="deviceOwnerTransfership-label-step5UploadLakPub">
+              {{ $t('pageDeviceOwnerTransfership.step4.uploadLakPub') }}
             </p>
             <form-file
-              v-model="file.step7"
-              data-test-id="step7-upload-signed-token"
-              accept=".bin"
+              v-model="file.step5_lak"
+              data-test-id="step5-upload-public-key"
+              accept=".pem"
             ></form-file>
             <b-button
-              class="mt-2"
               variant="primary"
-              data-test-id="step7-upload-button"
-              :disabled="!file.step7 || isLoading"
-              @click="uploadSignedToken(7)"
+              data-test-id="step5-upload-button"
+              :disabled="!file.step5_lak || isLoading"
+              @click="handleStep5"
             >
               <b-spinner v-if="isLoading" small></b-spinner>
               <icon-upload v-else />
               {{ $t('pageDeviceOwnerTransfership.upload') }}
             </b-button>
           </div>
-        </div>
 
-        <!-- Success Message -->
-        <div v-if="activeStep === 7">
-          <h2>{{ $t('pageDeviceOwnerTransfership.success.title') }}</h2>
-          <p>{{ $t('pageDeviceOwnerTransfership.success.message') }}</p>
-          <b-button
-            variant="primary"
-            data-test-id="step7-reset-button"
-            @click="reset"
+          <!-- Step 6: CAK Test -->
+          <div
+            v-if="activeStep === 5"
+            class="step-content"
+            data-test-id="deviceOwnerTransfership-section-step6"
           >
-            <icon-reset />
-            {{ $t('pageDeviceOwnerTransfership.reset') }}
-          </b-button>
+            <h2 data-test-id="deviceOwnerTransfership-header-step6Title">
+              {{ $t('pageDeviceOwnerTransfership.step6.title') }}
+            </h2>
+            <p data-test-id="deviceOwnerTransfership-text-step6Description">
+              {{ $t('pageDeviceOwnerTransfership.step6.description') }}
+            </p>
+            <b-button
+              variant="primary"
+              data-test-id="step6-test-cak-button"
+              :disabled="isLoading"
+              @click="handleStep6"
+            >
+              <b-spinner v-if="isLoading" small></b-spinner>
+              <icon-test v-else />
+              {{ $t('pageDeviceOwnerTransfership.step6.testCak') }}
+            </b-button>
+          </div>
+
+          <!-- Step 7: CAK Sign Test -->
+          <div
+            v-if="activeStep === 6"
+            class="step-content"
+            data-test-id="deviceOwnerTransfership-section-step7"
+          >
+            <h2 data-test-id="deviceOwnerTransfership-header-step7Title">
+              {{ $t('pageDeviceOwnerTransfership.step7.title') }}
+            </h2>
+            <p data-test-id="deviceOwnerTransfership-text-step7Description">
+              {{ $t('pageDeviceOwnerTransfership.step7.description') }}
+            </p>
+            <b-button
+              variant="primary"
+              data-test-id="step7-generate-token"
+              :disabled="isLoading"
+              @click="handleStep7"
+            >
+              <b-spinner v-if="isLoading" small></b-spinner>
+              <icon-launch v-else />
+              {{ $t('pageDeviceOwnerTransfership.step7.generateToken') }}
+            </b-button>
+            <div v-if="showFileUpload.step7" class="mt-3">
+              <p
+                data-test-id="deviceOwnerTransfership-label-step7UploadSignedToken"
+              >
+                {{ $t('pageDeviceOwnerTransfership.step7.uploadSignedToken') }}
+              </p>
+              <form-file
+                v-model="file.step7"
+                data-test-id="step7-upload-signed-token"
+                accept=".bin"
+              ></form-file>
+              <b-button
+                class="mt-2"
+                variant="primary"
+                data-test-id="step7-upload-button"
+                :disabled="!file.step7 || isLoading"
+                @click="uploadSignedToken(7)"
+              >
+                <b-spinner v-if="isLoading" small></b-spinner>
+                <icon-upload v-else />
+                {{ $t('pageDeviceOwnerTransfership.upload') }}
+              </b-button>
+            </div>
+          </div>
+
+          <!-- Success Message -->
+          <div
+            v-if="activeStep === 7"
+            class="step-content"
+            data-test-id="deviceOwnerTransfership-section-success"
+          >
+            <h2 data-test-id="deviceOwnerTransfership-header-successTitle">
+              {{ $t('pageDeviceOwnerTransfership.success.title') }}
+            </h2>
+            <p data-test-id="deviceOwnerTransfership-text-successMessage">
+              {{ $t('pageDeviceOwnerTransfership.success.message') }}
+            </p>
+            <b-button
+              variant="primary"
+              data-test-id="step7-reset-button"
+              @click="reset"
+            >
+              <icon-reset />
+              {{ $t('pageDeviceOwnerTransfership.reset') }}
+            </b-button>
+          </div>
         </div>
       </div>
-    </div>
-  </b-container>
+    </b-container>
+  </div>
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
+// import PageTitle from '@/components/Global/PageTitle';
 import FormFile from '@/components/Global/FormFile';
 import { mapState, mapActions, mapMutations } from 'vuex';
 import { saveAs } from 'file-saver';
@@ -324,7 +440,7 @@ import IconTest from '@carbon/icons-vue/es/test-tool/20';
 export default {
   name: 'DeviceOwnerTransfership',
   components: {
-    PageTitle,
+    // PageTitle,
     FormFile,
     BSpinner,
     IconUpload,
@@ -665,3 +781,7 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+@import './DeviceOwnerTransfership.scss';
+</style>

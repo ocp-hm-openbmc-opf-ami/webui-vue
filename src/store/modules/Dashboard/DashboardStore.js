@@ -5,7 +5,8 @@ import router from '@/router';
 import Kvm1Console from '@/views/Operations/Kvm1/Kvm1Console';
 import Kvm1 from '@/views/Operations/Kvm1/Kvm1';
 import ServerPowerOperations1 from '@/views/Operations/ServerPowerOperations1';
-import VirtualMediaHost02 from '@/views/Operations/VirtualMediaHost02';
+import VirtualMediaHost01 from '@/views/Operations/VirtualMediaHost01';
+import Bsod1 from '@/views/Settings/Bsod1';
 import AutoVideoSettings from '@/views/Settings/AutoVideoSettings';
 import VideoLogs from '@/views/Logs/VideoLogs';
 import SerialOverLan1 from '@/views/Operations/SerialOverLan/SerialOverLan1';
@@ -34,6 +35,8 @@ const DashboardStore = {
     // Raw dashboard data
     dashboardData: (state) => state.dashboardData,
     isLoaded: (state) => state.isLoaded,
+    isMultiHostEnabled: (state) =>
+      state.dashboardData?.DualNodeEnabled === true,
 
     // Health Status Icon (based on SeverityCounts)
     healthStatusIcon: (state) => {
@@ -267,6 +270,17 @@ const DashboardStore = {
                 },
               });
             }
+            if (!routeExists('bsod1')) {
+              router.addRoute('app-layout', {
+                path: 'settings/bsod1',
+                name: 'bsod1',
+                component: Bsod1,
+                meta: {
+                  requiresAuth: true,
+                  title: i18n.t('appPageTitle.bsod1'),
+                },
+              });
+            }
             if (!routeExists('server-power-operations1')) {
               router.addRoute('app-layout', {
                 path: 'operations/server-power-operations1',
@@ -288,11 +302,11 @@ const DashboardStore = {
               };
               router.addRoute('app-layout', {
                 path: 'operations/virtual-media-host-01',
-                name: 'virtual-media-host-02',
-                component: VirtualMediaHost02,
+                name: 'virtual-media-host-01',
+                component: VirtualMediaHost01,
                 meta: {
                   requiresAuth: true,
-                  title: i18n.t('appPageTitle.virtualMediaHost02'),
+                  title: i18n.t('appPageTitle.virtualMediaHost01'),
                   exclusiveToRoles: [
                     roles.administrator,
                     roles.operator,
@@ -362,7 +376,7 @@ const DashboardStore = {
                 name: 'video-log',
                 component: VideoLogs,
                 meta: {
-                  title: i18n.t('appPageTitle.videoLog'),
+                  title: i18n.t('appPageTitle.videoLogs'),
                 },
               });
             }

@@ -52,7 +52,7 @@ jest.mock('@/views/Operations/ServerPowerOperations1', () => ({
   default: {},
 }));
 
-jest.mock('@/views/Operations/VirtualMediaHost02', () => ({
+jest.mock('@/views/Operations/virtualMediaHost01', () => ({
   __esModule: true,
   default: {},
 }));

@@ -1,70 +1,60 @@
 <template>
   <div>
-    <page-section>
-      <b-row>
-        <b-col md="3">
-          <dl>
-            <dt>{{ $t('pageNetwork.linkStatus') }}</dt>
-            <dd>
-              {{ dataFormatter(linkStatus) }}
-            </dd>
-          </dl>
-        </b-col>
-        <b-col md="3">
-          <dl>
-            <dt>{{ $t('pageNetwork.speed') }}</dt>
-            <dd>
-              {{ dataFormatter(linkSpeed) }}
-            </dd>
-          </dl>
-        </b-col>
-      </b-row>
-    </page-section>
-    <page-section :section-title="$t('pageNetwork.interfaceSection')">
-      <b-row>
-        <b-col md="3">
-          <dl>
-            <dt>
-              {{ $t('pageNetwork.fqdn') }}
-            </dt>
-            <dd>
-              {{ dataFormatter(fqdn) }}
-            </dd>
-          </dl>
-        </b-col>
-        <b-col md="3">
-          <dl class="text-nowrap">
-            <dt>
-              {{ $t('pageNetwork.macAddress') }}
-              <b-button
-                variant="link"
-                class="p-1"
-                :disabled="
-                  interfaceId === 'hostusb0' ||
-                  !lanInterfaceStatus ||
-                  isButtonDisable
-                "
-                @click="initMacAddressModal()"
-              >
-                <icon-edit
-                  :title="$t('pageNetwork.modal.editMacAddressTitle')"
-                />
-              </b-button>
-            </dt>
-            <dd>
-              {{ dataFormatter(ethernetData.MACAddress) }}
-            </dd>
-          </dl>
-        </b-col>
-      </b-row>
-    </page-section>
+    <b-row>
+      <b-col md="6">
+        <dl>
+          <dt data-test-id="networkInterfaceSettings-label-fqdn">
+            {{ $t('pageNetwork.fqdn') }}
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="networkInterfaceSettings-icon-fqdnHelp"
+              class="ml-1"
+              :title="$t('pageNetwork.modal.fqdnHelp')"
+            />
+          </dt>
+          <dd data-test-id="networkInterfaceSettings-value-fqdn">
+            {{ dataFormatter(fqdn) }}
+          </dd>
+        </dl>
+      </b-col>
+      <b-col md="6">
+        <dl class="text-nowrap">
+          <dt data-test-id="networkInterfaceSettings-label-macAddress">
+            {{ $t('pageNetwork.macAddress') }}
+            <b-button
+              data-test-id="networkInterfaceSettings-button-initMacAddressModal"
+              variant="link"
+              class="p-1"
+              :disabled="
+                interfaceId === 'hostusb0' ||
+                !lanInterfaceStatus ||
+                isButtonDisable
+              "
+              @click="initMacAddressModal()"
+            >
+              <icon-edit :title="$t('pageNetwork.modal.editMacAddressTitle')" />
+            </b-button>
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="networkInterfaceSettings-icon-macAddressHelp"
+              class="ml-1"
+              :title="$t('pageNetwork.modal.macAddressHelp')"
+            />
+          </dt>
+          <dd data-test-id="networkInterfaceSettings-value-macAddress">
+            {{ dataFormatter(ethernetData.MACAddress) }}
+          </dd>
+        </dl>
+      </b-col>
+    </b-row>
   </div>
 </template>
 
 <script>
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import IconEdit from '@carbon/icons-vue/es/edit/16';
-import PageSection from '@/components/Global/PageSection';
 import DataFormatterMixin from '@/components/Mixins/DataFormatterMixin';
 import { mapState } from 'vuex';
 
@@ -72,7 +62,6 @@ export default {
   name: 'Ipv4Table',
   components: {
     IconEdit,
-    PageSection,
   },
   mixins: [BVToastMixin, DataFormatterMixin],
   props: {
@@ -86,6 +75,10 @@ export default {
     },
     isButtonDisable: {
       required: true,
+      type: Boolean,
+      default: false,
+    },
+    showFieldHelp: {
       type: Boolean,
       default: false,
     },
@@ -136,6 +129,7 @@ export default {
     },
     initMacAddressModal() {
       this.$bvModal.show('modal-mac-address');
+      this.$parent.currentMacAddress = this.ethernetData.MACAddress;
     },
   },
 };

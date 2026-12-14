@@ -1,24 +1,42 @@
 <template>
   <b-container fluid="xl">
-    <page-title />
-    <access-denied-alert
-      v-if="isKvmDisabled"
-      :page-name="$t('appPageTitle.kvm1')"
-    />
-    <div v-if="!LicenseState(licenseName)">
-      <b-alert show variant="warning"
-        >{{ $t('license.licenseExpired') }}
-        <a href="#/settings/license">{{
-          $t('license.licensePageLink')
-        }}</a></b-alert
+    <!-- Header Section -->
+    <div class="Kvm-header" data-test-id="kvm1-container-header">
+      <div class="Kvm-header-content">
+        <div class="d-flex align-items-center">
+          <h1 data-test-id="kvm1-title-page">{{ $t('appPageTitle.kvm1') }}</h1>
+        </div>
+        <p class="header-description" data-test-id="kvm1-text-pageDescription">
+          {{ $t('pageKvm1.pageDescription') }}
+        </p>
+      </div>
+    </div>
+
+    <div v-if="isKvmDisabled">
+      <b-alert
+        show
+        variant="warning"
+        data-test-id="kvm1-banner-kvmAccessRestricted"
+        >{{ $t('pageKvm.kvmAccessRestricted') }}</b-alert
       >
+    </div>
+    <div v-if="!LicenseState(licenseName)">
+      <b-alert show variant="warning" data-test-id="kvm1-banner-licenseExpired">
+        {{ $t('license.licenseExpired') }}
+        <a href="#/settings/license" data-test-id="kvm1-link-licensePage">{{
+          $t('license.licensePageLink')
+        }}</a>
+      </b-alert>
     </div>
     <div v-else>
       <license-expiry-alert :license-name="licenseName" />
       <div v-if="!kvmServiceEnabledAccess">
-        <b-alert show variant="warning">{{
-          $t('pageKvm1.disabledKVM1Service')
-        }}</b-alert>
+        <b-alert
+          show
+          variant="warning"
+          data-test-id="kvm1-banner-disabledKVM1Service"
+          >{{ $t('pageKvm1.disabledKVM1Service') }}</b-alert
+        >
       </div>
       <div v-else-if="!isKvmDisabled" class="terminal-container">
         <kvm1-console :is-full-window="true" />
@@ -28,12 +46,10 @@
 </template>
 
 <script>
-import AccessDeniedAlert from '@/components/Global/AccessDeniedAlert';
-import PageTitle from '@/components/Global/PageTitle';
-import LicenseExpiryAlert from '@/components/Global/LicenseExpiryAlert';
 import Kvm1Console from './Kvm1Console';
 import { mapState } from 'vuex';
 import { privilegesId } from '@/store/modules/GlobalStore';
+import LicenseExpiryAlert from '@/components/Global/LicenseExpiryAlert';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LicensecheckMixin from '@/components/Mixins/LicensecheckMixin';
 import LoadingBarMixin, { loading } from '@/components/Mixins/LoadingBarMixin';
@@ -41,7 +57,7 @@ import { mapGetters } from 'vuex';
 
 export default {
   name: 'Kvm1',
-  components: { AccessDeniedAlert, PageTitle, LicenseExpiryAlert, Kvm1Console },
+  components: { LicenseExpiryAlert, Kvm1Console },
   mixins: [LicensecheckMixin, LoadingBarMixin, BVToastMixin],
   data() {
     return {
@@ -65,8 +81,6 @@ export default {
 };
 </script>
 
-<style scoped>
-.terminal-container {
-  width: 100%;
-}
+<style lang="scss" scoped>
+@import './Kvm1.scss';
 </style>

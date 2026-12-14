@@ -5,6 +5,12 @@ import i18n from '@/i18n';
 import store from '../../index';
 import RuntimeConfig from '@/utilities/RuntimeConfig';
 
+const resetApiStateOnLogout = () => {
+  if (typeof api.resetApiState === 'function') {
+    api.resetApiState();
+  }
+};
+
 const AuthenticationStore = {
   namespaced: true,
   state: {
@@ -18,7 +24,7 @@ const AuthenticationStore = {
     tfaFeatureEnabled: false,
     isExternalUser: false,
     tfaPending: localStorage.getItem('tfaPending') === 'true',
-    userType: null,
+    userType: localStorage.getItem('userType'),
   },
   getters: {
     consoleWindow: (state) => state.consoleWindow,
@@ -56,18 +62,25 @@ const AuthenticationStore = {
       Cookies.remove('loginSessionSuccess');
       localStorage.removeItem('storedUsername');
       localStorage.removeItem('loginRoleId');
+      localStorage.removeItem('isExternalUser');
+      localStorage.removeItem('userType');
       localStorage.removeItem('tfaPending');
       store.commit('global/setUtcTime', true);
+      store.commit('global/setPrivilege', null);
       state.xsrfCookie = undefined;
       state.isAuthenticatedCookie = undefined;
       state.tfaPending = false;
       store.commit('dashboard/resetDashboardData');
       RuntimeConfig.reset();
+      resetApiStateOnLogout();
       state.consoleWindow = null;
       router.push('/login').catch(() => {});
     },
     setConsoleWindow: (state, window) => (state.consoleWindow = window),
-    setTfaEnabled: (state, tfaEnabled) => (state.tfaEnabled = tfaEnabled),
+    // BMC may send the status as a string ("false"), which is truthy
+    setTfaEnabled: (state, tfaEnabled) =>
+      (state.tfaEnabled =
+        tfaEnabled === true || String(tfaEnabled).toLowerCase() === 'true'),
     setTfaFeatureEnabled: (state, tfaFeatureEnabled) =>
       (state.tfaFeatureEnabled = tfaFeatureEnabled),
     setIsExternalUser: (state, isExternal) =>
@@ -80,14 +93,29 @@ const AuthenticationStore = {
         localStorage.removeItem('tfaPending');
       }
     },
-    setUserType: (state, type) => (state.userType = type),
+    setUserType: (state, type) => {
+      state.userType = type;
+      if (type) {
+        localStorage.setItem('userType', type);
+      } else {
+        localStorage.removeItem('userType');
+      }
+    },
   },
   actions: {
-    login({ commit, state }, { username, password }) {
+    login({ commit, dispatch, state }, { username, password }) {
       commit('authError', false);
+      commit('setTfaEnabled', false);
+      commit('setTfaPending', false);
       return api
         .post('/login', { data: [username, password] })
-        .then((response) => {
+        .then(async (response) => {
+          if (response.data.RoleId === 'NoAccess') {
+            return dispatch('logout').then(() => {
+              commit('authError');
+            });
+          }
+
           commit('authSuccess');
           const userType = response.data?.UserType
             ? response.data.UserType
@@ -97,25 +125,35 @@ const AuthenticationStore = {
           if (response.data.Session_ID !== undefined) {
             store.commit('global/setSessionId', response.data.Session_ID);
           }
-          if (response.data.RoleId) {
-            store.commit('global/setPrivilege', response.data.RoleId);
-            localStorage.setItem('loginRoleId', response.data.RoleId); //stored in the localStorage because store getting null when browser refresh
-            store.loginRoleId = response.data.RoleId;
-            state.loginRoleId = response.data.RoleId;
+          const isRemoteUser =
+            !!response.data.RemoteUser ||
+            /ldap|active\s*directory|radius/i.test(userType);
+          let roleId = response.data.RoleId;
+          // Backend may report Administrator for remote users; the group mapping is authoritative
+          if (isRemoteUser) {
+            roleId =
+              (await dispatch('getRemoteUserRole', response.data)) || roleId;
+          }
+          if (roleId) {
+            store.commit('global/setPrivilege', roleId);
+            localStorage.setItem('loginRoleId', roleId); //stored in the localStorage because store getting null when browser refresh
+            store.loginRoleId = roleId;
+            state.loginRoleId = roleId;
           }
           if (response.data.TwoFacEnableStatus != undefined) {
             if (response.data.TwoFacEnableStatus == 'N/A') {
               commit('setTfaFeatureEnabled', false);
             } else {
-              commit('setTfaEnabled', response.data.TwoFacEnableStatus);
+              const status = response.data.TwoFacEnableStatus;
+              const enabled =
+                status === true || String(status).toLowerCase() === 'true';
+              commit('setTfaEnabled', enabled);
               commit('setTfaFeatureEnabled', true);
               // Set 2FA as pending if enabled - user must verify OTP
-              if (response.data.TwoFacEnableStatus) {
-                commit('setTfaPending', true);
-              }
+              commit('setTfaPending', enabled);
             }
           }
-          if (response.data.RemoteUser) {
+          if (isRemoteUser) {
             commit('setIsExternalUser', true);
             localStorage.setItem('isExternalUser', 'true');
           } else {
@@ -141,6 +179,35 @@ const AuthenticationStore = {
         });
     },
 
+    // LDAP/AD users have no local account; their role comes from RemoteRoleMapping.LocalRole
+    async getRemoteUserRole({ commit, state }, loginData = {}) {
+      if (loginData.LocalRole) return loginData.LocalRole;
+      try {
+        const { data } = await api.get('/redfish/v1/AccountService');
+        const isActiveDirectory = !!data.ActiveDirectory?.ServiceEnabled;
+        const service = isActiveDirectory ? data.ActiveDirectory : data.LDAP;
+        if (!state.userType) {
+          commit(
+            'setUserType',
+            isActiveDirectory ? 'Active Directory' : 'LDAP',
+          );
+        }
+        const mappings = (service?.RemoteRoleMapping || []).filter(
+          (mapping) => mapping?.LocalRole,
+        );
+        const userGroups = [].concat(
+          loginData.RemoteGroup || loginData.Groups || [],
+        );
+        const match = mappings.find((mapping) =>
+          userGroups.includes(mapping.RemoteGroup),
+        );
+        if (match) return match.LocalRole;
+        if (mappings.length === 1) return mappings[0].LocalRole;
+      } catch (error) {
+        console.log(error);
+      }
+      return null;
+    },
     async generateOtp(_, { username }) {
       return await api.post('/generate_otp', { username });
     },
@@ -150,6 +217,31 @@ const AuthenticationStore = {
         verificationcode: verificationCode,
         password,
       });
+    },
+    // axios requests are aborted on page unload; keepalive lets /logout reach the BMC
+    logoutOnUnload({ commit }) {
+      const tfaPending = localStorage.getItem('tfaPending') === 'true';
+      try {
+        fetch('/logout', {
+          method: 'POST',
+          keepalive: true,
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-XSRF-TOKEN': Cookies.get('XSRF-TOKEN') || '',
+          },
+          body: JSON.stringify({ data: [] }),
+        }).catch(() => {});
+      } catch (e) {
+        console.log(e);
+      }
+      commit('setConsoleWindow', false);
+      commit('logout');
+      // If the BMC rejects the logout, the reload must still demand OTP
+      if (tfaPending) {
+        localStorage.setItem('tfaPending', 'true');
+      }
     },
     async logout({ commit, dispatch }) {
       const isConsoleWindow = store.getters['kvm/getIsConsoleWindow'];
@@ -186,19 +278,26 @@ const AuthenticationStore = {
           }
         });
     },
-    getUserInfo(_, username) {
+    getUserInfo({ commit }, username) {
       return api
-        .get(`/redfish/v1/AccountService/Accounts/${username}`)
+        .get(`/redfish/v1/AccountService/Accounts/${username}`, {
+          // 2FA/role can change between logins; a cached copy shows stale status
+          cache: false,
+        })
         .then(({ data }) => data)
         .catch((error) => {
           if (error?.response?.status === 404) {
+            commit('setIsExternalUser', true);
+            localStorage.setItem('isExternalUser', 'true');
             store.loginRoleId =
               store.loginRoleId || localStorage.getItem('loginRoleId');
             return Promise.resolve({
               PasswordChangeRequired: false,
               RoleId: store.loginRoleId,
+              isRemoteAccount: true,
             });
           }
+          return {};
         });
     },
 

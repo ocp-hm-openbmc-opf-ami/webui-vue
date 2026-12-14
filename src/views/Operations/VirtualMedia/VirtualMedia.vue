@@ -1,203 +1,466 @@
 <template>
   <b-container fluid="xl">
-    <page-title />
-    <div v-if="!LicenseState(licenseName)">
-      <b-alert show variant="warning"
-        >{{ $t('license.licenseExpired') }}
-        <a href="#/settings/license">{{
-          $t('license.licensePageLink')
-        }}</a></b-alert
-      >
+    <!-- Header Section matching Firmware -->
+    <div
+      class="virtualmedia-header"
+      data-test-id="virtualmedia-container-header"
+    >
+      <div class="virtualmedia-header-content">
+        <div class="virtualmedia-header-title">
+          <h1 data-test-id="virtualmedia-title-page">
+            {{ $t('appPageTitle.virtualMedia') }}
+            <b-icon-question-circle
+              v-b-tooltip.hover
+              :title="$t('pageVirtualMedia.helpToggle')"
+              class="help-toggle-icon ml-2"
+              font-scale="1"
+              data-test-id="virtualmedia-icon-helpToggle"
+              @click="showHelp = !showHelp"
+            />
+          </h1>
+        </div>
+        <p
+          class="virtualmedia-header-desc"
+          data-test-id="virtualmedia-text-description"
+        >
+          {{ $t('pageVirtualMedia.description') }}
+        </p>
+      </div>
     </div>
+
+    <!-- License Warning -->
+    <div v-if="!LicenseState(licenseName)">
+      <b-alert
+        show
+        variant="warning"
+        class="license-alert"
+        data-test-id="virtualmedia-banner-licenseExpired"
+      >
+        {{ $t('license.licenseExpired') }}
+        <a
+          href="#/settings/license"
+          data-test-id="virtualmedia-link-licensePage"
+        >
+          {{ $t('license.licensePageLink') }}
+        </a>
+      </b-alert>
+    </div>
+
     <div v-else>
       <license-expiry-alert :license-name="licenseName" />
+      <!-- Permission Alerts -->
       <div v-if="!virtualMediaAccess">
-        <b-alert show variant="danger">{{
-          $t('pageVirtualMedia.permissionRestricted')
-        }}</b-alert>
+        <b-alert
+          show
+          variant="danger"
+          class="permission-alert"
+          data-test-id="virtualmedia-banner-permissionRestricted"
+          >{{ $t('pageVirtualMedia.permissionRestricted') }}</b-alert
+        >
       </div>
+
       <div v-if="virtualMediaAccess">
         <div v-if="!virtualMediaServiceEnabledAccess">
-          <b-alert show variant="warning">{{
-            $t('pageVirtualMedia.disabledVirtualMediaService')
-          }}</b-alert>
+          <b-alert
+            show
+            variant="warning"
+            class="service-alert"
+            data-test-id="virtualmedia-banner-disabledVirtualMediaService"
+            >{{ $t('pageVirtualMedia.disabledVirtualMediaService') }}</b-alert
+          >
         </div>
-        <div v-else>
-          <b-row class="mb-4">
-            <b-col md="12">
-              <page-section
-                :section-title="
-                  $t('pageVirtualMedia.virtualMediaSubTitleFirst')
-                "
+
+        <div v-else class="virtualmedia-section">
+          <!-- Load Image from Web Browser Section -->
+          <div
+            class="virtualmedia-section-card"
+            data-test-id="virtualmedia-section-virtualMediaSubTitleFirst"
+          >
+            <div
+              class="virtualmedia-section-card-header"
+              data-test-id="virtualmedia-header-virtualMediaSubTitleFirst"
+            >
+              <icon-upload class="header-icon" />
+              <span
+                class="virtualmedia-section-card-header-title"
+                data-test-id="virtualmedia-title-virtualMediaSubTitleFirst"
               >
-                <div v-if="mediaAlreadyRedirected.length">
-                  <b-alert show variant="warning"
-                    >{{
-                      $t('pageVirtualMedia.mediaAlreadyRedirected', {
-                        Slot: slotString(),
-                      })
-                    }}
-                  </b-alert>
-                </div>
-                <b-row>
-                  <b-col
-                    v-for="(dev, $index) in proxyDevices"
-                    :key="$index"
-                    md="6"
+                {{ $t('pageVirtualMedia.virtualMediaSubTitleFirst') }}
+              </span>
+            </div>
+            <div class="virtualmedia-section-card-content">
+              <!-- Media Already Redirected Alert -->
+              <div v-if="mediaAlreadyRedirected.length" class="mb-3">
+                <b-alert
+                  show
+                  variant="warning"
+                  class="redirect-alert"
+                  data-test-id="virtualmedia-banner-mediaAlreadyRedirected"
+                >
+                  {{
+                    $t('pageVirtualMedia.mediaAlreadyRedirected', {
+                      Slot: slotString(),
+                    })
+                  }}
+                </b-alert>
+              </div>
+
+              <b-row>
+                <b-col
+                  v-for="(dev, $index) in proxyDevices"
+                  :key="$index"
+                  md="6"
+                  class="mb-4"
+                >
+                  <div
+                    class="device-card"
+                    :data-test-id="`virtualmedia-card-proxyDevice-${$index}`"
                   >
-                    <b-form-group :label="dev.id" label-class="bold">
-                      <form-file
-                        v-if="!dev.isActive"
-                        :id="concatId(dev.id)"
-                        v-model="dev.file"
-                        :disabled="isNotAdmin"
-                        accept=".iso, .img, .ima, .nrg"
-                        :data-test-id="`virtualmedia-input-${concatId(dev.id)}`"
-                        @input="validateFile(dev)"
+                    <div class="device-card-header">
+                      <h5
+                        class="device-card-title"
+                        :data-test-id="`virtualmedia-title-proxyDevice-${$index}`"
                       >
-                        <template #invalid>
-                          <b-form-invalid-feedback role="alert">
-                            {{ $t('global.form.required') }}
-                          </b-form-invalid-feedback>
-                        </template>
-                      </form-file>
-                    </b-form-group>
-                    <b-button
-                      v-if="!dev.isActive"
-                      variant="primary"
-                      :disabled="!dev.file || isButtonDisabled"
-                      :data-test-id="`virtualmedia-button-start-${concatId(dev.id)}`"
-                      @click="handleActionClick(startVM, dev)"
-                    >
-                      <icon-start />
-                      {{ $t('pageVirtualMedia.start') }}
-                    </b-button>
-                    <b-button
-                      v-if="dev.isActive"
-                      variant="primary"
-                      :disabled="
-                        isButtonDisabled ||
-                        (dev.id == 'Slot_0'
-                          ? !slot0Started
-                          : dev.id == 'Slot_1'
-                            ? !slot1Started
-                            : !dev.file)
-                      "
-                      :data-test-id="`virtualmedia-button-stop-${concatId(dev.id)}`"
-                      @click="handleActionClick(stopVM, dev)"
-                    >
-                      <icon-stop />
-                      {{ $t('pageVirtualMedia.stop') }}
-                    </b-button>
-                    <div class="custom-form-file-container">
+                        {{ dev.id }}
+                        <b-icon-question-circle
+                          v-if="showHelp"
+                          v-b-tooltip.hover
+                          :title="$t('pageVirtualMedia.selectImage')"
+                          class="card-header-help-icon"
+                          font-scale="0.9"
+                          :data-test-id="`virtualmedia-icon-proxyDeviceHelp-${$index}`"
+                        />
+                      </h5>
                       <div
-                        v-if="dev.isActive && dev.file"
-                        class="clear-selected-file text-break px-3 py-2 mt-2"
+                        class="device-status"
+                        :class="{ active: dev.isActive }"
+                        :data-test-id="`virtualmedia-status-proxyDevice-${$index}`"
                       >
-                        {{ dev.file.name }}
+                        {{ dev.isActive ? 'Active' : 'Inactive' }}
                       </div>
                     </div>
-                  </b-col>
-                </b-row>
-              </page-section>
-            </b-col>
-          </b-row>
-
-          <b-row v-if="loadImageFromExternalServer" class="mb-4">
-            <b-col md="12">
-              <page-section
-                :section-title="
-                  $t('pageVirtualMedia.virtualMediaSubTitleSecond')
-                "
-              >
-                <b-row>
-                  <b-col
-                    v-for="(device, $index) in legacyDevices"
-                    :key="$index"
-                    md="6"
-                  >
-                    <div
-                      v-if="
-                        (device.id === 'Slot_2' || device.id === 'Slot_3') &&
-                        device.image &&
-                        device.image.startsWith('/tmp/lmedia/')
-                      "
-                    >
-                      <div
-                        role="alert"
-                        aria-live="polite"
-                        aria-atomic="true"
-                        class="alert alert-warning"
+                    <div class="device-card-body">
+                      <b-alert
+                        v-if="isEmmcRedirected(dev)"
+                        show
+                        variant="warning"
+                        class="redirect-alert"
+                        :data-test-id="`virtualmedia-banner-emmcSlotInUse-${$index}`"
                       >
                         {{
-                          device.id === 'Slot_2'
-                            ? 'Slot2 redirected with eMMC image.'
-                            : 'Slot3 redirected with eMMC image.'
+                          $t('pageVirtualMedia.emmcSlotInUse', {
+                            Slot: dev.id,
+                          })
                         }}
+                      </b-alert>
+
+                      <!-- File Upload Section -->
+                      <div v-if="!dev.isActive" class="file-upload-section">
+                        <b-form-group class="file-upload-group">
+                          <div v-if="!dev.file" class="custom-file">
+                            <b-form-file
+                              :id="concatId(dev.id)"
+                              v-model="dev.file"
+                              :disabled="isNotAdmin"
+                              accept=".iso, .img, .ima, .nrg"
+                              :data-test-id="`virtualmedia-input-${concatId(dev.id)}`"
+                              class="custom-file-input"
+                              @input="validateFile(dev)"
+                            />
+                            <label
+                              :for="concatId(dev.id)"
+                              class="custom-file-label"
+                              :data-test-id="`virtualmedia-label-chooseFile-${$index}`"
+                            >
+                              {{ $t('pageBackupAndRestore.chooseFile') }}
+                            </label>
+                          </div>
+
+                          <!-- Selected File Display -->
+                          <div
+                            v-if="dev.file && !dev.isActive"
+                            class="selected-file-display"
+                          >
+                            <div class="file-info">
+                              <icon-document class="file-icon" />
+                              <span
+                                class="file-name"
+                                :data-test-id="`virtualmedia-value-selectedFileName-${$index}`"
+                                >{{ dev.file.name }}</span
+                              >
+                              <b-button
+                                variant="link"
+                                class="clear-file-btn"
+                                :disabled="isButtonDisabled"
+                                :title="
+                                  $t('global.fileUpload.clearSelectedFile')
+                                "
+                                :data-test-id="`virtualmedia-button-clearFile-${$index}`"
+                                @click="clearFile(dev)"
+                              >
+                                <icon-close />
+                              </b-button>
+                            </div>
+                          </div>
+
+                          <b-form-invalid-feedback
+                            v-if="!dev.file"
+                            role="alert"
+                          >
+                            {{ $t('global.form.required') }}
+                          </b-form-invalid-feedback>
+                        </b-form-group>
+                      </div>
+
+                      <!-- Active File Display -->
+                      <div v-if="dev.isActive" class="active-file-display">
+                        <div class="file-info">
+                          <icon-document class="file-icon" />
+                          <span
+                            class="file-name"
+                            :data-test-id="`virtualmedia-value-activeFileName-${$index}`"
+                          >
+                            {{
+                              dev.file
+                                ? dev.file.name
+                                : dev.data && dev.data.Image
+                            }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <!-- Action Buttons -->
+                      <div class="action-buttons">
+                        <b-button
+                          v-if="!dev.isActive"
+                          variant="primary"
+                          :disabled="!dev.file || isButtonDisabled"
+                          :data-test-id="`virtualmedia-button-start-${concatId(dev.id)}`"
+                          @click="handleActionClick(startVM, dev)"
+                        >
+                          <icon-start class="btn-icon" />
+                          {{ $t('pageVirtualMedia.start') }}
+                        </b-button>
+
+                        <b-button
+                          v-if="dev.isActive"
+                          variant="primary"
+                          :disabled="
+                            isButtonDisabled ||
+                            (dev.id == 'Slot_0'
+                              ? !slot0Started
+                              : dev.id == 'Slot_1'
+                                ? !slot1Started
+                                : !dev.file)
+                          "
+                          :data-test-id="`virtualmedia-button-stop-${concatId(dev.id)}`"
+                          @click="handleActionClick(stopVM, dev)"
+                        >
+                          <icon-stop class="btn-icon" />
+                          {{ $t('pageVirtualMedia.stop') }}
+                        </b-button>
                       </div>
                     </div>
-                    <b-form-group
-                      v-else
-                      :label="device.id"
-                      :label-for="device.id"
-                      label-class="bold"
-                    >
-                      <b-button
-                        variant="secondary"
-                        :disabled="device.isActive || isNotAdmin"
-                        :data-test-id="`virtualmedia-button-configure-${device.id.toLowerCase()}`"
-                        @click="configureConnection(device)"
-                      >
-                        <icon-connection />
-                        {{ $t('pageVirtualMedia.configureConnection') }}
-                      </b-button>
+                  </div>
+                </b-col>
+              </b-row>
+            </div>
+          </div>
 
-                      <b-button
-                        v-if="!device.isActive"
-                        variant="primary"
-                        class="float-right"
-                        :disabled="
-                          !device.serverUri ||
-                          isButtonDisabled ||
-                          isPasswordRequired(device)
+          <!-- Load Image from External Server Section -->
+          <div
+            v-if="loadImageFromExternalServer"
+            class="virtualmedia-section-card"
+            data-test-id="virtualmedia-section-virtualMediaSubTitleSecond"
+          >
+            <div
+              class="virtualmedia-section-card-header"
+              data-test-id="virtualmedia-header-virtualMediaSubTitleSecond"
+            >
+              <icon-connection class="header-icon" />
+              <span
+                class="virtualmedia-section-card-header-title"
+                data-test-id="virtualmedia-title-virtualMediaSubTitleSecond"
+              >
+                {{ $t('pageVirtualMedia.virtualMediaSubTitleSecond') }}
+              </span>
+            </div>
+            <div class="virtualmedia-section-card-content">
+              <b-row>
+                <b-col
+                  v-for="(device, $index) in legacyDevices"
+                  :key="$index"
+                  md="6"
+                  class="mb-4"
+                >
+                  <div
+                    class="device-card legacy-device"
+                    :data-test-id="`virtualmedia-card-legacyDevice-${$index}`"
+                  >
+                    <div class="device-card-header">
+                      <h5
+                        class="device-card-title"
+                        :data-test-id="`virtualmedia-title-legacyDevice-${$index}`"
+                      >
+                        {{ device.id }}
+                        <b-icon-question-circle
+                          v-if="showHelp"
+                          v-b-tooltip.hover
+                          :title="$t('pageVirtualMedia.selectImage')"
+                          class="card-header-help-icon"
+                          font-scale="0.9"
+                          :data-test-id="`virtualmedia-icon-legacyDeviceHelp-${$index}`"
+                        />
+                      </h5>
+                      <div
+                        class="device-status"
+                        :class="{ active: device.isActive }"
+                        :data-test-id="`virtualmedia-status-legacyDevice-${$index}`"
+                      >
+                        {{ device.isActive ? 'Active' : 'Inactive' }}
+                      </div>
+                    </div>
+                    <div class="device-card-body">
+                      <!-- eMMC Redirection Alert -->
+                      <div
+                        v-if="
+                          (device.id === 'Slot_2' || device.id === 'Slot_3') &&
+                          device.image &&
+                          device.image.startsWith('/tmp/lmedia/')
                         "
-                        :data-test-id="`virtualmedia-button-start-legacy-${device.id.toLowerCase()}`"
-                        @click="handleActionClick(startLegacy, device)"
+                        class="mb-3"
                       >
-                        <icon-start />
-                        {{ $t('pageVirtualMedia.start') }}
-                      </b-button>
-                      <b-button
-                        v-if="device.isActive"
-                        variant="primary"
-                        class="float-right"
-                        :disabled="isButtonDisabled"
-                        :data-test-id="`virtualmedia-button-stop-legacy-${device.id.toLowerCase()}`"
-                        @click="handleActionClick(stopLegacy, device)"
+                        <b-alert
+                          show
+                          variant="warning"
+                          class="redirect-alert"
+                          :data-test-id="`virtualmedia-banner-emmcRedirected-${$index}`"
+                        >
+                          {{
+                            device.id === 'Slot_2'
+                              ? 'Slot2 redirected with eMMC image.'
+                              : 'Slot3 redirected with eMMC image.'
+                          }}
+                        </b-alert>
+                      </div>
+
+                      <!-- Action Buttons -->
+                      <div
+                        v-if="
+                          !(
+                            (device.id === 'Slot_2' ||
+                              device.id === 'Slot_3') &&
+                            device.image &&
+                            device.image.startsWith('/tmp/lmedia/')
+                          )
+                        "
+                        class="action-buttons legacy-actions"
                       >
-                        <icon-stop />
-                        {{ $t('pageVirtualMedia.stop') }}
-                      </b-button>
-                    </b-form-group>
-                  </b-col>
-                </b-row>
-              </page-section>
-            </b-col>
-          </b-row>
+                        <b-button
+                          variant="primary"
+                          :disabled="device.isActive || isNotAdmin"
+                          :data-test-id="`virtualmedia-button-configure-${device.id.toLowerCase()}`"
+                          @click="configureConnection(device)"
+                        >
+                          <icon-connection class="btn-icon" />
+                          {{ $t('pageVirtualMedia.configureConnection') }}
+                        </b-button>
+
+                        <b-button
+                          v-if="!device.isActive"
+                          variant="primary"
+                          :disabled="
+                            !device.serverUri ||
+                            isButtonDisabled ||
+                            isPasswordRequired(device)
+                          "
+                          :data-test-id="`virtualmedia-button-start-legacy-${device.id.toLowerCase()}`"
+                          @click="handleActionClick(startLegacy, device)"
+                        >
+                          <icon-start class="btn-icon" />
+                          {{ $t('pageVirtualMedia.start') }}
+                        </b-button>
+                        <b-button
+                          v-if="device.isActive"
+                          variant="primary"
+                          :disabled="isButtonDisabled"
+                          :data-test-id="`virtualmedia-button-stop-legacy-${device.id.toLowerCase()}`"
+                          @click="handleActionClick(stopLegacy, device)"
+                        >
+                          <icon-stop class="btn-icon" />
+                          {{ $t('pageVirtualMedia.stop') }}
+                        </b-button>
+                      </div>
+                    </div>
+                  </div>
+                </b-col>
+              </b-row>
+            </div>
+          </div>
+
           <modal-configure-connection
             :connection="modalConfigureConnection"
             @ok="saveConnection"
           />
-          <emmc-redirection
+          <div
             v-if="
               systemInfoLoaded &&
               virtualMediaServiceEnabledAccess &&
-              !isMultiHostSupportEnabled
+              availableLocalMedia.length
             "
+            :show-help="showHelp"
             :virtual-media-service-enabled-access="
               virtualMediaServiceEnabledAccess
             "
-          />
+            class="virtualmedia-section-card"
+            data-test-id="virtualmedia-tabs-localMedia"
+          >
+            <div class="virtualmedia-section-card-header">
+              <div
+                class="virtualmedia-section-card-header-title local-media-tabs"
+              >
+                <button
+                  v-for="medium in availableLocalMedia"
+                  :key="medium"
+                  type="button"
+                  class="local-media-tab"
+                  :class="{ active: selectedLocalMedia === medium }"
+                  :aria-pressed="selectedLocalMedia === medium"
+                  :data-test-id="`virtualmedia-button-tab-${medium}`"
+                  @click="selectedLocalMedia = medium"
+                >
+                  <icon-chip class="tab-icon" />
+                  <span class="tab-label">
+                    {{
+                      $t(
+                        medium === 'emmc'
+                          ? 'pageVirtualMedia.eMMC.title'
+                          : 'pageVirtualMedia.SD.title',
+                      )
+                    }}
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div>
+              <emmc-redirection
+                v-if="selectedLocalMedia === 'emmc'"
+                :show-header="false"
+                :show-help="showHelp"
+                :virtual-media-service-enabled-access="
+                  virtualMediaServiceEnabledAccess
+                "
+              />
+              <sd-redirection
+                v-else-if="selectedLocalMedia === 'sd'"
+                :show-header="false"
+                :show-help="showHelp"
+                :virtual-media-service-enabled-access="
+                  virtualMediaServiceEnabledAccess
+                "
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -205,19 +468,24 @@
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
-import LicenseExpiryAlert from '@/components/Global/LicenseExpiryAlert';
-import PageSection from '@/components/Global/PageSection';
+// import PageTitle from '@/components/Global/PageTitle';
+// import PageSection from '@/components/Global/PageSection';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
+import LicenseExpiryAlert from '@/components/Global/LicenseExpiryAlert';
 import ModalConfigureConnection from './ModalConfigureConnection';
 import NbdServer from '@/utilities/NBDServer';
-import FormFile from '@/components/Global/FormFile';
+// import FormFile from '@/components/Global/FormFile';
 import { mapState, mapMutations } from 'vuex';
 import IconStop from '@carbon/icons-vue/es/stop/20';
 import IconStart from '@carbon/icons-vue/es/run/20';
 import IconConnection from '@carbon/icons-vue/es/connection--send/20';
+import IconUpload from '@carbon/icons-vue/es/upload/20';
+import IconDocument from '@carbon/icons-vue/es/document/20';
+import IconClose from '@carbon/icons-vue/es/close/20';
+import IconChip from '@carbon/icons-vue/es/chip/20';
 import EmmcRedirection from './EmmcRedirection.vue';
+import SDRedirection from './SDRedirection.vue';
 
 //license checking
 import LicensecheckMixin from '@/components/Mixins/LicensecheckMixin';
@@ -228,19 +496,27 @@ import RuntimeConfig from '@/utilities/RuntimeConfig';
 export default {
   name: 'VirtualMedia',
   components: {
-    PageTitle,
     LicenseExpiryAlert,
-    PageSection,
+    // PageTitle,
+    // PageSection,
     ModalConfigureConnection,
-    FormFile,
+    // FormFile,
     IconStop,
     IconStart,
     IconConnection,
+    IconUpload,
+    IconDocument,
+    IconClose,
+    IconChip,
     EmmcRedirection,
+    'sd-redirection': SDRedirection,
   },
   mixins: [BVToastMixin, LoadingBarMixin, LicensecheckMixin],
   data() {
     return {
+      availableLocalMedia: [],
+      selectedLocalMedia: null,
+      showHelp: false,
       isButtonDisabled: false,
       modalConfigureConnection: null,
       loadImageFromExternalServer:
@@ -309,6 +585,13 @@ export default {
       this.systemInfoLoaded = true;
       this.resetSlotArray();
       this.getVirtualMedia();
+      if (
+        !this.isMultiHostSupportEnabled &&
+        this.virtualMediaServiceEnabledAccess &&
+        this.virtualMediaAccess
+      ) {
+        this.getAvailableLocalMedia();
+      }
       this.$root.$on('stop-vmedia', () => {
         this.proxyDevices.forEach((dev) => this.stopVM(dev));
       });
@@ -320,6 +603,18 @@ export default {
       'setSlot1File',
       'resetSlotArray',
     ]),
+    async getAvailableLocalMedia() {
+      this.availableLocalMedia = [];
+      this.selectedLocalMedia = null;
+      try {
+        this.availableLocalMedia = await this.$store.dispatch(
+          'virtualMedia/getAvailableLocalMedia',
+        );
+        this.selectedLocalMedia = this.availableLocalMedia[0] || null;
+      } catch ({ message }) {
+        this.errorToast(message);
+      }
+    },
     getVirtualMedia() {
       this.startLoader();
       this.$store
@@ -523,6 +818,14 @@ export default {
     concatId(val) {
       return val.split(' ').join('_').toLowerCase();
     },
+    clearFile(dev) {
+      dev.file = null;
+      if (dev.id === 'Slot_0') {
+        this.setSlot0File(null);
+      } else if (dev.id === 'Slot_1') {
+        this.setSlot1File(null);
+      }
+    },
     handleActionClick(action, param) {
       this.disableButtonsforTime(5000);
       action(param);
@@ -569,11 +872,19 @@ export default {
         (!device.password || device.password.trim() === '');
       return needsPassword;
     },
+    isEmmcRedirected(device) {
+      return Boolean(
+        device.data &&
+          device.data.Image &&
+          device.data.Image.startsWith('/tmp/lmedia/'),
+      );
+    },
   },
 };
 </script>
 
 <style lang="scss" scoped>
+@import './VirtualMedia.scss';
 .clear-selected-file {
   display: flex;
   align-items: center;

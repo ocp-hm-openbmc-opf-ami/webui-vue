@@ -2,6 +2,7 @@
   <div class="input-password-toggle-container">
     <slot></slot>
     <b-button
+      :data-test-id="testId('inputPasswordToggle-button-toggleVisibility')"
       :title="togglePasswordLabel"
       variant="link"
       class="input-action-btn btn-icon-only"
@@ -18,10 +19,12 @@
 <script>
 import IconView from '@carbon/icons-vue/es/view/20';
 import IconViewOff from '@carbon/icons-vue/es/view--off/20';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 export default {
   name: 'InputPasswordToggle',
   components: { IconView, IconViewOff },
+  mixins: [DataTestIdMixin],
   props: {
     isloginpage: {
       type: Boolean,

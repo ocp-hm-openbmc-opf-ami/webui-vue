@@ -3,24 +3,34 @@
     id="modal-sensor-threshold"
     ref="modal"
     :title="$t('pageSensors.sensorThreshold.modal.sensorThresholds')"
+    data-test-id="modalSensorThreshold-modal-sensorThreshold"
     @hidden="resetForm"
     @show="initModal"
   >
-    <b-form id="form-addSensorThreshold" @submit.prevent="handleSubmit">
+    <b-form
+      id="form-addSensorThreshold"
+      data-test-id="modalSensorThreshold-form-sensorThreshold"
+      @submit.prevent="handleSubmit"
+    >
       <b-row>
         <b-col v-if="form.upperFatal != undefined" sm="6">
           <b-form-group
             :label="$t('pageSensors.sensorThreshold.modal.upperFatal')"
             label-for="upperFatal"
+            data-test-id="modalSensorThreshold-label-upperFatal"
           >
             <b-form-input
               id="upperFatal"
               v-model="form.upperFatal"
+              data-test-id="modalSensorThreshold-input-upperFatal"
               type="text"
               :state="getValidationState($v.form.upperFatal)"
               @input="$v.form.upperFatal.$touch()"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalSensorThreshold-text-upperFatalError"
+            >
               <template v-if="!$v.form.upperFatal.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -38,15 +48,20 @@
           <b-form-group
             :label="$t('pageSensors.sensorThreshold.modal.upperCritical')"
             label-for="upperCritical"
+            data-test-id="modalSensorThreshold-label-upperCritical"
           >
             <b-form-input
               id="upperCritical"
               v-model="form.upperCritical"
+              data-test-id="modalSensorThreshold-input-upperCritical"
               type="text"
               :state="getValidationState($v.form.upperCritical)"
               @input="$v.form.upperCritical.$touch()"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalSensorThreshold-text-upperCriticalError"
+            >
               <template v-if="!$v.form.upperCritical.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -67,15 +82,20 @@
           <b-form-group
             :label="$t('pageSensors.sensorThreshold.modal.upperCaution')"
             label-for="upperCaution"
+            data-test-id="modalSensorThreshold-label-upperCaution"
           >
             <b-form-input
               id="upperCaution"
               v-model="form.upperCaution"
+              data-test-id="modalSensorThreshold-input-upperCaution"
               type="text"
               :state="getValidationState($v.form.upperCaution)"
               @input="$v.form.upperCaution.$touch()"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalSensorThreshold-text-upperCautionError"
+            >
               <template v-if="!$v.form.upperCaution.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -93,16 +113,21 @@
           <b-form-group
             :label="$t('pageSensors.sensorThreshold.modal.lowerCaution')"
             label-for="lowerCaution"
+            data-test-id="modalSensorThreshold-label-lowerCaution"
           >
             <b-form-input
               id="lowerCaution"
               v-model="form.lowerCaution"
+              data-test-id="modalSensorThreshold-input-lowerCaution"
               type="text"
               :state="getValidationState($v.form.lowerCaution)"
               :disabled="form.protocol == 'ALL'"
               @input="$v.form.lowerCaution.$touch()"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalSensorThreshold-text-lowerCautionError"
+            >
               <template v-if="!$v.form.lowerCaution.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -122,15 +147,20 @@
           <b-form-group
             :label="$t('pageSensors.sensorThreshold.modal.lowerCritical')"
             label-for="lowerCritical"
+            data-test-id="modalSensorThreshold-label-lowerCritical"
           >
             <b-form-input
               id="lowerCritical"
               v-model="form.lowerCritical"
+              data-test-id="modalSensorThreshold-input-lowerCritical"
               type="text"
               :state="getValidationState($v.form.lowerCritical)"
               @input="$v.form.lowerCritical.$touch()"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalSensorThreshold-text-lowerCriticalError"
+            >
               <template v-if="!$v.form.lowerCritical.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -149,15 +179,20 @@
           <b-form-group
             :label="$t('pageSensors.sensorThreshold.modal.lowerFatal')"
             label-for="lowerFatal"
+            data-test-id="modalSensorThreshold-label-lowerFatal"
           >
             <b-form-input
               id="lowerFatal"
               v-model="form.lowerFatal"
+              data-test-id="modalSensorThreshold-input-lowerFatal"
               type="text"
               :state="getValidationState($v.form.lowerFatal)"
               @input="$v.form.lowerFatal.$touch()"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalSensorThreshold-text-lowerFatalError"
+            >
               <template v-if="!$v.form.lowerFatal.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -174,11 +209,16 @@
       </b-row>
     </b-form>
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
+      <b-button
+        data-test-id="modalSensorThreshold-button-cancel"
+        variant="secondary"
+        @click="cancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
       <b-button
+        data-test-id="modalSensorThreshold-button-submit"
         form="form-ipv6"
         type="submit"
         variant="primary"

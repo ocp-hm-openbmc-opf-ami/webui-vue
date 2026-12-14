@@ -1,7 +1,9 @@
 <template>
-  <b-container fluid="xl">
+  <b-container fluid="xl" data-test-id="sbmrLogs-container-page">
     <page-title />
-    <h3>{{ $t('pageSbmrLogs.bootProgressCodeLogs') }}</h3>
+    <h3 data-test-id="sbmrLogs-title-bootProgressCodeLogs">
+      {{ $t('pageSbmrLogs.bootProgressCodeLogs') }}
+    </h3>
     <b-row class="align-items-start">
       <b-col sm="8" xl="6" class="d-sm-flex align-items-end mb-4">
         <search
@@ -50,6 +52,7 @@
       <b-col>
         <table-toolbar
           ref="toolbar"
+          data-test-id="sbmrLogs-container-selectedActions"
           :selected-items-count="selectedRows.length"
           @clear-selected="clearSelectedRows($refs.table)"
         >
@@ -77,7 +80,7 @@
           :items="searchableDisplayLogs"
           :empty-text="$t('global.table.emptyMessage')"
           :empty-filtered-text="$t('global.table.emptySearchMessage')"
-          :per-page="perPage"
+          :per-page="getPaginationPerPage(filteredRows)"
           :current-page="currentPage"
           :filter="searchFilter"
           :filter-function="customTableFilter"
@@ -108,9 +111,13 @@
             </b-form-checkbox>
           </template>
           <!-- Date column -->
-          <template #cell(date)="{ value }">
-            <p class="mb-0">{{ value | formatDate }}</p>
-            <p class="mb-0">{{ value | formatTime }}</p>
+          <template #cell(date)="{ value, index }">
+            <p class="mb-0" :data-test-id="`sbmrLogs-text-date-${index}`">
+              {{ value | formatDate }}
+            </p>
+            <p class="mb-0" :data-test-id="`sbmrLogs-text-time-${index}`">
+              {{ value | formatTime }}
+            </p>
           </template>
 
           <!-- Actions column -->
@@ -127,10 +134,17 @@
               :download-location="row.item.uri"
               :download-in-new-tab="true"
               :show-button="false"
+              :data-test-id="`sbmrLogs-button-${action.value}Row-${row.index}`"
             >
               <template #icon>
-                <icon-export v-if="action.value === 'export'" />
-                <icon-download v-if="action.value === 'download'" />
+                <icon-export
+                  v-if="action.value === 'export'"
+                  :data-test-id="`sbmrLogs-icon-export-${row.index}`"
+                />
+                <icon-download
+                  v-if="action.value === 'download'"
+                  :data-test-id="`sbmrLogs-icon-download-${row.index}`"
+                />
               </template>
             </table-row-action>
           </template>
@@ -142,6 +156,7 @@
     <b-row>
       <b-col sm="6">
         <b-form-group
+          data-test-id="sbmrLogs-label-itemsPerPage"
           class="table-pagination-select"
           :label="$t('global.table.itemsPerPage')"
           label-for="pagination-items-per-page"
@@ -160,11 +175,32 @@
           data-test-id="sbmrLogs-pagination"
           first-number
           last-number
-          :per-page="perPage"
+          :per-page="getPaginationPerPage(filteredRows)"
           :total-rows="getTotalRowCount(filteredRows)"
           aria-controls="table-post-code-logs"
           :limit="limit"
-        />
+        >
+          <template #first-text>
+            <span data-test-id="sbmrLogs-pagination-firstPage">&laquo;</span>
+          </template>
+          <template #prev-text>
+            <span data-test-id="sbmrLogs-pagination-prevPage">&lsaquo;</span>
+          </template>
+          <template #page="{ page }">
+            <span :data-test-id="`sbmrLogs-pagination-page-${page}`">{{
+              page
+            }}</span>
+          </template>
+          <template #ellipsis-text>
+            <span data-test-id="sbmrLogs-pagination-ellipsis">&hellip;</span>
+          </template>
+          <template #next-text>
+            <span data-test-id="sbmrLogs-pagination-nextPage">&rsaquo;</span>
+          </template>
+          <template #last-text>
+            <span data-test-id="sbmrLogs-pagination-lastPage">&raquo;</span>
+          </template>
+        </b-pagination>
       </b-col>
     </b-row>
   </b-container>
@@ -364,6 +400,9 @@ export default {
     });
   },
   methods: {
+    getTotalRowCount(filteredRows) {
+      return filteredRows || 0;
+    },
     deleteAllLogs() {
       this.$bvModal
         .msgBoxConfirm(this.$t('pageEventLogs.modal.deleteAllMessage'), {

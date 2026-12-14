@@ -1,0 +1,599 @@
+// Import OBMC custom styles
+@import '@/assets/styles/_obmc-custom.scss';
+
+$header-gradient: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+$card-header-gradient: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+
+// vlan Header Styling (matching POST Code Logs)
+.vlan-header {
+  background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  .vlan-header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+
+    .vlan-header-left {
+      flex: 1;
+    }
+
+    .vlan-header-right {
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      color: #fff !important;
+      line-height: 1.2 !important;
+    }
+
+    .vlan-header-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .header-description {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+      margin-bottom: 0;
+    }
+
+    .help-toggle-icon {
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: color 0.3s ease;
+
+      &:hover {
+        color: #ffd700;
+      }
+    }
+  }
+}
+// Stats Cards (matching POST Code Logs pattern)
+.vlan-stats-cards {
+  display: flex !important;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: nowrap !important;
+  flex-shrink: 0;
+  justify-content: center;
+  min-width: 0;
+  overflow-x: auto;
+  flex-direction: row !important;
+}
+
+// LDAP Status Cards (matching POST Code Logs stat-card-mini)
+.ldap-status-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 55px;
+  background: #f4f6ff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px 0 rgba(60, 60, 60, 0.08);
+  border: none;
+  padding: 8px 6px;
+  transition: box-shadow 0.18s;
+  text-align: center;
+  position: relative;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .ldap-status-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ldap-status-desc {
+    font-size: 0.8125rem;
+    color: #1e293b;
+    line-height: 1.3;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0 0 2px 0;
+    order: 1;
+  }
+
+  .ldap-status-title {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #64748b;
+    line-height: 1.2;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    order: 2;
+  }
+
+  // Status-specific styles matching POST Code Logs
+  &.enabled {
+    background: #f1e9f1; // Unique bright mint background (not matching existing colors)
+    .ldap-status-desc, 
+    .ldap-status-title {
+      color: #9b0fa2; // Unique bright mint-green color (not matching existing colors)
+    }
+  }
+
+  &.unsecured {
+    background: #fffbe6; // New soft yellow background (not used elsewhere)
+    .ldap-status-desc,
+    .ldap-status-title {
+      color: #b26a00; // New amber text color (not used elsewhere)
+    }
+  }
+
+  &.missing {
+    background: #e6faff; // New pale cyan background (not used elsewhere)
+    .ldap-status-desc,
+    .ldap-status-title {
+      color: #00848a; // New teal text color (not used elsewhere)
+    }
+  }
+}
+
+
+// Help Info Section (matching ..vue)
+.vlan-help-info {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border: 1px solid #90caf9;
+  border-radius: 8px;
+  padding: 1rem 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+
+  .help-info-content {
+    display: flex;
+    align-items: center;
+    color: #1565c0;
+    font-weight: 500;
+
+    .help-info-icon {
+      font-size: 1.1rem;
+      margin-right: 0.75rem;
+      color: #1976d2;
+    }
+  }
+}
+
+// vlan-style Tab Styling 
+.vlan-tabs-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 0.4rem;
+  border-radius: 2rem !important;
+  padding: 0rem;
+
+  .card-body {
+    flex: 1 1 auto;
+    padding: 3px 3px !important;
+  }
+}
+
+.vlan-tabs-group {
+  display: flex;
+  gap: 0.5rem;
+  background: transparent;
+}
+
+.vlan-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 2rem;
+  border: 1.5px solid #416f89;
+  background: #fff;
+  color: #416f89;
+  font-weight: 600;
+  font-size: 1.08rem;
+  padding: 0.07rem 1.02rem;
+  margin-right: 0.2rem;
+  box-shadow: 0 1px 4px rgba(44, 62, 80, 0.07);
+  transition: 
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+  outline: none;
+  cursor: pointer;
+
+  &.active {
+    background: #416f89;
+    color: #fff;
+    border-color: #416f89;
+    box-shadow: 0 4px 12px rgba(65, 111, 137, 0.3);
+    font-weight: 700;
+    z-index: 2;
+  }
+
+  &:hover:not(.active) {
+    background: rgba(65, 111, 137, 0.05);
+    box-shadow: 0 2px 8px rgba(44, 62, 80, 0.12);
+  }
+
+  .vlan-tab-label {
+    font-weight: inherit;
+    font-size: 1.08rem;
+  }
+}
+.field-label {
+    color: #416f89 !important;
+    font-weight: 600 !important;
+
+    .b-icon-question-circle {
+      color: #2d5c88;
+    }
+}
+// vlan Card Styling (exactly matching ..vue)
+.vlan-card {
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.3s ease;
+  margin-bottom: 1.5rem;
+
+  &:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .card-body {
+    padding: 0 !important;
+  }
+
+  .vlan-card-header {
+    background: $card-header-gradient;
+    color: #fff;
+    padding: 0.5rem 0.75rem;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+
+    .vlan-card-title {
+      font-weight: 600;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      margin-bottom: 0;
+      color: white;
+
+      svg {
+        font-size: 1.2rem;
+        margin-right: 0.75rem;
+      }
+    }
+  }
+
+  .vlan-card-content {
+    padding: 0.5rem;
+    background-color: white;
+    border-radius: 0 0 16px 16px;
+
+    &.p-0 {
+      padding: 0 !important;
+    }
+  }
+}
+
+
+
+.help-icon {
+  color: #6c757d;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  font-size: 0.9rem;
+  
+  &:hover {
+    color: #495057;
+  }
+  
+  &.icon-color {
+    color: #416f89;
+  }
+}
+
+// Enhanced form inputs
+.form-control {
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+
+  &:focus {
+    border-color: #416f89;
+    box-shadow: 0 0 0 0.2rem rgba(65, 111, 137, 0.15);
+  }
+
+  &.is-invalid {
+    border-color: #dc3545;
+  }
+
+  &.is-valid {
+    border-color: #28a745;
+  }
+  
+  &::placeholder {
+    color: #adb5bd;
+    font-style: italic;
+  }
+}
+
+// Form layout improvements
+.d-flex.gap-4 {
+  gap: 2rem !important;
+  
+  .flex-fill {
+    min-width: 0;
+  }
+  
+  .flex-shrink-0 {
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 0.25rem;
+  }
+}
+
+.add-vlan-btn {
+  background: linear-gradient(135deg, #416f89 0%, #365a73 100%);
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 2rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(65, 111, 137, 0.3);
+    background: linear-gradient(135deg, #365a73 0%, #2d4a5f 100%);
+  }
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  svg {
+    font-size: 1rem;
+  }
+}
+
+// Empty state styling
+.empty-icon {
+  opacity: 0.5;
+}
+
+// VLAN Table Styling - Clean and minimal like reference UI
+.vlan-data-table {
+  margin: 0;
+  border: none;
+  background: white;
+  
+  thead th {
+    background-color: #f8f9fa;
+    border: none;
+    border-bottom: 1px solid #e9ecef;
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.875rem;
+    padding: 1rem 1.25rem;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  tbody {
+    tr {
+      border: none;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background-color: #f8f9fa;
+      }
+
+      &:nth-child(even) {
+        background-color: #fafbfc;
+      }
+
+      &:last-child td {
+        border-bottom: none;
+      }
+
+      td {
+        padding: 1rem 1.25rem;
+        border: none;
+        border-bottom: 1px solid #f1f3f5;
+        vertical-align: middle;
+        font-size: 0.875rem;
+        color: #495057;
+        
+        // Clean status display
+        .status-indicator {
+          display: inline-flex;
+          align-items: center;
+          font-weight: 500;
+          
+          &.enabled {
+            color: #28a745;
+          }
+          
+          &.disabled {
+            color: #6c757d;
+          }
+        }
+      }
+    }
+  }
+
+  // Clean table styling
+  &.table {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: none;
+  }
+}
+
+// Responsive Design
+@media (max-width: 1200px) {
+  .vlan-header-content {
+    .d-flex {
+      display: flex;
+      flex-direction: row !important;
+      gap: 1rem;
+      align-items: center !important;
+    }
+
+    .vlan-header-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vlan-header-right {
+      flex-shrink: 0;
+    }
+
+    .vlan-stats-cards {
+      justify-content: center;
+      flex-wrap: nowrap !important;
+      flex-direction: row !important;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 0 0.5rem;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .vlan-header {
+    margin: 1rem 0;
+    padding: 1rem;
+
+    .vlan-header-content {
+      h1 {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        color: #fff !important;
+        line-height: 1.2 !important;
+      }
+
+      .header-description {
+        font-size: 1rem !important;
+        font-weight: 400 !important;
+        opacity: 0.95 !important;
+        color: #eaf2fa !important;
+        margin-left: 0 !important;
+        line-height: 1.4 !important;
+      }
+    }
+  }
+
+  .vlan-header-title {
+    font-size: 1.2rem;
+  }
+
+  .vlan-stats-cards {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 4px;
+    justify-content: center;
+    overflow-x: auto;
+    padding: 0 0.5rem;
+  }
+
+  .ldap-status-card {
+    width: 60px;
+    height: 50px;
+    padding: 6px 4px;
+    
+    .ldap-status-desc {
+      font-size: 0.75rem;
+    }
+    
+    .ldap-status-title {
+      font-size: 0.625rem;
+    }
+  }
+
+  .vlan-tabs-group {
+    flex-wrap: wrap;
+  }
+
+  .vlan-tab-btn {
+    font-size: 0.95rem;
+    padding: 0.5rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .vlan-header .vlan-header-content {
+    h1 {
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      color: #fff !important;
+      line-height: 1.2 !important;
+    }
+
+    .header-description {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+    }
+  }
+
+  .vlan-header-title {
+    font-size: 1.2rem;
+  }
+
+  .vlan-tab-btn {
+    font-size: 0.9rem;
+    padding: 0.4rem 0.8rem;
+  }
+
+  .vlan-stats-cards {
+    gap: 3px;
+    padding: 0 0.25rem;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .ldap-status-card {
+    width: 55px;
+    height: 45px;
+    padding: 4px 3px;
+    
+    .ldap-status-desc {
+      font-size: 0.7rem;
+    }
+    
+    .ldap-status-title {
+      font-size: 0.6rem;
+    }
+  }
+}

@@ -1,53 +1,75 @@
 <template>
-  <b-container fluid="xl">
-    <page-title />
-    <b-row class="align-items-end">
-      <b-col xl="8">
-        <div class="text-right mb10">
-          <b-button
-            variant="primary"
-            class="mr10"
-            :disabled="items.length <= 0 || isButtonDisable"
-            @click="initAddUserAlertCountLicenseModal()"
+  <b-container fluid="xl" data-test-id="license-container-page">
+    <div class="license-header" data-test-id="license-section-header">
+      <div class="license-header-content">
+        <h2 class="heading" data-test-id="license-header-title">
+          {{ $t('appPageTitle.License') }}
+        </h2>
+        <p class="header-description" data-test-id="license-text-description">
+          {{ $t('license.description') }}
+        </p>
+      </div>
+    </div>
+    <div class="license-section" data-test-id="license-section-manageLicense">
+      <div class="license-card" data-test-id="license-card-manageLicense">
+        <div class="license-card-header">
+          <h2
+            class="license-card-title"
+            data-test-id="license-title-manageLicense"
           >
-            <icon-event />
-            {{ $t('license.userAlertCount') }}
-          </b-button>
-          <b-button
-            variant="primary"
-            :disabled="isButtonDisable"
-            @click="initAddLicenseModal()"
-          >
-            <icon-add />
-            {{ $t('license.add_license_key') }}
-          </b-button>
-        </div>
-      </b-col>
-    </b-row>
-    <b-row>
-      <b-col xl="8">
-        <b-table
-          responsive="md"
-          hover
-          :fields="fields"
-          :items="items"
-          :empty-text="$t('global.table.emptyMessage')"
-          show-empty
-        >
-          <template #cell(actions)="{ item }">
-            <table-row-action
-              v-for="(action, actionIndex) in item.actions"
-              :key="actionIndex"
-              :value="action.value"
-              :title="action.title"
-              :enabled="action.enabled"
-              @click-table-action="onTableRowAction(item)"
+            <icon-license class="mr-2" />
+            Manage License information
+          </h2>
+          <div class="license-actions">
+            <b-button
+              data-test-id="license-button-initAddUserAlertCountLicenseModal"
+              variant="primary"
+              class="license-btn"
+              :disabled="items.length <= 0 || isButtonDisable"
+              @click="initAddUserAlertCountLicenseModal()"
             >
-            </table-row-action>
-          </template>
-        </b-table>
-      </b-col>
-    </b-row>
+              <icon-event />
+              {{ $t('license.userAlertCount') }}
+            </b-button>
+            <b-button
+              data-test-id="license-button-initAddLicenseModal"
+              variant="primary"
+              class="license-btn"
+              :disabled="isButtonDisable"
+              @click="initAddLicenseModal()"
+            >
+              <icon-add />
+              {{ $t('license.add_license_key') }}
+            </b-button>
+          </div>
+        </div>
+        <div class="license-card-content">
+          <b-table
+            responsive="md"
+            hover
+            :fields="fields"
+            :items="items"
+            :empty-text="$t('global.table.emptyMessage')"
+            show-empty
+            class="license-table"
+            data-test-id="license-table-license"
+          >
+            <template #cell(actions)="{ item, index }">
+              <table-row-action
+                v-for="(action, actionIndex) in item.actions"
+                :key="actionIndex"
+                :data-test-id="`license-button-${action.value}Row-${index}`"
+                :value="action.value"
+                :title="action.title"
+                :enabled="action.enabled"
+                @click-table-action="onTableRowAction(item)"
+              >
+              </table-row-action>
+            </template>
+          </b-table>
+        </div>
+      </div>
+    </div>
     <modal-add-license
       :modal-addlicese-success="isModalAddLicenseSuccess"
       @licenseKeyOk="onModallicenseKeyOk"
@@ -63,7 +85,6 @@
 </template>
 <script>
 import TableRowAction from '@/components/Global/TableRowAction';
-import PageTitle from '@/components/Global/PageTitle';
 
 import LoadingBarMixin, { loading } from '@/components/Mixins/LoadingBarMixin';
 import ModalAddLicense from './ModalAddLicense.vue';
@@ -72,17 +93,18 @@ import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import { mapState } from 'vuex';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
 import IconEvent from '@carbon/icons-vue/es/event--schedule/20';
+import IconLicense from '@carbon/icons-vue/es/license/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 import FeatureMixin from '@/components/Mixins/FeatureMixin';
 export default {
   components: {
     TableRowAction,
-    PageTitle,
     ModalAddLicense,
     ModalAddUserAlertCountLicense,
     IconAdd,
     IconEvent,
+    IconLicense,
   },
   mixins: [LoadingBarMixin, BVToastMixin, FeatureMixin],
   data() {
@@ -227,19 +249,4 @@ export default {
   },
 };
 </script>
-<style lang="scss" scoped>
-.mb10 {
-  margin: 0 0 10px 0;
-}
-.mr10 {
-  margin: 0 10px 0 0;
-}
-@media (max-width: 300px) {
-  .mb10 {
-    margin: 0 0 10px 0 !important;
-  }
-  .mr10 {
-    margin: 0 0 10px 0 !important;
-  }
-}
-</style>
+<style lang="scss" src="./License.scss"></style>

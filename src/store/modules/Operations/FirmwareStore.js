@@ -3,12 +3,7 @@ import i18n from '@/i18n';
 import store from '@/store/';
 import { isFeatureEnabled } from '@/components/Mixins/FeatureMixin';
 
-const isHardwareFirmwareTarget = (data) =>
-  data?.Updateable === true &&
-  data?.Status?.State === 'Enabled' &&
-  data?.RelatedItem?.some(({ '@odata.id': uri } = {}) =>
-    /^\/redfish\/v1\/(Chassis|Managers|Systems)(\/|$)/.test(uri || ''),
-  );
+const isHardwareFirmwareTarget = (data) => data?.Status?.State === 'Enabled';
 
 const FirmwareStore = {
   namespaced: true,
@@ -34,6 +29,7 @@ const FirmwareStore = {
     fpgaFirmwareinfo: [],
     bmcRecoveryEnabled: false,
     inventryFirmwareData: [],
+    firmwareInventory: [],
   },
   getters: {
     isTftpUploadAvailable: (state) => state.tftpAvailable,
@@ -74,6 +70,7 @@ const FirmwareStore = {
     getFpgaFirmwareinfo: (state) => state.fpgaFirmwareinfo,
     getBmcRecoveryEnabledStatus: (state) => state.bmcRecoveryEnabled,
     getInventryFirmwareData: (state) => state.inventryFirmwareData,
+    firmwareInventory: (state) => state.firmwareInventory,
   },
   mutations: {
     setActiveBmcFirmwareId: (state, id) => (state.bmcActiveFirmwareId = id),
@@ -111,6 +108,8 @@ const FirmwareStore = {
       (state.bmcRecoveryEnabled = bmcRecoveryEnabled),
     setInventryFirmwareData: (state, inventryFirmwareData) =>
       (state.inventryFirmwareData = inventryFirmwareData),
+    setFirmwareInventory: (state, firmwareInventory) =>
+      (state.firmwareInventory = firmwareInventory),
   },
   actions: {
     async getFirmwareInformation({ dispatch }) {
@@ -169,6 +168,7 @@ const FirmwareStore = {
           const fpgaFirmware = [];
           const gpgpuFirmware = [];
           const firmwareInventoryValues = [];
+          const firmwareInventory = [];
           response.forEach(({ data }) => {
             if (isHardwareFirmwareTarget(data)) {
               firmwareInventoryValues.push(
@@ -185,6 +185,11 @@ const FirmwareStore = {
               location: data?.['@odata.id'],
               status: data?.Status?.Health,
             };
+            firmwareInventory.push({
+              ...item,
+              status: data?.Status?.HealthRollup || data?.Status?.Health,
+              updateable: data?.Updateable,
+            });
             // Check if bmc_active is available
             var fwDeviceName = data?.['@odata.id']?.split('/')?.pop();
             if (
@@ -224,6 +229,7 @@ const FirmwareStore = {
             }
           });
           commit('setGpuFirmwareinfo', gpgpuFirmware);
+          commit('setFirmwareInventory', firmwareInventory);
           commit('setFPGAFirmwareinfo', fpgaFirmware);
           commit('setBmcFirmware', bmcFirmware);
           commit('setHostFirmware', hostFirmware);
@@ -231,6 +237,40 @@ const FirmwareStore = {
         .catch((error) => {
           console.log(error);
         });
+    },
+    async getBmcFirmwareInventory({ commit, dispatch }) {
+      if (isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')) {
+        return dispatch('getFirmwareInventory');
+      }
+      const members = await api
+        .get('/redfish/v1/UpdateService/FirmwareInventory')
+        .then(({ data: { Members = [] } = {} }) => Members)
+        .catch((error) => console.log(error));
+      if (!members) return;
+      const bmcMembers = members.filter((item) =>
+        item['@odata.id']?.split('/')?.pop()?.startsWith('bmc'),
+      );
+      if (!bmcMembers.length) return dispatch('getFirmwareInventory');
+      return api
+        .all(bmcMembers.map((item) => api.get(item['@odata.id'])))
+        .then((responses) => {
+          const bmcFirmware = responses
+            .map(({ data }) => data)
+            .filter((data) => {
+              const type = data?.RelatedItem?.[0]?.['@odata.id']
+                ?.split('/')
+                ?.pop();
+              return type === 'bmc' || type === 'ps-scm';
+            })
+            .map((data) => ({
+              version: data?.Version,
+              id: data?.Id,
+              location: data?.['@odata.id'],
+              status: data?.Status?.Health,
+            }));
+          commit('setBmcFirmware', bmcFirmware);
+        })
+        .catch((error) => console.log(error));
     },
     async getUpdateServiceSettings({ commit }) {
       return await api
@@ -280,8 +320,12 @@ const FirmwareStore = {
         .catch((error) => console.log(error));
     },
     async uploadFirmware({ state, commit }, { image, multiPartValue }) {
+      const updateUri = multiPartValue
+        ? '/redfish/v1/UpdateService/update-multipart'
+        : state.httpPushUri;
+
       return await api
-        .post(state.httpPushUri, image, {
+        .post(updateUri, image, {
           headers: multiPartValue
             ? { 'Content-Type': 'multipart/form-data' }
             : { 'Content-Type': 'application/octet-stream' },

@@ -1,9 +1,9 @@
 <template>
-  <div class="mt-2">
-    <p v-if="!filterActive">
+  <div>
+    <p v-if="!filterActive" :data-test-id="testId('tableCellCount-text-items')">
       {{ $t('global.table.items', { count: totalNumberOfCells }) }}
     </p>
-    <p v-else>
+    <p v-else :data-test-id="testId('tableCellCount-text-filteredItems')">
       {{
         $t('global.table.selectedItems', {
           count: totalNumberOfCells,
@@ -15,7 +15,10 @@
 </template>
 
 <script>
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
+
 export default {
+  mixins: [DataTestIdMixin],
   props: {
     filteredItemsCount: {
       type: Number,

@@ -1,134 +1,193 @@
 <template>
-  <b-container fluid="xl">
-    <page-title :description="$t('pageNcsi.pageDescription')" />
-    <div class="form-background p-3">
-      <b-row>
-        <b-col class="col-sm-2 p-2">
-          <dl>
-            <dt>{{ $t('pageNcsi.ncsiInterfaceOptions') }}</dt>
-          </dl>
-        </b-col>
-        <b-col lg="3">
-          <b-form-select
-            id="ncsi-interface"
-            v-model="ncsiInterfaceId"
-            :options="ncsiInterfaceOptions"
-            data-test-id="ncsi-interface-select"
-            :state="getValidationState($v.ncsiInterfaceId)"
-            @change="changeInterfaceId"
+  <b-container fluid="xl" data-test-id="ncsi-container-page">
+    <div class="main-container">
+      <!-- Main Header -->
+      <div class="main-header" data-test-id="ncsi-section-header">
+        <div class="header-content">
+          <div class="header-title-block">
+            <h1 data-test-id="ncsi-header-title">
+              {{ $t('appPageTitle.ncsi') }}
+            </h1>
+            <div class="header-subtitle" data-test-id="ncsi-text-description">
+              {{ $t('pageNcsi.pageDescription') }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Section -->
+    <div class="ncsi-section" data-test-id="ncsi-section-ncsiConfiguration">
+      <div class="ncsi-card" data-test-id="ncsi-card-ncsiConfiguration">
+        <div class="ncsi-card-header">
+          <h2
+            class="ncsi-card-title"
+            data-test-id="ncsi-title-ncsiConfiguration"
           >
-            <template #first>
-              <b-form-select-option :value="null" disabled>
-                {{ $t('global.form.selectAnOption') }}
-              </b-form-select-option>
-            </template>
-          </b-form-select>
-          <b-form-invalid-feedback role="alert">
-            <template v-if="!$v.ncsiInterfaceId.required">
-              {{ $t('global.form.fieldRequired') }}
-            </template>
-          </b-form-invalid-feedback>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col class="col-sm-2 p-2">
-          <dl>
-            <dt>{{ $t('pageNcsi.ncsiMode') }}</dt>
-          </dl>
-        </b-col>
-        <b-col lg="6">
-          <b-form-radio-group v-model="selectedMode">
-            <b-form-radio
-              v-model="form.enableConfiguration"
-              value="Auto"
-              data-test-id="ncsi-autoFailOverMode"
-              class="mr-2"
-            >
-              {{ $t('pageNcsi.autoFailOverMode') }}
-            </b-form-radio>
-            <b-form-radio
-              v-model="form.enableConfiguration"
-              value="Manual"
-              data-test-id="ncsi-manualSwitchMode"
-            >
-              {{ $t('pageNcsi.manualSwitchMode') }}
-            </b-form-radio>
-          </b-form-radio-group>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col class="col-sm-2 p-2">
-          <dl>
-            <dt>{{ $t('pageNcsi.packageId') }}</dt>
-          </dl>
-        </b-col>
-        <b-col lg="3">
-          <b-form-select
-            id="ncsi-interface"
-            v-model="ncsiPackageId"
-            :disabled="selectedMode === 'Auto'"
-            :options="packageIdOptions"
-            :state="getValidationState($v.ncsiPackageId)"
-            @input="$v.ncsiPackageId.$touch()"
+            <icon-network />
+            {{ $t('pageNcsi.ncsiConfiguration') }}
+          </h2>
+        </div>
+
+        <div class="ncsi-card-content">
+          <b-row class="ncsi-form-row">
+            <b-col class="ncsi-form-label" sm="12" md="3" lg="2">
+              <dl>
+                <dt data-test-id="ncsi-label-ncsiInterfaceOptions">
+                  {{ $t('pageNcsi.ncsiInterfaceOptions') }}
+                </dt>
+              </dl>
+            </b-col>
+            <b-col sm="12" md="6" lg="3">
+              <b-form-select
+                id="ncsi-interface"
+                v-model="ncsiInterfaceId"
+                :options="ncsiInterfaceOptions"
+                data-test-id="ncsi-interface-select"
+                :state="getValidationState($v.ncsiInterfaceId)"
+                @change="changeInterfaceId"
+              >
+                <template #first>
+                  <b-form-select-option
+                    :value="null"
+                    disabled
+                    data-test-id="ncsi-dropdownItem-ncsiInterfacePlaceholder"
+                  >
+                    {{ $t('global.form.selectAnOption') }}
+                  </b-form-select-option>
+                </template>
+              </b-form-select>
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="ncsi-alert-ncsiInterfaceRequired"
+              >
+                <template v-if="!$v.ncsiInterfaceId.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-col>
+          </b-row>
+          <b-row class="ncsi-form-row">
+            <b-col class="ncsi-form-label" sm="12" md="3" lg="2">
+              <dl>
+                <dt data-test-id="ncsi-label-ncsiMode">
+                  {{ $t('pageNcsi.ncsiMode') }}
+                </dt>
+              </dl>
+            </b-col>
+            <b-col sm="12" md="9" lg="6">
+              <b-form-radio-group
+                v-model="selectedMode"
+                data-test-id="ncsi-radio-ncsiMode"
+              >
+                <b-form-radio
+                  v-model="form.enableConfiguration"
+                  value="Auto"
+                  data-test-id="ncsi-autoFailOverMode"
+                  class="mr-2"
+                >
+                  {{ $t('pageNcsi.autoFailOverMode') }}
+                </b-form-radio>
+                <b-form-radio
+                  v-model="form.enableConfiguration"
+                  value="Manual"
+                  data-test-id="ncsi-manualSwitchMode"
+                >
+                  {{ $t('pageNcsi.manualSwitchMode') }}
+                </b-form-radio>
+              </b-form-radio-group>
+            </b-col>
+          </b-row>
+          <b-row class="ncsi-form-row">
+            <b-col class="ncsi-form-label" sm="12" md="3" lg="2">
+              <dl>
+                <dt data-test-id="ncsi-label-packageId">
+                  {{ $t('pageNcsi.packageId') }}
+                </dt>
+              </dl>
+            </b-col>
+            <b-col sm="12" md="6" lg="3">
+              <b-form-select
+                id="ncsi-interface"
+                v-model="ncsiPackageId"
+                data-test-id="ncsi-select-ncsiInterface"
+                :disabled="selectedMode === 'Auto'"
+                :options="packageIdOptions"
+                :state="getValidationState($v.ncsiPackageId)"
+                @input="$v.ncsiPackageId.$touch()"
+              >
+              </b-form-select>
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="ncsi-alert-packageIdRequired"
+              >
+                <template v-if="!$v.ncsiPackageId.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-col>
+          </b-row>
+          <b-row class="ncsi-form-row">
+            <b-col class="ncsi-form-label" sm="12" md="3" lg="2">
+              <dl>
+                <dt data-test-id="ncsi-label-channelNumber">
+                  {{ $t('pageNcsi.channelNumber') }}
+                </dt>
+              </dl>
+            </b-col>
+            <b-col sm="12" md="6" lg="3">
+              <b-form-select
+                id="ncsi-interface"
+                v-model="ncsiChannelNumber"
+                data-test-id="ncsi-select-channelNumber"
+                :disabled="selectedMode === 'Auto'"
+                :options="channelNumberOptions"
+                :state="getValidationState($v.ncsiChannelNumber)"
+                @input="$v.ncsiChannelNumber.$touch()"
+              >
+              </b-form-select>
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="ncsi-alert-channelNumberRequired"
+              >
+                <template v-if="!$v.ncsiChannelNumber.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-col>
+          </b-row>
+        </div>
+
+        <!-- Action Section -->
+        <div class="action-buttons">
+          <b-button
+            variant="primary"
+            type="submit"
+            :disabled="isButtonDisable"
+            data-test-id="ncsi-button-savencsiMode"
+            @click="saveNcsiConfiguration"
           >
-          </b-form-select>
-          <b-form-invalid-feedback role="alert">
-            <template v-if="!$v.ncsiPackageId.required">
-              {{ $t('global.form.fieldRequired') }}
-            </template>
-          </b-form-invalid-feedback>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col class="col-sm-2 p-2">
-          <dl>
-            <dt>{{ $t('pageNcsi.channelNumber') }}</dt>
-          </dl>
-        </b-col>
-        <b-col lg="3">
-          <b-form-select
-            id="ncsi-interface"
-            v-model="ncsiChannelNumber"
-            :disabled="selectedMode === 'Auto'"
-            :options="channelNumberOptions"
-            :state="getValidationState($v.ncsiChannelNumber)"
-            @input="$v.ncsiChannelNumber.$touch()"
-          >
-          </b-form-select>
-          <b-form-invalid-feedback role="alert">
-            <template v-if="!$v.ncsiChannelNumber.required">
-              {{ $t('global.form.fieldRequired') }}
-            </template>
-          </b-form-invalid-feedback>
-        </b-col>
-      </b-row>
-      <b-button
-        class="mt-2"
-        variant="primary"
-        type="submit"
-        :disabled="isButtonDisable"
-        data-test-id="ncsi-button-savencsiMode"
-        @click="saveNcsiConfiguration"
-      >
-        <icon-save />
-        {{ $t('global.action.save') }}
-      </b-button>
+            <icon-save />
+            {{ $t('global.action.save') }}
+          </b-button>
+        </div>
+      </div>
     </div>
   </b-container>
 </template>
 <script>
-import PageTitle from '@/components/Global/PageTitle';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import { required } from 'vuelidate/lib/validators';
 import { mapState } from 'vuex';
 import IconSave from '@carbon/icons-vue/es/save/20';
+import IconNetwork from '@carbon/icons-vue/es/network--3/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 export default {
   name: 'Ncsi',
-  components: { PageTitle, IconSave },
+  components: { IconSave, IconNetwork },
   mixins: [LoadingBarMixin, BVToastMixin, VuelidateMixin],
   data() {
     return {
@@ -261,3 +320,7 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+@import './Ncsi.scss';
+</style>

@@ -2,7 +2,10 @@
   <transition name="slide">
     <div v-if="isToolbarActive" class="toolbar-container">
       <div class="toolbar-content">
-        <p class="toolbar-selected">
+        <p
+          class="toolbar-selected"
+          :data-test-id="testId('tableToolbar-text-selectedCount')"
+        >
           {{ selectedItemsCount }} {{ $t('global.action.selected') }}
         </p>
         <div class="toolbar-actions d-flex">
@@ -10,7 +13,7 @@
           <b-button
             v-for="(action, index) in actions"
             :key="index"
-            :data-test-id="`table-button-${action.value}Selected`"
+            :data-test-id="testId(`table-button-${action.value}Selected`)"
             variant="primary"
             class="d-block"
             @click="$emit('batch-action', action.value)"
@@ -18,6 +21,7 @@
             {{ action.label }}
           </b-button>
           <b-button
+            :data-test-id="testId('tableToolbar-button-emit')"
             variant="secondary"
             class="d-block"
             @click="$emit('clear-selected')"
@@ -31,8 +35,11 @@
 </template>
 
 <script>
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
+
 export default {
   name: 'TableToolbar',
+  mixins: [DataTestIdMixin],
   props: {
     selectedItemsCount: {
       type: Number,

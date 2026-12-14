@@ -1,56 +1,108 @@
 <template>
-  <div class="form-background p-3">
+  <div class="boot-settings-form" data-test-id="bootSettings-container-form">
     <b-form novalidate @submit.prevent="handleSubmit">
-      <b-form-group
-        :label="
-          $t('pageServerPowerOperations.bootSettings.bootSettingsOverride')
-        "
-        label-for="boot-option"
-        class="mb-3"
+      <!-- Boot Source Override -->
+      <div
+        class="setting-group"
+        data-test-id="bootSettings-section-bootOverride"
       >
-        <b-form-select
-          id="boot-option"
-          v-model="form.bootOption"
-          :disabled="bootSourceOptions.length === 0"
-          :options="bootSourceOptions"
-          @change="onChangeSelect"
+        <div
+          class="setting-group-header"
+          data-test-id="bootSettings-header-bootOverride"
         >
-        </b-form-select>
-      </b-form-group>
-      <b-form-checkbox
-        v-model="form.oneTimeBoot"
-        class="mb-4"
-        :disabled="form.bootOption === 'None' || isForcedOneTimeBootTarget"
-        @change="$v.form.oneTimeBoot.$touch()"
+          <icon-settings class="setting-icon" />
+          <span data-test-id="bootSettings-title-bootSettingsOverride">{{
+            $t('pageServerPowerOperations.bootSettings.bootSettingsOverride')
+          }}</span>
+        </div>
+        <div class="setting-group-body">
+          <b-form-select
+            id="boot-option"
+            v-model="form.bootOption"
+            data-test-id="bootSettings-select-bootOption"
+            :disabled="!bootSourceOptions || bootSourceOptions.length === 0"
+            :options="bootSourceOptions"
+            class="boot-select"
+            @change="onChangeSelect"
+          />
+          <div class="boot-checkbox-row mt-3">
+            <b-form-checkbox
+              v-model="form.oneTimeBoot"
+              data-test-id="bootSettings-checkbox-oneTimeBoot"
+              :disabled="isOneTimeBootDisabled"
+              class="boot-checkbox"
+              :class="{ 'is-disabled': isOneTimeBootDisabled }"
+              @change="$v.form.oneTimeBoot.$touch()"
+            >
+              <span
+                class="checkbox-label"
+                data-test-id="bootSettings-label-oneTimeBoot"
+                >{{
+                  $t('pageServerPowerOperations.bootSettings.enableOneTimeBoot')
+                }}</span
+              >
+            </b-form-checkbox>
+          </div>
+        </div>
+      </div>
+
+      <!-- TPM Required Policy -->
+      <div
+        class="setting-group"
+        data-test-id="bootSettings-section-tpmRequiredPolicy"
       >
-        {{ $t('pageServerPowerOperations.bootSettings.enableOneTimeBoot') }}
-      </b-form-checkbox>
-      <b-form-group
-        :label="$t('pageServerPowerOperations.bootSettings.tpmRequiredPolicy')"
-      >
-        <b-form-text id="tpm-required-policy-help-block">
-          {{
-            $t('pageServerPowerOperations.bootSettings.tpmRequiredPolicyHelper')
-          }}
-        </b-form-text>
-        <b-form-checkbox
-          id="tpm-required-policy"
-          v-model="form.tpmPolicyOn"
-          aria-describedby="tpm-required-policy-help-block"
-          @change="$v.form.tpmPolicyOn.$touch()"
+        <div
+          class="setting-group-header"
+          data-test-id="bootSettings-header-tpmRequiredPolicy"
         >
-          {{ $t('global.status.enabled') }}
-        </b-form-checkbox>
-      </b-form-group>
-      <b-button
-        variant="primary"
-        type="submit"
-        class="mb-3"
-        :disabled="globalPrivilege !== 'Administrator'"
-      >
-        <icon-save />
-        {{ $t('global.action.save') }}
-      </b-button>
+          <icon-security class="setting-icon" />
+          <span data-test-id="bootSettings-title-tpmRequiredPolicy">{{
+            $t('pageServerPowerOperations.bootSettings.tpmRequiredPolicy')
+          }}</span>
+        </div>
+        <div class="setting-group-body">
+          <p
+            class="setting-helper"
+            data-test-id="bootSettings-text-tpmRequiredPolicyHelper"
+          >
+            {{
+              $t(
+                'pageServerPowerOperations.bootSettings.tpmRequiredPolicyHelper',
+              )
+            }}
+          </p>
+          <div class="boot-checkbox-row">
+            <b-form-checkbox
+              id="tpm-required-policy"
+              v-model="form.tpmPolicyOn"
+              data-test-id="bootSettings-checkbox-tpmRequiredPolicy"
+              class="boot-checkbox"
+              @change="$v.form.tpmPolicyOn.$touch()"
+            >
+              <span
+                class="checkbox-label"
+                data-test-id="bootSettings-label-tpmRequiredPolicy"
+                >{{ $t('global.status.enabled') }}</span
+              >
+            </b-form-checkbox>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div class="boot-save-row">
+        <b-button
+          data-test-id="bootSettings-button-submit"
+          variant="primary"
+          type="submit"
+          size="lg"
+          class="boot-save-btn"
+          :disabled="globalPrivilege !== 'Administrator'"
+        >
+          <icon-save />
+          {{ $t('global.action.save') }}
+        </b-button>
+      </div>
     </b-form>
   </div>
 </template>
@@ -60,12 +112,14 @@ import { mapState } from 'vuex';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import IconSave from '@carbon/icons-vue/es/save/20';
+import IconSettings from '@carbon/icons-vue/es/settings/20';
+import IconSecurity from '@carbon/icons-vue/es/security/20';
 
 const forcedOneTimeBootTargets = ['BiosSetup', 'UefiBootNext', 'UefiTarget'];
 
 export default {
   name: 'BootSettings',
-  components: { IconSave },
+  components: { IconSave, IconSettings, IconSecurity },
   mixins: [BVToastMixin, LoadingBarMixin],
   data() {
     return {
@@ -86,6 +140,9 @@ export default {
     ]),
     isForcedOneTimeBootTarget() {
       return forcedOneTimeBootTargets.includes(this.form.bootOption);
+    },
+    isOneTimeBootDisabled() {
+      return this.form.bootOption === 'None' || this.isForcedOneTimeBootTarget;
     },
   },
   watch: {
@@ -147,3 +204,125 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+$primary: #416f89;
+$primary-dark: #3b5d6b;
+$text-dark: #2d3748;
+$text-muted: #718096;
+$border: #e2e8f0;
+$bg-section: #f0f4f8;
+
+.boot-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.setting-group {
+  background: $bg-section;
+  border: 1px solid $border;
+  border-radius: 8px;
+  overflow: hidden;
+
+  .setting-group-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+    border-bottom: 1px solid $border;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    .setting-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: #fff;
+    }
+  }
+
+  .setting-group-body {
+    padding: 0.75rem;
+  }
+}
+
+.boot-select {
+  width: 100%;
+  border: 1px solid $border;
+  border-radius: 6px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.9rem;
+  color: $text-dark;
+  background-color: #fff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(65, 111, 137, 0.15);
+    outline: none;
+  }
+
+  &:disabled {
+    background-color: #e9ecef;
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.boot-checkbox-row {
+  display: flex;
+  align-items: center;
+}
+
+.boot-checkbox {
+  .checkbox-label {
+    font-size: 0.9rem;
+    color: $text-dark;
+    font-weight: 500;
+  }
+
+  &.is-disabled {
+    .checkbox-label {
+      color: $text-muted;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    ::v-deep .custom-control-label {
+      cursor: not-allowed;
+    }
+  }
+}
+
+.setting-helper {
+  font-size: 0.8rem;
+  color: $text-muted;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.boot-save-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+
+  .boot-save-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    border-radius: 8px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+</style>

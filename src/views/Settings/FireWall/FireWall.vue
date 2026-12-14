@@ -1,109 +1,240 @@
 <template>
-  <b-container fluid="xl">
-    <page-title />
-    <b-row class="align-items-end">
-      <b-col xl="4">
-        <search
-          :placeholder="$t('pageFireWall.table.searchFirewallRule')"
-          data-test-id="sessions-input-searchSessions"
-          @change-search="onChangeSearchInput"
-          @clear-search="onClearSearchInput"
-        />
-      </b-col>
-      <b-col xl="2">
-        <table-cell-count
-          :filtered-items-count="filteredRows"
-          :total-number-of-cells="totalNumberCells"
-        ></table-cell-count>
-      </b-col>
-      <b-col xl="6">
-        <div class="text-right mb10">
-          <b-button
-            variant="primary"
-            class="mr10"
-            :disabled="
-              activeTabValue === 'Ipv4'
-                ? itemsIpv4.length <= 1
-                : itemsIpv6.length <= 1
-            "
-            data-test-id="firewall-input-reorderRules"
-            @click="initReorderRules()"
-          >
-            <icon-save />
-            {{ $t('pageFireWall.firewallSettings.reorderRules') }}
-          </b-button>
-          <b-button
-            variant="primary"
-            :disabled="itemsIpv4.length <= 0 && itemsIpv6.length <= 0"
-            class="mr10"
-            data-test-id="firewall-input-flushAll"
-            @click="initFlushAllModal()"
-          >
-            <icon-trashcan />
-            {{ $t('pageFireWall.firewallSettings.flushAll') }}
-          </b-button>
-          <b-button
-            variant="primary"
-            :disabled="itemsIpv4.length >= 128 || isButtonDisable"
-            data-test-id="firewall-input-addNewRule"
-            @click="initFireWallModal()"
-          >
-            <icon-add />
-            {{ $t('pageFireWall.firewallSettings.addNewRule') }}
-          </b-button>
-        </div>
-      </b-col>
-    </b-row>
-    <b-card no-body>
-      <b-tabs
-        active-nav-item-class="font-weight-bold"
-        card
-        content-class="xl-12"
+  <b-container fluid="xl" class="system-firewall">
+    <!-- Page Header with Blue Background like AdvancedLogSettings -->
+    <div class="page-header-banner" data-test-id="fireWall-banner-header">
+      <h1 data-test-id="fireWall-text-title">
+        {{ $t('pageFireWall.pageTitle') || 'System Firewall' }}
+      </h1>
+      <p
+        class="page-header-description"
+        data-test-id="fireWall-text-description"
       >
-        <b-tab
-          :title="$t('pageFireWall.table.ipv4')"
+        {{
+          $t('pageFireWall.description') ||
+          'Manage firewall rules to control network traffic and enhance system security.'
+        }}
+      </p>
+    </div>
+
+    <!-- Tabs Section -->
+    <b-card class="firewall-tabs-row" data-test-id="fireWall-card-tabs">
+      <div class="firewall-tabs-group" data-test-id="fireWall-tabs-ipVersion">
+        <button
+          data-test-id="fireWall-button-activeTab"
+          class="firewall-tab-btn"
+          :class="{ active: activeTabValue === 'Ipv4' }"
           @click="activeTab('Ipv4')"
         >
-          <draggable-paginated-table
-            :fields="fields"
-            :items="filteredItemsIpv4"
-            :current-page.sync="currentPageIpv4"
-            :per-page.sync="perPageIpv4"
-            :limit="limit"
-            :items-per-page-options="itemsPerPageOptions"
-            :total-rows="filteredItemsIpv4.length"
-            :drag-options="dragOptions"
-            :empty-message="$t('global.table.emptyMessage')"
-            :items-per-page-label="$t('global.table.itemsPerPage')"
-            ipversion="IPv4"
-            data-test-id="firewall-input-reorderDraggable"
-            @drag-end="onDragEnd"
-            @table-row-action="onTableRowAction"
-          />
-        </b-tab>
-        <b-tab
-          :title="$t('pageFireWall.table.ipv6')"
+          <span
+            class="firewall-tab-label"
+            data-test-id="fireWall-label-tabIpv4"
+          >
+            <icon-network class="tab-icon" />
+            {{ $t('pageFireWall.table.ipv4') }}
+          </span>
+        </button>
+        <button
+          data-test-id="fireWall-button-activeTabIpv6"
+          class="firewall-tab-btn"
+          :class="{ active: activeTabValue === 'Ipv6' }"
           @click="activeTab('Ipv6')"
         >
-          <draggable-paginated-table
-            :fields="fields"
-            :items="filteredItemsIpv6"
-            :current-page.sync="currentPageIpv6"
-            :per-page.sync="perPageIpv6"
-            :limit="limit"
-            :items-per-page-options="itemsPerPageOptions"
-            :total-rows="filteredItemsIpv6.length"
-            :drag-options="dragOptions"
-            :empty-message="$t('global.table.emptyMessage')"
-            :items-per-page-label="$t('global.table.itemsPerPage')"
-            ipversion="IPv6"
-            @drag-end="onDragEnd"
-            @table-row-action="onTableRowAction"
-          />
-        </b-tab>
-      </b-tabs>
+          <span
+            class="firewall-tab-label"
+            data-test-id="fireWall-label-tabIpv6"
+          >
+            <icon-network class="tab-icon" />
+            {{ $t('pageFireWall.table.ipv6') }}
+          </span>
+        </button>
+      </div>
     </b-card>
 
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+      <!-- Tab Content -->
+      <div class="tab-content-wrapper">
+        <!-- IPv4 Tab Content -->
+        <div
+          v-show="activeTabValue === 'Ipv4'"
+          class="firewall-card-subheader"
+          data-test-id="fireWall-header-ipv4"
+        >
+          <div class="subheader-left" data-test-id="fireWall-title-ipv4">
+            <icon-network />
+            {{ $t('pageFireWall.table.ipv4') }}
+          </div>
+          <div class="subheader-right">
+            <b-button
+              variant="primary"
+              :disabled="
+                activeTabValue === 'Ipv4'
+                  ? itemsIpv4.length <= 1
+                  : itemsIpv6.length <= 1
+              "
+              data-test-id="firewall-input-reorderRules"
+              @click="initReorderRules()"
+            >
+              <icon-save />
+              {{ $t('pageFireWall.firewallSettings.reorderRules') }}
+            </b-button>
+            <b-button
+              variant="primary"
+              :disabled="itemsIpv4.length <= 0 && itemsIpv6.length <= 0"
+              data-test-id="firewall-input-flushAll"
+              @click="initFlushAllModal()"
+            >
+              <icon-trashcan />
+              {{ $t('pageFireWall.firewallSettings.flushAll') }}
+            </b-button>
+            <b-button
+              variant="primary"
+              :disabled="itemsIpv4.length >= 128 || isButtonDisable"
+              data-test-id="firewall-input-addNewRule"
+              @click="initFireWallModal()"
+            >
+              <icon-add />
+              {{ $t('pageFireWall.firewallSettings.addNewRule') }}
+            </b-button>
+          </div>
+        </div>
+        <div
+          v-show="activeTabValue === 'Ipv4'"
+          class="tab-content"
+          data-test-id="fireWall-section-ipv4"
+        >
+          <!-- Search Section -->
+          <div class="search-section">
+            <b-row class="align-items-center">
+              <b-col xl="4">
+                <search
+                  :placeholder="$t('pageFireWall.table.searchFirewallRule')"
+                  data-test-id="sessions-input-searchSessions"
+                  @change-search="onChangeSearchInput"
+                  @clear-search="onClearSearchInput"
+                />
+              </b-col>
+              <b-col xl="2">
+                <table-cell-count
+                  data-test-id="fireWall-text-cellCountIpv4"
+                  :filtered-items-count="filteredRows"
+                  :total-number-of-cells="totalNumberCells"
+                ></table-cell-count>
+              </b-col>
+            </b-row>
+          </div>
+          <div class="firewall-section">
+            <draggable-paginated-table
+              :fields="fields"
+              :items="filteredItemsIpv4"
+              :current-page.sync="currentPageIpv4"
+              :per-page.sync="perPageIpv4"
+              :limit="limit"
+              :items-per-page-options="itemsPerPageOptions"
+              :total-rows="filteredItemsIpv4.length"
+              :drag-options="dragOptions"
+              :empty-message="$t('global.table.emptyMessage')"
+              :items-per-page-label="$t('global.table.itemsPerPage')"
+              ipversion="IPv4"
+              data-test-id="firewall-input-reorderDraggable"
+              @drag-end="onDragEnd"
+              @table-row-action="onTableRowAction"
+            />
+          </div>
+        </div>
+
+        <!-- IPv6 Tab Content -->
+        <div
+          v-show="activeTabValue === 'Ipv6'"
+          class="firewall-card-subheader"
+          data-test-id="fireWall-header-ipv6"
+        >
+          <div class="subheader-left" data-test-id="fireWall-title-ipv6">
+            <icon-network />
+            {{ $t('pageFireWall.table.ipv6') }}
+          </div>
+          <div class="subheader-right">
+            <b-button
+              variant="primary"
+              :disabled="
+                activeTabValue === 'Ipv4'
+                  ? itemsIpv4.length <= 1
+                  : itemsIpv6.length <= 1
+              "
+              data-test-id="firewall-input-reorderRulesIpv6"
+              @click="initReorderRules()"
+            >
+              <icon-save />
+              {{ $t('pageFireWall.firewallSettings.reorderRules') }}
+            </b-button>
+            <b-button
+              variant="primary"
+              :disabled="itemsIpv4.length <= 0 && itemsIpv6.length <= 0"
+              data-test-id="firewall-input-flushAllIpv6"
+              @click="initFlushAllModal()"
+            >
+              <icon-trashcan />
+              {{ $t('pageFireWall.firewallSettings.flushAll') }}
+            </b-button>
+            <b-button
+              variant="primary"
+              :disabled="itemsIpv4.length >= 128 || isButtonDisable"
+              data-test-id="firewall-input-addNewRuleIpv6"
+              @click="initFireWallModal()"
+            >
+              <icon-add />
+              {{ $t('pageFireWall.firewallSettings.addNewRule') }}
+            </b-button>
+          </div>
+        </div>
+        <div
+          v-show="activeTabValue === 'Ipv6'"
+          class="tab-content"
+          data-test-id="fireWall-section-ipv6"
+        >
+          <!-- Search Section -->
+          <div class="search-section">
+            <b-row class="align-items-center">
+              <b-col xl="4">
+                <search
+                  :placeholder="$t('pageFireWall.table.searchFirewallRule')"
+                  data-test-id="sessions-input-searchSessionsIpv6"
+                  @change-search="onChangeSearchInput"
+                  @clear-search="onClearSearchInput"
+                />
+              </b-col>
+              <b-col xl="2">
+                <table-cell-count
+                  data-test-id="fireWall-text-cellCountIpv6"
+                  :filtered-items-count="filteredRows"
+                  :total-number-of-cells="totalNumberCells"
+                ></table-cell-count>
+              </b-col>
+            </b-row>
+          </div>
+          <div class="firewall-section">
+            <draggable-paginated-table
+              :fields="fields"
+              :items="filteredItemsIpv6"
+              :current-page.sync="currentPageIpv6"
+              :per-page.sync="perPageIpv6"
+              :limit="limit"
+              :items-per-page-options="itemsPerPageOptions"
+              :total-rows="filteredItemsIpv6.length"
+              :drag-options="dragOptions"
+              :empty-message="$t('global.table.emptyMessage')"
+              :items-per-page-label="$t('global.table.itemsPerPage')"
+              ipversion="IPv6"
+              data-test-id="firewall-input-reorderDraggableIpv6"
+              @drag-end="onDragEnd"
+              @table-row-action="onTableRowAction"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modals -->
     <modal-add-firewall-rules
       :modal-success="isModalSuccess"
       @addNewRulesOk="onModalAddNewRulesOk"
@@ -115,9 +246,9 @@
 <script>
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
+import IconNetwork from '@carbon/icons-vue/es/network--3/20';
 import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
 import IconSave from '@carbon/icons-vue/es/save/20';
-import PageTitle from '@/components/Global/PageTitle';
 import ModalAddFirewallRules from './ModalAddFirewallRules.vue';
 import ModalFlashAllFirewall from './ModalFlashAllFirewall.vue';
 import LoadingBarMixin, { loading } from '@/components/Mixins/LoadingBarMixin';
@@ -138,10 +269,10 @@ import _ from 'lodash';
 export default {
   components: {
     IconAdd,
+    IconNetwork,
     IconTrashcan,
     IconSave,
     ModalAddFirewallRules,
-    PageTitle,
     ModalFlashAllFirewall,
     Search,
     TableCellCount,
@@ -614,25 +745,6 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-.mb10 {
-  margin: 0 0 10px 0;
-}
-.mr10 {
-  margin: 0 10px 0 0;
-}
-.table-container {
-  position: relative;
-}
-// Style for draggable rows
-.draggable-row {
-  cursor: move;
-}
-@media (max-width: 300px) {
-  .mb10 {
-    margin: 0 0 10px 0 !important;
-  }
-  .mr10 {
-    margin: 0 0 10px 0 !important;
-  }
-}
+// System Firewall
+@import './FireWall.scss';
 </style>

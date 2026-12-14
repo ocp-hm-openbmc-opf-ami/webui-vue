@@ -2,6 +2,24 @@ import api from '@/store/api';
 import store from '@/store';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 
+// Returns the Redfish value as-is (including 0/false); 'NA' only when missing.
+const na = (value) => VuelidateMixin.methods.getValidValue(value);
+// Arrays are shown comma-separated; 'NA' when missing or empty.
+const naList = (value) =>
+  Array.isArray(value) ? (value.length ? value.join(', ') : 'NA') : na(value);
+
+const sensorReadings = (data) => ({
+  readingUnits: na(data.ReadingUnits),
+  reading: na(data.Reading),
+  readingRangeMin: na(data.ReadingRangeMin),
+  readingRangeMax: na(data.ReadingRangeMax),
+  readingType: na(data.ReadingType),
+  upperThresholdFatal: na(data.Thresholds?.UpperFatal?.Reading),
+  upperThresholdCritical: na(data.Thresholds?.UpperCritical?.Reading),
+  lowerThresholdCritical: na(data.Thresholds?.LowerCritical?.Reading),
+  lowerThresholdFatal: na(data.Thresholds?.LowerFatal?.Reading),
+});
+
 const SystemInventoryStore = {
   namespaced: true,
   state: {
@@ -96,23 +114,20 @@ const SystemInventoryStore = {
         .get('/redfish/v1/Systems/system')
         .then((response) => {
           const systemData = response;
-          systemData.name = response.data?.Name || 'NA';
-          systemData.description = response.data?.Description || 'NA';
-          systemData.locationIndicatorActive = response.data
-            ?.LocationIndicatorActive
-            ? response.data?.LocationIndicatorActive
-            : response.data?.LocationIndicatorActive === false
-              ? response.data?.LocationIndicatorActive
-              : 'NA';
-          systemData.manufacturer = response.data?.Manufacturer || 'NA';
-          systemData.powerState = response.data?.PowerState || 'NA';
-          systemData.serialNumuber = response.data?.SerialNumber || 'NA';
-          systemData.partNumuber = response.data?.PartNumber || 'NA';
-          systemData.systemType = response.data?.SystemType || 'NA';
-          systemData.assetTag = response.data?.AssetTag || 'NA';
-          systemData.biosVersion = response.data?.BiosVersion || 'NA';
-          systemData.state = response.data?.Status?.State || 'NA';
-          systemData.health = response.data?.Status?.Health || 'NA';
+          systemData.name = na(response.data?.Name);
+          systemData.description = na(response.data?.Description);
+          systemData.locationIndicatorActive = na(
+            response.data?.LocationIndicatorActive,
+          );
+          systemData.manufacturer = na(response.data?.Manufacturer);
+          systemData.powerState = na(response.data?.PowerState);
+          systemData.serialNumber = na(response.data?.SerialNumber);
+          systemData.partNumber = na(response.data?.PartNumber);
+          systemData.systemType = na(response.data?.SystemType);
+          systemData.assetTag = na(response.data?.AssetTag);
+          systemData.biosVersion = na(response.data?.BiosVersion);
+          systemData.state = na(response.data?.Status?.State);
+          systemData.health = na(response.data?.Status?.Health);
           systemInfo.push(systemData);
           commit('setSystems', systemInfo);
         })
@@ -130,65 +145,39 @@ const SystemInventoryStore = {
           const proccessorInfo = response.map(({ data }) => {
             if (data?.FPGA) {
               const fpgaData = {
-                id: data.Id || 'NA',
-                name: data.Name || 'NA',
-                firmwareId: data?.FPGA?.FirmwareId || 'NA',
-                firmwareManufacturer: data?.FPGA?.FirmwareManufacturer || 'NA',
-                fpgaType: data?.FPGA?.FpgaType || 'NA',
-                interfaceType: data?.FPGA?.HostInterface?.InterfaceType || 'NA',
-                fpgaModel: data?.FPGA?.Model || 'NA',
-                pcieVirtualFunctions: data?.FPGA?.PCIeVirtualFunctions
-                  ? data?.FPGA?.PCIeVirtualFunctions
-                  : data?.FPGA?.PCIeVirtualFunctions === 0 || 0.0
-                    ? data?.FPGA?.PCIeVirtualFunctions
-                    : 'NA',
-                programmableFromHost: data?.FPGA?.ProgrammableFromHost
-                  ? data?.FPGA?.ProgrammableFromHost
-                  : data?.FPGA?.ProgrammableFromHost === false
-                    ? data?.FPGA?.ProgrammableFromHost
-                    : 'NA',
+                id: na(data.Id),
+                name: na(data.Name),
+                firmwareId: na(data.FPGA.FirmwareId),
+                firmwareManufacturer: na(data.FPGA.FirmwareManufacturer),
+                fpgaType: na(data.FPGA.FpgaType),
+                interfaceType: na(data.FPGA.HostInterface?.InterfaceType),
+                fpgaModel: na(data.FPGA.Model),
+                pcieVirtualFunctions: na(data.FPGA.PCIeVirtualFunctions),
+                programmableFromHost: na(data.FPGA.ProgrammableFromHost),
               };
               fpgaInfo.push(fpgaData);
               commit('setFpga', fpgaInfo);
             }
             return {
-              id: data.Id || 'NA',
-              name: data.Name || 'NA',
-              manufacturer: data.Manufacturer || 'NA',
-              maxSpeedMHz: data.MaxSpeedMHz
-                ? data.MaxSpeedMHz
-                : data.MaxSpeedMHz === 0 || 0.0
-                  ? data.MaxSpeedMHz
-                  : 'NA',
-              model: data.Model || 'NA',
-              processorArchitecture: data.ProcessorArchitecture || 'NA',
-              processorType: data.ProcessorType || 'NA',
-              socket: data.Socket || 'NA',
-              totalCores: VuelidateMixin.methods.getValidValue(
-                data?.TotalCores,
-              ),
-              state: data.Status?.State || 'NA',
-              health: data?.Status?.Health || 'NA',
-              totalEnabledCores: VuelidateMixin.methods.getValidValue(
-                data?.TotalEnabledCores,
-              ),
-              OperatingSpeedMHz: data?.OperatingSpeedMHz
-                ? data?.OperatingSpeedMHz
-                : data?.OperatingSpeedMHz === 0 || 0.0
-                  ? data?.OperatingSpeedMHz
-                  : 'NA',
-              instructionSet: VuelidateMixin.methods.getValidValue(
-                data.InstructionSet,
-              ),
-              version: VuelidateMixin.methods.getValidValue(data.Version),
-              assetTag: VuelidateMixin.methods.getValidValue(data.AssetTag),
-              totalThreads: VuelidateMixin.methods.getValidValue(
-                data.TotalThreads,
-              ),
-              partNumber: VuelidateMixin.methods.getValidValue(data.PartNumber),
-              serialNumber: VuelidateMixin.methods.getValidValue(
-                data.SerialNumber,
-              ),
+              id: na(data.Id),
+              name: na(data.Name),
+              manufacturer: na(data.Manufacturer),
+              maxSpeedMHz: na(data.MaxSpeedMHz),
+              model: na(data.Model),
+              processorArchitecture: na(data.ProcessorArchitecture),
+              processorType: na(data.ProcessorType),
+              socket: na(data.Socket),
+              totalCores: na(data.TotalCores),
+              state: na(data.Status?.State),
+              health: na(data.Status?.Health),
+              totalEnabledCores: na(data.TotalEnabledCores),
+              OperatingSpeedMHz: na(data.OperatingSpeedMHz),
+              instructionSet: naList(data.InstructionSet),
+              version: na(data.Version),
+              assetTag: na(data.AssetTag),
+              totalThreads: na(data.TotalThreads),
+              partNumber: na(data.PartNumber),
+              serialNumber: na(data.SerialNumber),
             };
           });
           commit('setProcessors', proccessorInfo);
@@ -209,26 +198,27 @@ const SystemInventoryStore = {
             response.map(async ({ data }) => {
               if (data?.Assembly != undefined) {
                 await api.get(data?.Assembly['@odata.id']).then((responses) => {
-                  responses.data?.Assemblies.forEach((assemblies) => {
+                  responses.data?.Assemblies?.forEach((assemblies) => {
                     const assembliesData = {
-                      id: assemblies?.MemberId || 'NA',
-                      name: assemblies?.Name || 'NA',
-                      binaryDataURI: assemblies?.BinaryDataURI || 'NA',
-                      description: assemblies?.Description || 'NA',
-                      engineeringChangeLevel:
-                        assemblies?.EngineeringChangeLevel || 'NA',
-                      model: assemblies?.Model || 'NA',
-                      partNumber: assemblies?.PartNumber || 'NA',
-                      physicalContext: assemblies?.PhysicalContext || 'NA',
-                      producer: assemblies?.Producer || 'NA',
-                      productionDate: assemblies?.ProductionDate || 'NA',
-                      sku: assemblies?.SKU || 'NA',
-                      serialNumber: assemblies?.SerialNumber || 'NA',
-                      sparePartNumber: assemblies?.SparePartNumber || 'NA',
-                      state: assemblies?.Status?.State || 'NA',
-                      vendor: assemblies?.Vendor || 'NA',
-                      version: assemblies?.Version || 'NA',
-                      health: data?.Status?.Health || 'NA',
+                      id: na(assemblies?.MemberId),
+                      name: na(assemblies?.Name),
+                      binaryDataURI: na(assemblies?.BinaryDataURI),
+                      description: na(assemblies?.Description),
+                      engineeringChangeLevel: na(
+                        assemblies?.EngineeringChangeLevel,
+                      ),
+                      model: na(assemblies?.Model),
+                      partNumber: na(assemblies?.PartNumber),
+                      physicalContext: na(assemblies?.PhysicalContext),
+                      producer: na(assemblies?.Producer),
+                      productionDate: na(assemblies?.ProductionDate),
+                      sku: na(assemblies?.SKU),
+                      serialNumber: na(assemblies?.SerialNumber),
+                      sparePartNumber: na(assemblies?.SparePartNumber),
+                      state: na(assemblies?.Status?.State),
+                      vendor: na(assemblies?.Vendor),
+                      version: na(assemblies?.Version),
+                      health: na(assemblies?.Status?.Health),
                     };
                     assembliesInfo.push(assembliesData);
                   });
@@ -238,117 +228,66 @@ const SystemInventoryStore = {
                 await api
                   .get(data?.Metrics['@odata.id'])
                   .then((metricsresponse) => {
+                    const metricsData = metricsresponse?.data;
                     const MetricsData = {
-                      id: metricsresponse?.data?.Id || 'NA',
-                      name: metricsresponse?.data?.Name || 'NA',
-                      bandwidthPercent: VuelidateMixin.methods.getValidValue(
-                        metricsresponse?.data?.BandwidthPercent,
+                      id: na(metricsData?.Id),
+                      name: na(metricsData?.Name),
+                      bandwidthPercent: na(metricsData?.BandwidthPercent),
+                      blockSizeBytes: na(metricsData?.BlockSizeBytes),
+                      blocksWritten: na(
+                        metricsData?.CurrentPeriod?.BlocksWritten,
                       ),
-                      blockSizeBytes: VuelidateMixin.methods.getValidValue(
-                        metricsresponse?.data?.BlockSizeBytes,
+                      blocksRead: na(metricsData?.CurrentPeriod?.BlocksRead),
+                      addressParityError: na(
+                        metricsData?.HealthData?.AlarmTrips?.AddressParityError,
                       ),
-                      blocksWritten: VuelidateMixin.methods.getValidValue(
-                        metricsresponse?.data?.CurrentPeriod?.BlocksWritten,
+                      correctableECCError: na(
+                        metricsData?.HealthData?.AlarmTrips
+                          ?.CorrectableECCError,
                       ),
-                      blocksRead: VuelidateMixin.methods.getValidValue(
-                        metricsresponse?.data?.CurrentPeriod?.BlocksRead,
+                      spareBlock: na(
+                        metricsData?.HealthData?.AlarmTrips?.SpareBlock,
                       ),
-                      addressParityError: metricsresponse?.data?.HealthData
-                        ?.AlarmTrips?.AddressParityError
-                        ? metricsresponse?.data?.HealthData?.AlarmTrips
-                            ?.AddressParityError
-                        : metricsresponse?.data?.HealthData?.AlarmTrips
-                              ?.AddressParityError === false
-                          ? metricsresponse?.data?.HealthData?.AlarmTrips
-                              ?.AddressParityError
-                          : 'NA',
-                      correctableECCError: metricsresponse?.data?.HealthData
-                        ?.AlarmTrips?.CorrectableECCError
-                        ? metricsresponse?.data?.HealthData?.AlarmTrips
-                            ?.CorrectableECCError
-                        : metricsresponse?.data?.HealthData?.AlarmTrips
-                              ?.CorrectableECCError === false
-                          ? metricsresponse?.data?.HealthData?.AlarmTrips
-                              ?.CorrectableECCError
-                          : 'NA',
-                      spareBlock: metricsresponse?.data?.HealthData?.AlarmTrips
-                        ?.SpareBlock
-                        ? metricsresponse?.data?.HealthData?.AlarmTrips
-                            ?.SpareBlock
-                        : metricsresponse?.data?.HealthData?.AlarmTrips
-                              ?.SpareBlock === false
-                          ? metricsresponse?.data?.HealthData?.AlarmTrips
-                              ?.SpareBlock
-                          : 'NA',
-                      temperature: metricsresponse?.data?.HealthData?.AlarmTrips
-                        ?.Temperature
-                        ? metricsresponse?.data?.HealthData?.AlarmTrips
-                            ?.Temperature
-                        : metricsresponse?.data?.HealthData?.AlarmTrips
-                              ?.Temperature === false
-                          ? metricsresponse?.data?.HealthData?.AlarmTrips
-                              ?.Temperature
-                          : 'NA',
-                      dataLossDetected: metricsresponse?.data?.HealthData
-                        ?.DataLossDetected
-                        ? metricsresponse?.data?.HealthData?.DataLossDetected
-                        : metricsresponse?.data?.HealthData
-                              ?.DataLossDetected === false
-                          ? metricsresponse?.data?.HealthData?.DataLossDetected
-                          : 'NA',
-                      lastShutdownSuccess: metricsresponse?.data?.HealthData
-                        ?.LastShutdownSuccess
-                        ? metricsresponse?.data?.HealthData?.LastShutdownSuccess
-                        : metricsresponse?.data?.HealthData
-                              ?.LastShutdownSuccess === false
-                          ? metricsresponse?.data?.HealthData
-                              ?.LastShutdownSuccess
-                          : 'NA',
-                      performanceDegraded: VuelidateMixin.methods.getValidValue(
-                        metricsresponse?.data?.HealthData?.PerformanceDegraded,
+                      temperature: na(
+                        metricsData?.HealthData?.AlarmTrips?.Temperature,
                       ),
-                      predictedMediaLifeLeftPercent:
-                        VuelidateMixin.methods.getValidValue(
-                          metricsresponse?.data?.HealthData
-                            ?.PredictedMediaLifeLeftPercent,
-                        ),
-                      remainingSpareBlockPercentage:
-                        VuelidateMixin.methods.getValidValue(
-                          metricsresponse?.data?.HealthData
-                            ?.RemainingSpareBlockPercentage,
-                        ),
-                      operatingSpeedMHz: VuelidateMixin.methods.getValidValue(
-                        metricsresponse?.data?.OperatingSpeedMHz,
+                      dataLossDetected: na(
+                        metricsData?.HealthData?.DataLossDetected,
                       ),
+                      lastShutdownSuccess: na(
+                        metricsData?.HealthData?.LastShutdownSuccess,
+                      ),
+                      performanceDegraded: na(
+                        metricsData?.HealthData?.PerformanceDegraded,
+                      ),
+                      predictedMediaLifeLeftPercent: na(
+                        metricsData?.HealthData?.PredictedMediaLifeLeftPercent,
+                      ),
+                      remainingSpareBlockPercentage: na(
+                        metricsData?.HealthData?.RemainingSpareBlockPercentage,
+                      ),
+                      operatingSpeedMHz: na(metricsData?.OperatingSpeedMHz),
                     };
                     metricsInfo.push(MetricsData);
                   });
               }
               return {
-                id: data.Id || 'NA',
-                name: data.Name || 'NA',
-                capacityMiB: data.CapacityMiB
-                  ? data.CapacityMiB
-                  : data.CapacityMiB === 0 || 0.0
-                    ? data.CapacityMiB
-                    : 'NA',
-                manufacturer: data.Manufacturer || 'NA',
-                serialNumuber: data.SerialNumber || 'NA',
-                partNumuber: data.PartNumber || 'NA',
-                state: data.Status?.State || 'NA',
-                operatingSpeedMhz: data.OperatingSpeedMhz
-                  ? data.OperatingSpeedMhz
-                  : data.OperatingSpeedMhz === 0 || 0.0
-                    ? data.OperatingSpeedMhz
-                    : 'NA',
-                memoryType: data.MemoryType || 'NA',
-                allowedSpeedsMHz: data.AllowedSpeedsMHz[0] || 'NA',
-                serviceLabel: data.Location?.PartLocation?.ServiceLabel || 'NA',
-                baseModuleType: data.BaseModuleType,
-                busWidthBits: data.BusWidthBits,
-                dataWidthBits: data.DataWidthBits,
-                sparePartNumber: data.SparePartNumber || 'NA',
-                health: data?.Status?.Health || 'NA',
+                id: na(data.Id),
+                name: na(data.Name),
+                capacityMiB: na(data.CapacityMiB),
+                manufacturer: na(data.Manufacturer),
+                serialNumuber: na(data.SerialNumber),
+                partNumuber: na(data.PartNumber),
+                state: na(data.Status?.State),
+                operatingSpeedMhz: na(data.OperatingSpeedMhz),
+                memoryType: na(data.MemoryType),
+                allowedSpeedsMHz: naList(data.AllowedSpeedsMHz),
+                serviceLabel: na(data.Location?.PartLocation?.ServiceLabel),
+                baseModuleType: na(data.BaseModuleType),
+                busWidthBits: na(data.BusWidthBits),
+                dataWidthBits: na(data.DataWidthBits),
+                sparePartNumber: na(data.SparePartNumber),
+                health: na(data.Status?.Health),
               };
             }),
           );
@@ -365,21 +304,18 @@ const SystemInventoryStore = {
         .get(`/redfish/v1/Chassis/${state.baseBoardId}`)
         .then((response) => {
           const baseBoard = response;
-          baseBoard.name = response.data?.Name || 'NA';
-          baseBoard.locationIndicatorActive = response.data
-            ?.LocationIndicatorActive
-            ? response.data?.LocationIndicatorActive
-            : response.data?.LocationIndicatorActive === false
-              ? response.data?.LocationIndicatorActive
-              : 'NA';
-          baseBoard.manufacturer = response.data?.Manufacturer || 'NA';
-          baseBoard.powerState = response.data?.PowerState || 'NA';
-          baseBoard.serialNumber = response.data?.SerialNumber || 'NA';
-          baseBoard.partNumber = response.data?.PartNumber || 'NA';
-          baseBoard.model = response.data?.Model || 'NA';
-          baseBoard.assetTag = response.data?.AssetTag || 'NA';
-          baseBoard.state = response.data?.Status?.State || 'NA';
-          baseBoard.health = response.data?.Status?.Health || 'NA';
+          baseBoard.name = na(response.data?.Name);
+          baseBoard.locationIndicatorActive = na(
+            response.data?.LocationIndicatorActive,
+          );
+          baseBoard.manufacturer = na(response.data?.Manufacturer);
+          baseBoard.powerState = na(response.data?.PowerState);
+          baseBoard.serialNumber = na(response.data?.SerialNumber);
+          baseBoard.partNumber = na(response.data?.PartNumber);
+          baseBoard.model = na(response.data?.Model);
+          baseBoard.assetTag = na(response.data?.AssetTag);
+          baseBoard.state = na(response.data?.Status?.State);
+          baseBoard.health = na(response.data?.Status?.Health);
           baseBoardInfo.push(baseBoard);
           commit('setBaseboard', baseBoardInfo);
         })
@@ -405,24 +341,20 @@ const SystemInventoryStore = {
         )
         .then((ethernetInterfaces) => {
           ethernetInterfaces.forEach(({ data }) => {
-            if (data.InterfaceEnabled) {
-              data.IPv4Addresses.forEach((ipv4) => {
-                const networkIntefaces = {
-                  id: data.Id || 'NA',
-                  mACAddress: data.MACAddress || 'NA',
-                  interfaceEnabled: data?.InterfaceEnabled
-                    ? data?.InterfaceEnabled
-                    : data?.InterfaceEnabled === false
-                      ? data?.InterfaceEnabled
-                      : 'NA',
-                  iPv4Addresses: ipv4.Address || 'NA',
-                  hostName: data.HostName || 'NA',
-                  state: data.Status?.State || 'NA',
-                  address: ipv4.Address || 'NA',
-                };
-                networkInterfacesInfo.push(networkIntefaces);
+            const ipv4Addresses = data.IPv4Addresses?.length
+              ? data.IPv4Addresses
+              : [{}];
+            ipv4Addresses.forEach((ipv4) => {
+              networkInterfacesInfo.push({
+                id: na(data.Id),
+                mACAddress: na(data.MACAddress),
+                interfaceEnabled: na(data.InterfaceEnabled),
+                iPv4Addresses: na(ipv4.Address),
+                hostName: na(data.HostName),
+                state: na(data.Status?.State),
+                address: na(ipv4.Address),
               });
-            }
+            });
           });
           commit('setBasebordInfoNetworkinterfaces', networkInterfacesInfo);
         })
@@ -448,23 +380,17 @@ const SystemInventoryStore = {
         )
         .then((ethernetInterfaces) => {
           ethernetInterfaces.forEach(({ data }) => {
-            if (data.InterfaceEnabled) {
-              data.IPv6Addresses.forEach((ipv6) => {
-                const ipv6Address = {
-                  id: data.Id || 'NA',
-                  address: ipv6.Address || 'NA',
-                  prefixLength: ipv6.PrefixLength || 'NA',
-                  scope: ipv6.AddressOrigin
-                    ? ipv6.AddressOrigin === 'SLAAC'
-                      ? 'Global'
-                      : ipv6.AddressOrigin === 'LinkLocal'
-                        ? 'LinkLocal'
-                        : ''
-                    : 'NA',
-                };
-                ipv6AddressInfo.push(ipv6Address);
+            const ipv6Addresses = data.IPv6Addresses?.length
+              ? data.IPv6Addresses
+              : [{}];
+            ipv6Addresses.forEach((ipv6) => {
+              ipv6AddressInfo.push({
+                id: na(data.Id),
+                address: na(ipv6.Address),
+                prefixLength: na(ipv6.PrefixLength),
+                scope: na(ipv6.AddressOrigin),
               });
-            }
+            });
           });
           commit('setBasebordInfoNetworkInterfacesIpv6', ipv6AddressInfo);
         })
@@ -480,11 +406,11 @@ const SystemInventoryStore = {
         .then((response) => {
           const pcieDeviceInfo = response.map(({ data }) => {
             return {
-              id: data.Id || 'NA',
-              name: data.Name || 'NA',
-              manufacturer: data.Manufacturer || 'NA',
-              state: data.Status?.State || 'NA',
-              assetTag: data?.AssetTag || 'NA',
+              id: na(data.Id),
+              name: na(data.Name),
+              manufacturer: na(data.Manufacturer),
+              state: na(data.Status?.State),
+              assetTag: na(data.AssetTag),
             };
           });
           commit('setPcieDevice', pcieDeviceInfo);
@@ -499,7 +425,9 @@ const SystemInventoryStore = {
         )
         .then((promises) => api.all(promises))
         .then((response) =>
-          response.map(({ data }) => api.get(data.PCIeFunctions['@odata.id'])),
+          response
+            .filter(({ data }) => data?.PCIeFunctions?.['@odata.id'])
+            .map(({ data }) => api.get(data.PCIeFunctions['@odata.id'])),
         )
         .then((promises) => api.all(promises))
         .then((response) => {
@@ -508,21 +436,16 @@ const SystemInventoryStore = {
               Members.map(async (member) => {
                 const pcieFunction = await api.get(member['@odata.id']);
                 const PcieResponse = {
-                  name: pcieFunction.data?.Name || 'NA',
-                  deviceId: pcieFunction.data?.DeviceId || 'NA',
-                  vendorId: pcieFunction.data?.VendorId || 'NA',
-                  id: pcieFunction.data?.Id || 'NA',
-                  deviceClass: pcieFunction.data?.DeviceClass || 'NA',
-                  classCode: pcieFunction.data?.ClassCode || 'NA',
-                  functionId: pcieFunction.data?.FunctionId
-                    ? pcieFunction.data?.FunctionId
-                    : pcieFunction.data?.FunctionId === 0
-                      ? pcieFunction.data?.FunctionId
-                      : 'NA',
-                  functionType: pcieFunction.data?.FunctionType || 'NA',
-                  revisionId: pcieFunction.data?.RevisionId || 'NA',
-                  subSystemVendorId:
-                    pcieFunction.data?.SubsystemVendorId || 'NA',
+                  name: na(pcieFunction.data?.Name),
+                  deviceId: na(pcieFunction.data?.DeviceId),
+                  vendorId: na(pcieFunction.data?.VendorId),
+                  id: na(pcieFunction.data?.Id),
+                  deviceClass: na(pcieFunction.data?.DeviceClass),
+                  classCode: na(pcieFunction.data?.ClassCode),
+                  functionId: na(pcieFunction.data?.FunctionId),
+                  functionType: na(pcieFunction.data?.FunctionType),
+                  revisionId: na(pcieFunction.data?.RevisionId),
+                  subSystemVendorId: na(pcieFunction.data?.SubsystemVendorId),
                 };
                 return PcieResponse;
               }),
@@ -555,24 +478,12 @@ const SystemInventoryStore = {
         .then((responses) => {
           const thermalFanInfo = responses.map(({ data }) => {
             return {
-              name: data.Name || 'NA',
-              state: data.Status?.State || 'NA',
-              health: data?.Status?.Health || 'NA',
-              readingRPM: data.Reading
-                ? data.Reading
-                : data.Reading === 0 || 0.0
-                  ? data.Reading
-                  : 'NA',
-              minReadingRange: data.ReadingRangeMin
-                ? data.ReadingRangeMin
-                : data.ReadingRangeMin === 0 || 0.0
-                  ? data.ReadingRangeMin
-                  : 'NA',
-              maxReadingRange: data.ReadingRangeMax
-                ? data.ReadingRangeMax
-                : data.ReadingRangeMax === 0 || 0.0
-                  ? data.ReadingRangeMax
-                  : 'NA',
+              name: na(data.Name),
+              state: na(data.Status?.State),
+              health: na(data.Status?.Health),
+              readingRPM: na(data.Reading),
+              minReadingRange: na(data.ReadingRangeMin),
+              maxReadingRange: na(data.ReadingRangeMax),
             };
           });
           commit('setFans', thermalFanInfo);
@@ -594,27 +505,21 @@ const SystemInventoryStore = {
         .then((responses) => {
           const powerInfo = responses.map(({ data }) => {
             return {
-              name: data.Name || 'NA',
-              manufacturer: data.Manufacturer || 'NA',
-              model: data.Model || 'NA',
-              plugType: data.PlugType || 'NA',
-              powerCapacityWatts: data.PowerCapacityWatts
-                ? data.PowerCapacityWatts
-                : data.PowerCapacityWatts === 0 || 0.0
-                  ? data.PowerCapacityWatts
-                  : 'NA',
-              PowerSupplyType: data.PowerSupplyType || 'NA',
-              SerialNumber: data.SerialNumber || 'NA',
-              state: data.Status?.State || 'NA',
-              partNumber: data.PartNumber || 'NA',
-              sparePartNumber: data.SparePartNumber,
-              efficiencyPercent: data.EfficiencyRatings[0].EfficiencyPercent
-                ? data.EfficiencyRatings[0].EfficiencyPercent
-                : data.EfficiencyRatings[0].EfficiencyPercent === 0 || 0.0
-                  ? data.EfficiencyRatings[0].EfficiencyPercent
-                  : 'NA',
-              firmwareVersion: data.FirmwareVersion,
-              health: data?.Status?.Health || 'NA',
+              name: na(data.Name),
+              manufacturer: na(data.Manufacturer),
+              model: na(data.Model),
+              plugType: na(data.PlugType),
+              powerCapacityWatts: na(data.PowerCapacityWatts),
+              PowerSupplyType: na(data.PowerSupplyType),
+              SerialNumber: na(data.SerialNumber),
+              state: na(data.Status?.State),
+              partNumber: na(data.PartNumber),
+              sparePartNumber: na(data.SparePartNumber),
+              efficiencyPercent: na(
+                data.EfficiencyRatings?.[0]?.EfficiencyPercent,
+              ),
+              firmwareVersion: na(data.FirmwareVersion),
+              health: na(data.Status?.Health),
             };
           });
           commit('setPower', powerInfo);
@@ -637,46 +542,10 @@ const SystemInventoryStore = {
         .then((response) => {
           const temperatureInfo = response.map(({ data }) => {
             return {
-              name: data.Name || 'NA',
-              physicalContext: data.PhysicalContext || 'NA',
-              readingUnits: data.ReadingUnits || 'NA',
-              reading: data.Reading
-                ? data.Reading
-                : data.Reading === 0 || 0.0
-                  ? data.Reading
-                  : 'NA',
-              readingRangeMin: data.ReadingRangeMin
-                ? data.ReadingRangeMin
-                : data.ReadingRangeMin === 0 || 0.0
-                  ? data.ReadingRangeMin
-                  : 'NA',
-              readingRangeMax: data.ReadingRangeMax
-                ? data.ReadingRangeMax
-                : data.ReadingRangeMax === 0 || 0.0
-                  ? data.ReadingRangeMax
-                  : 'NA',
-              readingType: data.ReadingType || 'NA',
-              upperThresholdFatal: data.Thresholds?.UpperCaution?.Reading
-                ? data.Thresholds?.UpperCaution?.Reading
-                : data.Thresholds?.UpperCaution?.Reading === 0 || 0.0
-                  ? data.Thresholds?.UpperCaution?.Reading
-                  : 'NA',
-              upperThresholdCritical: data.Thresholds?.UpperCritical?.Reading
-                ? data.Thresholds?.UpperCritical?.Reading
-                : data.Thresholds?.UpperCritical?.Reading === 0 || 0.0
-                  ? data.Thresholds?.UpperCritical?.Reading
-                  : 'NA',
-              lowerThresholdCritical: data.Thresholds?.LowerCritical?.Reading
-                ? data.Thresholds?.LowerCritical?.Reading
-                : data.Thresholds?.LowerCritical?.Reading === 0 || 0.0
-                  ? data.Thresholds?.LowerCritical?.Reading
-                  : 'NA',
-              lowerThresholdFatal: data.Thresholds?.LowerCaution?.Reading
-                ? data.Thresholds?.LowerCaution?.Reading
-                : data.Thresholds?.LowerCaution?.Reading === 0 || 0.0
-                  ? data.Thresholds?.LowerCaution?.Reading
-                  : 'NA',
-              state: data.Status?.State || 'NA',
+              name: na(data.Name),
+              physicalContext: na(data.PhysicalContext),
+              ...sensorReadings(data),
+              state: na(data.Status?.State),
             };
           });
           commit('setTemperature', temperatureInfo);
@@ -695,45 +564,9 @@ const SystemInventoryStore = {
         .then((response) => {
           const voltageInfo = response.map(({ data }) => {
             return {
-              name: data.Name || 'NA',
-              readingUnits: data.ReadingUnits || 'NA',
-              reading: data.Reading
-                ? data.Reading
-                : data.Reading === 0 || 0.0
-                  ? data.Reading
-                  : 'NA',
-              readingRangeMin: data.ReadingRangeMin
-                ? data.ReadingRangeMin
-                : data.ReadingRangeMin === 0 || 0.0
-                  ? data.ReadingRangeMin
-                  : 'NA',
-              readingRangeMax: data.ReadingRangeMax
-                ? data.ReadingRangeMax
-                : data.ReadingRangeMax === 0 || 0.0
-                  ? data.ReadingRangeMax
-                  : 'NA',
-              readingType: data.ReadingType || 'NA',
-              upperThresholdFatal: data.Thresholds?.UpperCaution?.Reading
-                ? data.Thresholds?.UpperCaution?.Reading
-                : data.Thresholds?.UpperCaution?.Reading === 0 || 0.0
-                  ? data.Thresholds?.UpperCaution?.Reading
-                  : 'NA',
-              upperThresholdCritical: data.Thresholds?.UpperCritical?.Reading
-                ? data.Thresholds?.UpperCritical?.Reading
-                : data.Thresholds?.UpperCritical?.Reading === 0 || 0.0
-                  ? data.Thresholds?.UpperCritical?.Reading
-                  : 'NA',
-              lowerThresholdCritical: data.Thresholds?.LowerCritical?.Reading
-                ? data.Thresholds?.LowerCritical?.Reading
-                : data.Thresholds?.LowerCritical?.Reading === 0 || 0.0
-                  ? data.Thresholds?.LowerCritical?.Reading
-                  : 'NA',
-              lowerThresholdFatal: data.Thresholds?.LowerCaution?.Reading
-                ? data.Thresholds?.LowerCaution?.Reading
-                : data.Thresholds?.LowerCaution?.Reading === 0 || 0.0
-                  ? data.Thresholds?.LowerCaution?.Reading
-                  : 'NA',
-              state: data.Status?.State || 'NA',
+              name: na(data.Name),
+              ...sensorReadings(data),
+              state: na(data.Status?.State),
             };
           });
           commit('setvoltage', voltageInfo);
@@ -784,11 +617,11 @@ const SystemInventoryStore = {
           await Promise.all(
             response.map(async ({ data }) => {
               const storageInfoData = {
-                id: data?.Id || 'NA',
-                name: data?.Name || 'NA',
-                description: data?.Description || 'NA',
-                state: data?.Status?.State || 'NA',
-                health: data?.Status?.Health || 'NA',
+                id: na(data?.Id),
+                name: na(data?.Name),
+                description: na(data?.Description),
+                state: na(data?.Status?.State),
+                health: na(data?.Status?.Health),
               };
               storageInfo.push(storageInfoData);
               if (data?.Controllers != undefined) {
@@ -803,29 +636,21 @@ const SystemInventoryStore = {
                       response.map(async ({ data }) => {
                         const controller = data;
                         const storageControllersInfoData = {
-                          id: controller?.Id || 'NA',
-                          name: controller?.Name || 'NA',
-                          assetTag: controller?.AssetTag || 'NA',
-                          model: controller?.Model || 'NA',
-                          serialNumber: controller?.SerialNumber || 'NA',
-                          firmwareVersion: controller?.FirmwareVersion || 'NA',
-                          speedGbps: controller?.SpeedGbps || 'NA',
-                          supportedControllerProtocols:
-                            controller?.SupportedControllerProtocols &&
-                            Array.isArray(
-                              controller.SupportedControllerProtocols,
-                            )
-                              ? controller.SupportedControllerProtocols.join(
-                                  ', ',
-                                )
-                              : 'NA',
-                          supportedDeviceProtocols:
-                            controller?.SupportedDeviceProtocols &&
-                            Array.isArray(controller.SupportedDeviceProtocols)
-                              ? controller.SupportedDeviceProtocols.join(', ')
-                              : 'NA',
-                          state: controller?.Status?.State || 'NA',
-                          health: controller?.Status?.Health || 'NA',
+                          id: na(controller?.Id),
+                          name: na(controller?.Name),
+                          assetTag: na(controller?.AssetTag),
+                          model: na(controller?.Model),
+                          serialNumber: na(controller?.SerialNumber),
+                          firmwareVersion: na(controller?.FirmwareVersion),
+                          speedGbps: na(controller?.SpeedGbps),
+                          supportedControllerProtocols: naList(
+                            controller?.SupportedControllerProtocols,
+                          ),
+                          supportedDeviceProtocols: naList(
+                            controller?.SupportedDeviceProtocols,
+                          ),
+                          state: na(controller?.Status?.State),
+                          health: na(controller?.Status?.Health),
                         };
                         storageControllersInfo.push(storageControllersInfoData);
                       }),
@@ -844,41 +669,43 @@ const SystemInventoryStore = {
                       response.map(async ({ data }) => {
                         const volume = data;
                         const storageVolumesInfoData = {
-                          id: volume?.Id || 'NA',
-                          name: volume?.Name || 'NA',
-                          blockSizeBytes: volume?.BlockSizeBytes || 'NA',
-                          capacityBytes: volume?.CapacityBytes || 'NA',
-                          state: volume?.Status?.State || 'NA',
-                          health: volume?.Status?.Health || 'NA',
+                          id: na(volume?.Id),
+                          name: na(volume?.Name),
+                          blockSizeBytes: na(volume?.BlockSizeBytes),
+                          capacityBytes: na(volume?.CapacityBytes),
+                          state: na(volume?.Status?.State),
+                          health: na(volume?.Status?.Health),
                         };
                         storageVolumesInfo.push(storageVolumesInfoData);
                       }),
                     );
                   });
               }
-              if (data?.Drives.length > 0) {
-                data?.Drives.map(async (drives) => {
-                  await api.get(drives['@odata.id']).then((responses) => {
-                    const drivesData = responses.data || {};
-                    const storageDrivesInfoData = {
-                      id: drivesData?.Id || 'NA',
-                      name: drivesData?.Name || 'NA',
-                      manufacturer: drivesData?.Manufacturer || 'NA',
-                      model: drivesData?.Model || 'NA',
-                      mediaType: drivesData?.MediaType || 'NA',
-                      serialNumber: drivesData?.SerialNumber || 'NA',
-                      protocol: drivesData?.Protocol || 'NA',
-                      blockSizeBytes: drivesData?.BlockSizeBytes || 'NA',
-                      capacityBytes: drivesData?.CapacityBytes || 'NA',
-                      encryptionAbility: drivesData?.EncryptionAbility || 'NA',
-                      revision: drivesData?.Revision || 'NA',
-                      readyToRemove: drivesData?.ReadyToRemove || 'NA',
-                      state: drivesData?.Status?.State || 'NA',
-                      health: drivesData?.Status?.Health || 'NA',
-                    };
-                    storageDrivesInfo.push(storageDrivesInfoData);
-                  });
-                });
+              if (data?.Drives?.length > 0) {
+                await Promise.all(
+                  data.Drives.map((drives) =>
+                    api.get(drives['@odata.id']).then((responses) => {
+                      const drivesData = responses.data || {};
+                      const storageDrivesInfoData = {
+                        id: na(drivesData?.Id),
+                        name: na(drivesData?.Name),
+                        manufacturer: na(drivesData?.Manufacturer),
+                        model: na(drivesData?.Model),
+                        mediaType: na(drivesData?.MediaType),
+                        serialNumber: na(drivesData?.SerialNumber),
+                        protocol: na(drivesData?.Protocol),
+                        blockSizeBytes: na(drivesData?.BlockSizeBytes),
+                        capacityBytes: na(drivesData?.CapacityBytes),
+                        encryptionAbility: na(drivesData?.EncryptionAbility),
+                        revision: na(drivesData?.Revision),
+                        readyToRemove: na(drivesData?.ReadyToRemove),
+                        state: na(drivesData?.Status?.State),
+                        health: na(drivesData?.Status?.Health),
+                      };
+                      storageDrivesInfo.push(storageDrivesInfoData);
+                    }),
+                  ),
+                );
               }
             }),
           );
@@ -904,11 +731,11 @@ const SystemInventoryStore = {
             response.map(async ({ data }) => {
               const simpleStorage = data;
               const simpleStorageInfoData = {
-                id: simpleStorage?.Id || 'NA',
-                name: simpleStorage?.Name || 'NA',
-                uefiDevicePath: simpleStorage?.UefiDevicePath || 'NA',
-                state: simpleStorage?.Status?.State || 'NA',
-                health: simpleStorage?.Status?.Health || 'NA',
+                id: na(simpleStorage?.Id),
+                name: na(simpleStorage?.Name),
+                uefiDevicePath: na(simpleStorage?.UefiDevicePath),
+                state: na(simpleStorage?.Status?.State),
+                health: na(simpleStorage?.Status?.Health),
               };
               simpleStorageInfo.push(simpleStorageInfoData);
             }),

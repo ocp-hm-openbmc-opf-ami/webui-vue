@@ -1,0 +1,782 @@
+// IPMI Event Logs Header styling - Matching exactly
+.event-logs-header {
+  &.minimal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+    .header-content {
+      display: flex;
+      flex-direction: row;
+      flex: 1;
+
+      .header-left {
+        .header-text {
+          .header-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+            color: #fff;
+            margin-bottom: 0.25rem;
+
+            h1 {
+              font-size: 1.2rem !important;
+              font-weight: 700 !important;
+              margin: 0 !important;
+              color: #fff !important;
+              line-height: 1.2 !important;
+            }
+
+            .help-toggle-icon {
+              margin-left: 0.5rem;
+              cursor: pointer;
+              color: rgba(255, 255, 255, 0.8);
+              transition: color 0.2s ease;
+              font-size: 1rem;
+
+              &:hover {
+                color: white;
+              }
+            }
+          }
+
+          .sub-heading {
+            font-size: 1rem !important;
+            font-weight: 400 !important;
+            opacity: 0.95 !important;
+            color: #eaf2fa !important;
+            margin-left: 0 !important;
+            line-height: 1.4 !important;
+            margin: 0;
+          }
+        }
+      }
+    }
+
+    .header-stats {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      margin: 0;
+      padding: 0;
+
+      @media (max-width: 1200px) {
+        justify-content: flex-start;
+      }
+      @media (max-width: 768px) {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+        justify-content: flex-start;
+      }
+      @media (max-width: 480px) {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .stat-card-mini {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 75px;
+        height: 52px;
+        background: #f4f6ff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px 0 rgba(60, 60, 60, 0.08);
+        border: none;
+        padding: 6px 5px;
+        transition: all 0.18s ease;
+        text-align: center;
+        position: relative;
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-content {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          min-width: 0;
+          flex: 1;
+
+          .stat-value {
+          font-size: 0.9rem;
+          color: #9b0fa2;
+          line-height: 1.3;
+          font-weight: 600;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          margin: 0 0 2px 0;
+          order: 1;
+        }
+
+        .stat-label {
+          font-size: 0.6rem;
+          font-weight: 500;
+          color: #9b0fa2;
+          line-height: 1.2;
+          margin: 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          order: 2;
+        }
+        }
+
+        // Status-specific styles matching IPMI Event Logs exactly
+        &.ok {
+          background: #e8faea;
+          .stat-content .stat-value, 
+          .stat-content .stat-label {
+            color: #1db00f;
+          }
+        }
+
+        &.warning {
+          background: #fffbe6;
+          .stat-content .stat-value,
+          .stat-content .stat-label {
+            color: #f59e0b;
+          }
+        }
+
+        &.critical {
+          background: #ffe8ec;
+          .stat-content .stat-value,
+          .stat-content .stat-label {
+            color: #e53935;
+          }
+        }
+
+        @media (max-width: 768px) {
+          width: 90px;
+          height: 40px;
+          padding: 6px 4px;
+          .stat-content .stat-value {
+            font-size: 0.7rem;
+          }
+          .stat-content .stat-label {
+            font-size: 0.6rem;
+          }
+        }
+        @media (max-width: 480px) {
+          width: 100%;
+          min-width: 0;
+          height: 38px;
+          padding: 4px 2px;
+          .stat-content .stat-value {
+            font-size: 0.65rem;
+          }
+          .stat-content .stat-label {
+            font-size: 0.55rem;
+          }
+        }
+      }
+    }
+
+    &:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: inherit;
+    }
+
+    // Responsive styles
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+
+      .header-stats {
+        width: 100%;
+        justify-content: space-between;
+        margin-top: 1rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .header-content .header-left .header-text .header-title {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-stats {
+        width: 100%;
+        justify-content: space-between;
+        margin-top: 1rem;
+      }
+    }
+  }
+}
+
+.certificates-container {
+  padding-top: 8px;
+}
+
+.page-title[data-v-fc23e9a6] {
+  margin-bottom: 0 !important;
+}
+
+// Ensure proper margin between header and table
+.cert-table.card {
+  margin-top: 1.5rem;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+  margin-bottom: 0;
+  overflow: hidden;
+  border: none;
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  transition: box-shadow 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 14px 48px rgba(65, 111, 137, 0.32);
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+    color: #fff;
+    padding: 0.5rem 0.75rem;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    gap: 0.4rem;
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    .table-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+
+      .header-btn {
+        border: none;
+        font-weight: 600;
+        border-radius: 6px;
+        min-width: 90px;
+        padding: 0.5rem 0.9rem;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        justify-content: center;
+        transition: all 0.2s ease;
+        
+        &.primary {
+          background: #d97419;
+          color: #fff;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          
+          &:hover {
+            background: #c66617;
+            transform: translateY(-1px);
+          }
+        }
+        
+        &.secondary {
+          background: rgba(255, 255, 255, 0.95);
+          color: #416f89;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          
+          &:hover {
+            background: rgba(255, 255, 255, 1);
+            color: #2d5a73;
+          }
+        }
+        
+        &:disabled {
+          background: #bfcad6 !important;
+          color: #fff !important;
+          opacity: 0.7;
+          cursor: not-allowed;
+          border: none;
+          box-shadow: none;
+        }
+      }
+    }
+  }
+  
+  .certificates-table {
+    padding: 0.6rem;
+    background: #fff;
+    
+    th {
+      background: #f8fafc;
+      color: #416f89;
+      font-weight: 600;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    td {
+      vertical-align: middle;
+    }
+    .valid-badge {
+      background: #4caf50;
+      color: #fff;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.85rem;
+      margin-left: 8px;
+      font-weight: 600;
+    }
+    .expired-badge {
+      background: #d7263d;
+      color: #fff;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.85rem;
+      margin-left: 8px;
+      font-weight: 600;
+    }
+    
+    // Certificate details styling to match Overview screen
+    dt {
+      font-weight: 600;
+      color: #416f89;
+      margin-bottom: 0.2rem;
+    }
+    
+    dd {
+      margin-bottom: 0.5rem;
+      color: #333333;
+    }
+  }
+}
+
+// Modal Generate CSR styles - Modern UI, matching provided screenshot
+
+.modal-csr {
+  .modal-csr-content {
+    background: #fff;
+    border-radius: 12px;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(60, 60, 60, 0.10);
+  }
+}
+
+// --- Modern Card Section for Modal Forms ---
+.card-section {
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(60, 60, 60, 0.08);
+
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    gap: 0.3rem;
+    border-radius: 12px 12px 0 0;
+    background: rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid #e2e8f0;
+    color: #fff;
+    display: flex;
+    align-items: center;
+  }
+  // --- Form Body ---
+  .card-body {
+    background: #fff;
+    border-radius: 0 0 12px 12px;
+    padding: 0.7rem 1rem 0.7rem 1rem; // compact vertical space
+    gap: 0.5rem; // less gap between rows
+    // Reduce vertical and horizontal spacing for organization details
+    .form-row-four-col {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.5rem; // less gap between columns
+      margin-bottom: 0.3rem; // less margin between rows
+      .form-group {
+        min-width: 120px;
+        margin-bottom: 0;
+        label {
+          margin-bottom: 0.05rem; // minimal space between label and input
+          font-size: 0.95rem;
+        }
+        .form-text {
+          margin-top: 0.03rem;
+          font-size: 0.88rem;
+        }
+      }
+      .form-group[style*="flex: 2"] {
+        flex: 2 1 0;
+      }
+    }
+  }
+}
+
+// Modal width to match ModalUser.vue
+.modal-csr .modal-csr-content {
+  min-width: 950px;
+  max-width: 1100px;
+  width: 100%;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(60, 60, 60, 0.12);
+}
+
+// --- Modal Footer ---
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  background: #fff;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  .btn {
+    min-width: 90px;
+    font-weight: 500;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(60, 60, 60, 0.08);
+  }
+}
+
+// --- Responsive ---
+@media (max-width: 991px) {
+  .cert-table.card {
+    .table-header {
+      padding: 0.5rem;
+    }
+  }
+  .cert-table .table-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    
+    .header-actions {
+      width: 100%;
+      justify-content: flex-start;
+      
+      .header-btn {
+        min-width: 120px;
+        padding: 0.4rem 0.8rem;
+      }
+    }
+  }
+  .certificates-table {
+    padding: 0.5rem;
+  }
+  .card-section {
+    padding: 0;
+    .section-title {
+      font-size: 1rem;
+      padding: 0.5rem 0.7rem;
+    }
+    .card-body {
+      padding: 0.7rem;
+      gap: 0.7rem;
+      .form-row-four-col {
+        gap: 0.7rem;
+        .form-group {
+          min-width: 110px;
+          label {
+            margin-bottom: 0.12rem;
+          }
+        }
+      }
+    }
+  }
+  .modal-footer {
+    padding: 0.7rem;
+    gap: 0.3rem;
+    .btn {
+      min-width: 90px;
+      padding: 0.3rem 0.7rem;
+    }
+  }
+}
+@media (max-width: 1200px) {
+  .modal-csr .modal-csr-content,
+  .card-section .card-body {
+    min-width: 100%;
+    max-width: 100%;
+    padding: 0.7rem;
+    gap: 0.7rem;
+  }
+  .card-section .card-body .form-row-four-col {
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    .form-group {
+      min-width: 110px;
+    }
+  }
+}
+@media (max-width: 768px) {
+  .container, .container-fluid, .container-xl, .container-lg, .container-md, .container-sm {
+    padding-top: 75px !important;
+  }
+}
+
+// New styles for buttons in header and modal footer
+.header-btn,
+.modal-footer .btn-primary {
+//   background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  color: #fff;
+  border: none;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(60, 60, 60, 0.12);
+  border-radius: 8px;
+  transition: box-shadow 0.2s;
+}
+.modal-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fff;
+}
+.header-btn[variant="secondary"],
+.modal-footer .btn-secondary {
+  background: #fff;
+  color: #416f89;
+  border: 1.5px solid #416f89;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(60, 60, 60, 0.08);
+  border-radius: 8px;
+  transition: box-shadow 0.2s;
+}
+
+.header-btn[variant="secondary"]:hover,
+.modal-footer .btn-secondary:hover,
+.header-btn[variant="secondary"]:focus,
+.modal-footer .btn-secondary:focus,
+.header-btn[variant="secondary"]:active,
+.modal-footer .btn-secondary:active {
+  background: #fff !important;
+  color: #416f89 !important;
+  border: 1.5px solid #416f89 !important;
+  box-shadow: 0 4px 12px rgba(60, 60, 60, 0.12) !important;
+}
+
+.header-btn:disabled,
+.modal-footer .btn:disabled {
+  background: #bfcad6 !important;
+  color: #fff !important;
+  opacity: 0.7;
+  cursor: not-allowed;
+  border: none;
+}
+
+// For icon-only action buttons in table rows
+.cert-table .certificates-table .action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem;
+  font-size: 1rem;
+  border: 1.5px solid #416f89;
+  background: #fff;
+  color: #416f89;
+  margin-right: 0.4rem;
+  transition: box-shadow 0.2s;
+  &:hover {
+    box-shadow: 0 2px 8px rgba(60, 60, 60, 0.12);
+    background: #e3eafc;
+  }
+  &.danger {
+    border: 1.5px solid #fc4a1a;
+    color: #fc4a1a;
+    background: #fff;
+    &:hover {
+      background: #ffe0e0;
+    }
+  }
+}
+
+.modal-settings-content {
+  min-width: 420px;
+  max-width: 520px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 24px rgba(60, 60, 60, 0.12);
+  padding: 0;
+}
+
+.upload-cert-form-group {
+  margin-bottom: 0.7rem;
+  label {
+    font-size: 1.04rem;
+    font-weight: 500;
+    margin-bottom: 0.18rem;
+    color: #29405a;
+  }
+  .form-text {
+    font-size: 0.92rem;
+    margin-top: 0.08rem;
+    color: #6c7a89;
+  }
+}
+
+.upload-cert-select,
+.upload-cert-file {
+  width: 100%;
+  font-size: 1rem;
+  border-radius: 7px;
+  border: 1px solid #bfcad6;
+  box-shadow: 0 2px 8px rgba(60, 60, 60, 0.08);
+  margin-bottom: 0.1rem;
+}
+
+.b-form-invalid-feedback {
+  font-size: 0.92rem;
+  margin-top: 0.08rem;
+  color: #fc4a1a;
+}
+.modal-header .close {
+    font-weight: normal;
+    color: #fff !important;
+    opacity: 1;
+    font-size: 1.2rem;
+    text-shadow: none;
+}
+.cert-table.card .table-header {
+    padding: 0.5rem !important;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+.modal-header .close:hover,
+.modal-header .close:focus {
+    color: #fff !important;
+    opacity: 0.8;
+}
+.modal-footer .btn:disabled {
+  background: #bfcad6 !important;
+  color: #fff !important;
+  opacity: 0.7;
+  cursor: not-allowed;
+  border: none;
+}
+
+@media (max-width: 600px) {
+  .modal-settings-content {
+    min-width: 100vw;
+    max-width: 100vw;
+    border-radius: 0;
+    padding: 0;
+  }
+  .upload-cert-section {
+    padding: 1.7rem;
+    gap: 0.7rem;
+  }
+}
+.cert-table.card .table-header .header-actions.header-actions {
+    &:hover,
+    &:focus {
+      background: none !important;
+      color: inherit !important;
+      border-color: inherit !important;
+      box-shadow: none !important;
+    }
+  }
+
+.modal-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    pointer-events: auto;
+    background-color: #ffffff;
+    background-clip: padding-box;
+    border: none !important;
+    outline: 0;
+    .modal-header {
+        border-radius: 12px 12px 0 0 !important;
+    }
+}
+.radius-style-file-upload {
+  .file-input-container {
+    position: relative;
+    
+    .file-input-hidden {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+    
+    .file-display {
+      display: flex;
+      align-items: center;
+      background: #f8f9fa;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      overflow: hidden;
+      
+      .file-label {
+        flex: 1;
+        padding: 12px 16px;
+        font-size: 0.9rem;
+        color: #6c757d;
+        background: #fff;
+        min-height: 20px;
+        display: flex;
+        align-items: center;
+      }
+      
+      .browse-btn {
+        background: #d97706;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+        
+        &:hover {
+          background: #b45309;
+        }
+        
+        &:active {
+          background: #92400e;
+        }
+      }
+    }
+  }
+  
+  .invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #dc3545;
+  }
+}

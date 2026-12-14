@@ -1,44 +1,94 @@
 <template>
-  <b-container fluid="xl">
-    <page-title :description="$t('pagePowerRestorePolicy.description')" />
-
-    <b-row>
-      <b-col sm="8" md="6" xl="12">
-        <b-form-group :label="$t('pagePowerRestorePolicy.powerPoliciesLabel')">
-          <b-form-radio-group
-            v-model="currentPowerRestorePolicy"
-            :options="options"
-            name="power-restore-policy"
-            stacked
-          ></b-form-radio-group>
-        </b-form-group>
-      </b-col>
-    </b-row>
-
-    <b-button
-      variant="primary"
-      type="submit"
-      :disabled="isButtonDisable"
-      @click="submitForm"
+  <b-container
+    fluid="xl"
+    class="power-restore-policy"
+    data-test-id="powerRestorePolicy-container-page"
+  >
+    <!-- Page Header with Blue Background -->
+    <div
+      class="page-header-banner"
+      data-test-id="powerRestorePolicy-section-header"
     >
-      <icon-save />
-      {{ $t('global.action.save') }}
-    </b-button>
+      <h1
+        class="page-header-title"
+        data-test-id="powerRestorePolicy-header-title"
+      >
+        {{ $t('appPageTitle.powerRestorePolicy') }}
+      </h1>
+      <p
+        class="page-header-description"
+        data-test-id="powerRestorePolicy-text-description"
+      >
+        {{ $t('pagePowerRestorePolicy.description') }}
+      </p>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-wrapper">
+      <div class="content-area">
+        <div
+          class="form-section"
+          data-test-id="powerRestorePolicy-section-powerPolicies"
+        >
+          <h3
+            class="section-title"
+            data-test-id="powerRestorePolicy-title-powerPolicies"
+          >
+            <icon-policy class="section-title-icon" aria-label="Power Policy" />
+            {{ $t('pagePowerRestorePolicy.powerPoliciesLabel') }}
+          </h3>
+
+          <div class="radio-options">
+            <b-form-radio-group
+              v-model="currentPowerRestorePolicy"
+              name="power-restore-policy"
+              stacked
+              class="custom-radio-group"
+              data-test-id="powerRestorePolicy-radio-powerPolicy"
+            >
+              <b-form-radio
+                v-for="option in options"
+                :key="option.value"
+                :value="option.value"
+                :data-test-id="`powerRestorePolicy-radio-${option.value}`"
+              >
+                {{ option.text }}
+              </b-form-radio>
+            </b-form-radio-group>
+          </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="save-button-container d-flex justify-content-end">
+          <b-button
+            data-test-id="powerRestorePolicy-button-submit"
+            variant="primary"
+            type="submit"
+            :disabled="isButtonDisable"
+            @click="submitForm"
+          >
+            <icon-save />
+            {{ $t('global.action.save') }}
+          </b-button>
+        </div>
+      </div>
+    </div>
   </b-container>
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
+// import PageTitle from '@/components/Global/PageTitle';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 import IconSave from '@carbon/icons-vue/es/save/20';
+import IconPolicy from '@carbon/icons-vue/es/policy/20';
 
 export default {
   name: 'PowerRestorePolicy',
-  components: { PageTitle, IconSave },
+  components: { IconSave, IconPolicy },
   mixins: [VuelidateMixin, BVToastMixin, LoadingBarMixin],
   beforeRouteLeave(to, from, next) {
     this.hideLoader();
@@ -103,3 +153,6 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+@import './PowerRestorePolicy.scss';
+</style>

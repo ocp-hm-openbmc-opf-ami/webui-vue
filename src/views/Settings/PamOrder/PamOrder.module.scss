@@ -1,0 +1,385 @@
+/* PAM Order styles following NodeManager main header design pattern */
+
+// Color variables matching NodeManager component
+$primary-color: #416f89;
+$secondary-color: #3b5d6b;
+$header-gradient: linear-gradient(90deg, $primary-color 0%, $secondary-color 100%);
+$card-shadow: 0 4px 16px rgba(65, 111, 137, 0.15);
+$info-bg: #e3f2fd;
+$info-border: #2196f3;
+
+// Main Header (matching NodeManager exactly)
+.main-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 1rem 1.5rem;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+  
+  .header-content {
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 6px; 
+      
+      .main-title {
+        font-size: 1.2rem; 
+        font-weight: 700;
+        letter-spacing: -0.3px;
+        color: #ffffff;
+      }
+      
+      .help-toggle-icon {
+        cursor: pointer;
+        opacity: 0.9;
+        transition: all 0.2s ease;
+        color: rgba(255, 255, 255, 0.9);
+
+        &:hover {
+          opacity: 1;
+          transform: scale(1.1);
+        }
+      }
+    }
+    
+    .header-title-block {
+      h1 {
+        font-size: 1.2rem; 
+        font-weight: 700;
+        letter-spacing: -0.3px;
+        color: #ffffff;
+        margin: 0;
+        margin-bottom: 6px;
+      }
+    }
+    
+    .header-subtitle {
+      font-size: 1rem; 
+      opacity: 0.9;
+      font-weight: 400;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.9);
+      margin: 0;
+    }
+  }
+}
+
+// Main Section
+.pam-order-section {
+  .pam-order-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: $card-shadow;
+    overflow: hidden;
+    margin-bottom: 1rem;
+
+    .pam-order-card-header {
+      background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+      color: #fff;
+      padding: 0.5rem 1rem;
+
+      display: flex;
+      align-items: center;
+
+      .pam-order-card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+    }
+
+    .pam-order-card-content {
+      padding: 0.5rem;
+
+      .pam-info-section {
+        border-left-color: #fec91b !important;
+        background-color: #fffae9 !important;
+        border-radius: 6px;
+        padding: 0.875rem 1rem;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        border: 1px solid #fec91b !important;
+        .alert.alert-warning {
+            border-left-color: #fec91b !important;
+            background-color: #fffae9 !important;
+            fill: #fec91b !important;
+        }
+        .pam-info-text {
+          font-size: 0.85rem;
+          color: #3f3f3f;
+          line-height: 1.4;
+        }
+        svg {
+          background-color: #fffae9 !important;
+            fill: #fec91b !important;
+        }
+      }
+
+      .pam-list-container {
+        .pam-list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+
+          .pam-list-item {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            cursor: grab;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+
+            &:hover {
+              border-color: $primary-color;
+              box-shadow: 0 3px 12px rgba(65, 111, 137, 0.15);
+              transform: translateY(-1px);
+            }
+
+            &:active {
+              cursor: grabbing;
+            }
+
+            .pam-item-content {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 0.75rem;
+
+              .pam-item-number {
+                background: $primary-color;
+                color: #fff;
+                border-radius: 50%;
+                width: 1.5rem;
+                height: 1.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+                font-size: 0.75rem;
+                flex-shrink: 0;
+              }
+
+              .pam-item-name {
+                flex: 1;
+                font-size: 0.95rem;
+                font-weight: 500;
+                color: #2c3e50;
+              }
+
+              .pam-drag-icon {
+                color: #6c757d;
+                font-size: 1rem;
+                flex-shrink: 0;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Action Buttons Section
+.action-buttons {
+  padding: 1rem 1.5rem;
+  background: #f8f9fa;
+  border-top: 1px solid #dee2e6;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+
+  .pam-order-btn {
+    background: #28a745;
+    border-color: #28a745;
+    color: #fff;
+    padding: 0.4rem 1.25rem;
+    font-weight: 600;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+
+    &:hover:not(:disabled) {
+      background: #218838;
+      border-color: #1e7e34;
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      background: #6c757d;
+      border-color: #6c757d;
+      opacity: 0.65;
+    }
+  }
+}
+
+// Container styling (matching NodeManager)
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -10px !important;
+    margin-left: -10px !important;
+}
+
+.container, .container-fluid, .container-xl, .container-lg, .container-md, .container-sm {
+    width: 100%;
+    padding-right: 0px !important;
+    padding-left: 0px !important;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .pam-order-header {
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+
+    .pam-order-header-content {
+      .pam-order-header-left {
+        h1 {
+          font-size: 1.3rem;
+        }
+
+        .header-description {
+          font-size: 0.85rem;
+        }
+      }
+    }
+  }
+
+  .pam-order-section {
+    .pam-order-card {
+      .pam-order-card-header {
+        padding: 1rem 1.25rem;
+
+        .pam-order-card-title {
+          font-size: 1rem;
+        }
+      }
+
+      .pam-order-card-content {
+        padding: 1.25rem;
+
+        .pam-list-container {
+          .pam-list {
+            .pam-list-item {
+              padding: 0.625rem 0.875rem;
+
+              .pam-item-content {
+                .pam-item-number {
+                  width: 1.375rem;
+                  height: 1.375rem;
+                  font-size: 0.7rem;
+                }
+
+                .pam-item-name {
+                  font-size: 0.9rem;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .pam-order-header {
+    padding: 1rem;
+
+    .pam-order-header-content {
+      .pam-order-header-left {
+        h1 {
+          font-size: 1.2rem;
+        }
+
+        .header-description {
+          font-size: 0.8rem;
+        }
+      }
+    }
+  }
+
+  .pam-order-section {
+    .pam-order-card {
+      .pam-order-card-header {
+        padding: 0.875rem 1rem;
+
+        .pam-order-card-title {
+          font-size: 0.95rem;
+        }
+      }
+
+      .pam-order-card-content {
+        padding: 1rem;
+
+        .pam-info-section {
+          padding: 0.75rem 0.875rem;
+          flex-direction: column;
+          align-items: flex-start;
+          text-align: left;
+
+          .pam-info-text {
+            font-size: 0.8rem;
+          }
+        }
+
+        .pam-list-container {
+          .pam-list {
+            gap: 0.625rem;
+
+            .pam-list-item {
+              padding: 0.625rem 0.75rem;
+
+              .pam-item-content {
+                gap: 0.625rem;
+
+                .pam-item-number {
+                  width: 1.25rem;
+                  height: 1.25rem;
+                  font-size: 0.65rem;
+                }
+
+                .pam-item-name {
+                  font-size: 0.85rem;
+                }
+
+                .pam-drag-icon {
+                  font-size: 0.9rem;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .action-buttons {
+    padding: 0.875rem 1rem;
+    
+    .pam-order-btn {
+      padding: 0.4rem 1rem;
+      font-size: 0.85rem;
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

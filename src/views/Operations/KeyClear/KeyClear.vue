@@ -3,49 +3,89 @@
     <page-title :description="$t('pageKeyClear.description')" />
     <b-row>
       <b-col md="8" xl="6">
-        <alert variant="info" class="mb-4">
-          <div class="font-weight-bold">
+        <alert variant="info" class="mb-4" data-test-id="keyClear-alert-info">
+          <div class="font-weight-bold" data-test-id="keyClear-text-alertTitle">
             {{ $t('pageKeyClear.alert.title') }}
           </div>
-          <div>
+          <div data-test-id="keyClear-text-alertDescription">
             {{ $t('pageKeyClear.alert.description') }}
           </div>
         </alert>
       </b-col>
     </b-row>
     <!-- Reset Form -->
-    <b-form id="key-clear" @submit.prevent="onKeyClearSubmit(keyOption)">
+    <b-form
+      id="key-clear"
+      data-test-id="keyClear-form-keyClear"
+      @submit.prevent="onKeyClearSubmit(keyOption)"
+    >
       <b-row>
         <b-col md="8">
-          <b-form-group :label="$t('pageKeyClear.form.keyClearOptionsLabel')">
+          <b-form-group
+            :label="$t('pageKeyClear.form.keyClearOptionsLabel')"
+            data-test-id="keyClear-group-keyClearOptions"
+          >
             <b-form-radio-group
               id="key-clear-options"
               v-model="keyOption"
+              data-test-id="keyClear-radioGroup-keyClearOptions"
               stacked
             >
-              <b-form-radio class="mb-1" value="NONE">
+              <b-form-radio
+                data-test-id="keyClear-radio-NONE"
+                class="mb-1"
+                value="NONE"
+              >
                 {{ $t('pageKeyClear.form.none') }}
               </b-form-radio>
-              <b-form-text id="key-clear-not-requested" class="ml-4 mb-3">
+              <b-form-text
+                id="key-clear-not-requested"
+                class="ml-4 mb-3"
+                data-test-id="keyClear-text-keyClearNotRequested"
+              >
                 {{ $t('pageKeyClear.form.keyClearNotRequested') }}
               </b-form-text>
-              <b-form-radio class="mb-1" value="ALL">
+              <b-form-radio
+                data-test-id="keyClear-radio-ALL"
+                class="mb-1"
+                value="ALL"
+              >
                 {{ $t('pageKeyClear.form.clearAllLabel') }}
               </b-form-radio>
-              <b-form-text id="clear-all" class="ml-4 mb-3">
+              <b-form-text
+                id="clear-all"
+                class="ml-4 mb-3"
+                data-test-id="keyClear-text-clearAllHelper"
+              >
                 {{ $t('pageKeyClear.form.clearAllHeperText') }}
               </b-form-text>
-              <b-form-radio class="mb-1" value="POWERVM_SYSKEY">
+              <b-form-radio
+                data-test-id="keyClear-radio-POWERVMSYSKEY"
+                class="mb-1"
+                value="POWERVM_SYSKEY"
+              >
                 {{ $t('pageKeyClear.form.clearHypervisorSystemKeyLabel') }}
               </b-form-radio>
-              <b-form-text id="clear-hypervisor-key" class="ml-4 mb-3">
+              <b-form-text
+                id="clear-hypervisor-key"
+                class="ml-4 mb-3"
+                data-test-id="keyClear-text-clearHypervisorSystemKeyHelper"
+              >
                 {{ $t('pageKeyClear.form.clearHypervisorSystemKeyHelperText') }}
               </b-form-text>
               <template v-if="username == 'service'">
-                <b-form-radio class="mb-1" value="MFG_ALL">
+                <b-form-radio
+                  data-test-id="keyClear-radio-MFGALL"
+                  class="mb-1"
+                  value="MFG_ALL"
+                >
                   {{ $t('pageKeyClear.form.clearAllSetGenesisIPL') }}
                 </b-form-radio>
-                <b-form-radio class="mb-1" value="MFG">
+                <b-form-radio
+                  data-test-id="keyClear-radio-MFG"
+                  class="mb-1"
+                  value="MFG"
+                >
                   {{ $t('pageKeyClear.form.setFactoryDefault') }}
                 </b-form-radio>
               </template>

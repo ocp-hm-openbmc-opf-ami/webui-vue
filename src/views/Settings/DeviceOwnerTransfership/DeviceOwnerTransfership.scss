@@ -1,0 +1,214 @@
+// DeviceOwnerTransfership Component Styles
+$header-gradient: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+$card-header-gradient: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+
+.device-owner-transfership-container {
+  // Header Section with standardized styling
+  .device-header {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+    h1 {
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      color: #fff !important;
+      line-height: 1.2 !important;
+    }
+
+    .header-description {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+      margin-bottom: 0;
+      max-width: none;
+    }
+  }
+
+  // Form background styling
+  .form-background {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(44, 62, 80, 0.08);
+    margin-bottom: 1.5rem;
+
+    // Navigation pills styling
+    .nav-pills {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 0.5rem;
+      margin-bottom: 1.5rem;
+
+      .nav-item {
+        .nav-link {
+          border-radius: 6px;
+          color: #6c757d;
+          font-weight: 500;
+          padding: 0.75rem 1rem;
+          margin: 0 0.25rem;
+          transition: all 0.2s ease;
+
+          &:hover {
+            background: #e9ecef;
+            color: #495057;
+          }
+
+          &.active {
+            background: #4d6c82;
+            color: #fff;
+          }
+
+          &.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+          }
+
+          .badge {
+            margin-left: 0.5rem;
+            font-size: 0.75rem;
+          }
+        }
+      }
+    }
+
+    // Step content styling
+    .step-content {
+      h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2d5c88;
+        margin-bottom: 1rem;
+      }
+
+      p {
+        color: #6c757d;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        border-radius: 6px;
+        padding: 0.5rem 1rem;
+        transition: all 0.2s ease;
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+
+        &:disabled {
+          opacity: 0.6;
+          transform: none;
+          box-shadow: none;
+        }
+      }
+
+      .alert {
+        border-radius: 8px;
+        border: none;
+        padding: 1rem;
+        margin: 1rem 0;
+
+        &.alert-warning {
+          background: #fff3cd;
+          color: #856404;
+          border-left: 4px solid #ffc107;
+        }
+      }
+
+      .form-file {
+        margin: 1rem 0;
+      }
+    }
+  }
+}
+
+// Responsive breakpoints
+@media (max-width: 768px) {
+  .device-owner-transfership-container {
+    .page-title {
+      margin: 1rem 0;
+      padding: 1rem;
+
+      h1 {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        color: #fff !important;
+        line-height: 1.2 !important;
+      }
+
+      p {
+        font-size: 1rem !important;
+        font-weight: 400 !important;
+        opacity: 0.95 !important;
+        color: #eaf2fa !important;
+        margin-left: 0 !important;
+        line-height: 1.4 !important;
+      }
+    }
+
+    .form-background {
+      .nav-pills {
+        flex-direction: column;
+
+        .nav-item {
+          width: 100%;
+
+          .nav-link {
+            margin: 0.25rem 0;
+          }
+        }
+      }
+
+      .step-content {
+        .btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .device-owner-transfership-container {
+    .page-title {
+      h1 {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        color: #fff !important;
+        line-height: 1.2 !important;
+      }
+
+      p {
+        font-size: 1rem !important;
+        font-weight: 400 !important;
+        opacity: 0.95 !important;
+        color: #eaf2fa !important;
+        margin-left: 0 !important;
+        line-height: 1.4 !important;
+      }
+    }
+  }
+}

@@ -1,7 +1,19 @@
 import Vue from 'vue';
 import VueI18n from 'vue-i18n';
+import { deviceName } from '@/components/Mixins/FeatureMixin';
 
 Vue.use(VueI18n);
+
+// Swap the BMC wording for the configured device name in all locale strings.
+function applyDeviceName(node) {
+  if (typeof node === 'string') return node.replace(/\bBMC\b/g, deviceName);
+  if (node && typeof node === 'object') {
+    Object.keys(node).forEach((key) => {
+      node[key] = applyDeviceName(node[key]);
+    });
+  }
+  return node;
+}
 
 function loadLocaleMessages() {
   const locales = require.context(
@@ -17,6 +29,7 @@ function loadLocaleMessages() {
       messages[locale] = locales(key);
     }
   });
+  if (deviceName !== 'BMC') applyDeviceName(messages);
   return messages;
 }
 function fallbackLanguage() {

@@ -33,17 +33,24 @@ const AutoVideoStore = {
         .get('/redfish/v1/Managers/' + store.getters['global/managerInstance'])
         .then(({ data }) => {
           state.autoVideoSettingsURL =
-            data.Oem?.Ami?.AutoVideoSettings['@odata.id'];
+            data.Oem?.Ami?.AutoVideoSettings?.['@odata.id'];
         })
-        .then(() => api.get(state.autoVideoSettingsURL))
-        .then((autoVideoRecordFeature) => {
-          commit('setAutoVideoRecordFeature', autoVideoRecordFeature.data);
+        .then(() => {
+          if (!state.autoVideoSettingsURL) return;
+          return api
+            .get(state.autoVideoSettingsURL)
+            .then((autoVideoRecordFeature) => {
+              commit('setAutoVideoRecordFeature', autoVideoRecordFeature.data);
+            });
         })
         .catch((error) => console.log(error));
     },
     async getVideoTriggerSettings({ commit, state }) {
+      const url =
+        state.autoVideoRecordFeature?.VideoTriggerSetting?.['@odata.id'];
+      if (!url) return;
       return await api
-        .get(state.autoVideoRecordFeature.VideoTriggerSetting['@odata.id'])
+        .get(url)
         .then(({ data }) => {
           commit('setVideoTriggerValues', data);
         })
@@ -52,8 +59,11 @@ const AutoVideoStore = {
         });
     },
     async getVideoRemoteStorage({ commit, state }) {
+      const url =
+        state.autoVideoRecordFeature?.RemoteVideoStorage?.['@odata.id'];
+      if (!url) return;
       return await api
-        .get(state.autoVideoRecordFeature.RemoteVideoStorage['@odata.id'])
+        .get(url)
         .then(({ data }) => {
           commit('setVideoRemoteStorageValues', data);
         })

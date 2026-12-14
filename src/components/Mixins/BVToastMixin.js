@@ -98,9 +98,19 @@ const BVToastMixin = {
         title: t = this.$t('global.status.warning'),
         timestamp,
         refreshAction,
+        detailsData,
       } = {},
     ) {
       const body = this.$_BVToastMixin_createBody(message);
+      if (detailsData) {
+        const formattedContent =
+          typeof detailsData === 'string'
+            ? detailsData
+            : JSON.stringify(detailsData, null, 2);
+        body.push(
+          this.$createElement('pre', { class: 'mt-2 mb-0' }, formattedContent),
+        );
+      }
       const title = this.$_BVToastMixin_createTitle(t, 'warning');
       const id = `toast-${new Date().getTime()}`; // Unique ID for the toast
       if (refreshAction) body.push(this.$_BVToastMixin_createRefreshAction());

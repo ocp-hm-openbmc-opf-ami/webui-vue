@@ -1,46 +1,147 @@
 <template>
-  <b-tabs active-nav-item-class="font-weight-bold" card content-class="xl-12">
-    <b-tab
-      v-if="fpgaDeviceBasedChecking"
-      :title="$t('gpgpu.baseboard.baseBoardInterfaceAssemblyTab')"
+  <div
+    class="gpgpu-component-container"
+    data-test-id="baseBoard-container-root"
+  >
+    <!-- SNMP Style Tab Navigation - Outside content card -->
+    <div
+      class="baseboard-tabs-container"
+      data-test-id="baseBoard-tabs-activeTab"
     >
-      <h3>
-        {{
-          $t('gpgpu.baseboard.baseBoardInterfaceBaseBoardAssemblyContentTitle')
-        }}
-      </h3>
-      <b-table
-        responsive="md"
-        hover
-        :fields="baseboard_infofields"
-        :items="baseboard_info"
-        :empty-text="$t('global.table.emptyMessage')"
-        show-empty
-        class="auto_scroll"
-      ></b-table>
-    </b-tab>
-    <b-tab :title="$t('gpgpu.baseboard.baseBoardInterfaceSensorsTab')">
-      <h3>
-        {{
-          $t('gpgpu.baseboard.baseBoardInterfaceChassisSensorsInfoContentTitle')
-        }}
-      </h3>
-      <b-table
-        responsive="md"
-        hover
-        :fields="baseboard_sensorfields"
-        :items="baseboard_sensor"
-        :empty-text="$t('global.table.emptyMessage')"
-        show-empty
-        class="auto_scroll"
-      ></b-table>
-    </b-tab>
-  </b-tabs>
+      <div class="baseboard-tabs-wrapper">
+        <div class="baseboard-tabs-group">
+          <button
+            v-if="fpgaDeviceBasedChecking"
+            data-test-id="baseBoard-button-activeTab"
+            :class="[
+              'baseboard-tab-btn',
+              { active: activeTab === 'assemblyTab' },
+            ]"
+            @click="activeTab = 'assemblyTab'"
+          >
+            <div
+              class="baseboard-tab-label"
+              data-test-id="baseBoard-label-assemblyTab"
+            >
+              <icon-assembly class="tab-icon" />
+              <span>{{
+                $t('gpgpu.baseboard.baseBoardInterfaceAssemblyTab') ||
+                'Assembly'
+              }}</span>
+            </div>
+          </button>
+          <button
+            data-test-id="baseBoard-button-activeTabSensors"
+            :class="[
+              'baseboard-tab-btn',
+              { active: activeTab === 'sensorsTab' },
+            ]"
+            @click="activeTab = 'sensorsTab'"
+          >
+            <div
+              class="baseboard-tab-label"
+              data-test-id="baseBoard-label-sensorsTab"
+            >
+              <icon-sensors class="tab-icon" />
+              <span>{{
+                $t('gpgpu.baseboard.baseBoardInterfaceSensorsTab') || 'Sensors'
+              }}</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Card -->
+    <div class="component-content card" data-test-id="baseBoard-card-content">
+      <!-- Tab Content -->
+      <div class="tab-content">
+        <!-- BaseBoard Assembly Information Tab -->
+        <div
+          v-if="activeTab === 'assemblyTab' && fpgaDeviceBasedChecking"
+          class="tab-pane active"
+          data-test-id="baseBoard-section-assemblyTab"
+        >
+          <div class="gpgpu-table-container">
+            <div class="table-header">
+              <h3
+                class="table-title"
+                data-test-id="baseBoard-title-assemblyInformation"
+              >
+                <icon-assembly />
+                {{
+                  $t(
+                    'gpgpu.baseboard.baseBoardInterfaceBaseBoardAssemblyContentTitle',
+                  ) || 'BaseBoard Assembly Information'
+                }}
+              </h3>
+            </div>
+            <div class="table-scroll-wrapper">
+              <b-table
+                responsive="md"
+                hover
+                :fields="baseboard_infofields"
+                :items="baseboard_info"
+                :empty-text="$t('global.table.emptyMessage')"
+                show-empty
+                class="gpgpu-info-table auto_scroll"
+                data-test-id="baseBoard-table-assembly"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Chassis Sensors Information Tab -->
+        <div
+          v-if="activeTab === 'sensorsTab'"
+          class="tab-pane active"
+          data-test-id="baseBoard-section-sensorsTab"
+        >
+          <div class="gpgpu-table-container">
+            <div class="table-header">
+              <h3
+                class="table-title"
+                data-test-id="baseBoard-title-sensorsInformation"
+              >
+                <icon-sensors />
+                {{
+                  $t(
+                    'gpgpu.baseboard.baseBoardInterfaceChassisSensorsInfoContentTitle',
+                  ) || 'Chassis Sensors Information'
+                }}
+              </h3>
+            </div>
+            <div class="table-scroll-wrapper">
+              <b-table
+                responsive="md"
+                hover
+                :fields="baseboard_sensorfields"
+                :items="baseboard_sensor"
+                :empty-text="$t('global.table.emptyMessage')"
+                show-empty
+                class="gpgpu-info-table auto_scroll"
+                data-test-id="baseBoard-table-sensors"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 <script>
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
+
+// Carbon Icons
+import IconAssembly from '@carbon/icons-vue/es/data--1/20';
+import IconSensors from '@carbon/icons-vue/es/temperature/20';
+
 export default {
+  components: {
+    IconAssembly,
+    IconSensors,
+  },
   mixins: [BVToastMixin, LoadingBarMixin],
   props: {
     deviceInfo: {
@@ -50,6 +151,7 @@ export default {
   },
   data() {
     return {
+      activeTab: 'sensorsTab',
       baseboard_infofields: [
         'MemberId',
         'Name',
@@ -85,6 +187,11 @@ export default {
     },
   },
   created() {
+    // Set the default active tab based on device availability
+    this.activeTab = this.fpgaDeviceBasedChecking
+      ? 'assemblyTab'
+      : 'sensorsTab';
+
     this.chassisInfo = this.$store.getters['gpu/getGpgpuChassisData'];
     this.chassisInfo.length > 0 &&
       this.chassisInfo.forEach((val) => {
@@ -162,3 +269,4 @@ export default {
   },
 };
 </script>
+<style src="./Gpgpu.scss" lang="scss" scoped></style>

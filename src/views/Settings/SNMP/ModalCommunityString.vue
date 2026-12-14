@@ -1,110 +1,171 @@
 <template>
-  <b-modal id="modal-community-string" ref="modal" @hidden="resetForm">
+  <b-modal
+    id="modal-community-string"
+    ref="modal"
+    data-test-id="modalCommunityString-modal-communityString"
+    @hidden="resetForm"
+  >
     <template #modal-title>
       <template v-if="snmpCommunityData">
         {{ $t('pageSnmp.addCommunityString') }}
+        <b-icon-question-circle
+          v-b-tooltip.click
+          data-test-id="modalCommunityString-icon-helpToggle"
+          :title="$t('pageNodeManager.helpToggle')"
+          class="help-toggle-icon ml-2"
+          style="cursor: pointer; vertical-align: middle"
+          @click.stop="showHelp = !showHelp"
+        />
       </template>
       <template v-else>
         {{ $t('pageSnmp.editCommunityString') }}
+        <b-icon-question-circle
+          v-b-tooltip.click
+          data-test-id="modalCommunityString-icon-helpToggleEdit"
+          :title="$t('pageNodeManager.helpToggle')"
+          class="help-toggle-icon ml-2"
+          style="cursor: pointer; vertical-align: middle"
+          @click.stop="showHelp = !showHelp"
+        />
       </template>
     </template>
     <b-form id="form-snmp-community" novalidate @submit.prevent="handleSubmit">
       <b-container>
-        <b-row>
-          <b-col>
-            <b-row>
-              <b-form-group
-                :label="$t('pageSnmp.modal.communityProfile')"
-                label-for="communityProfile"
-                class="field-width"
+        <b-row class="d-md-flex">
+          <b-col md="6">
+            <b-form-group
+              label-for="communityProfile"
+              class="field-width"
+              data-test-id="modalCommunityString-label-communityProfile"
+            >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageSnmp.modal.communityProfile') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalCommunityString-icon-communityProfileHelp"
+                    :title="$t('pageSnmp.communityProfileHelperText')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
+              <b-form-select
+                id="communityProfile"
+                v-model="form.communityProfile"
+                :options="communityProfileType"
+                data-test-id="snmp-select-communityProfile"
+                :state="getValidationState($v.form.communityProfile)"
+                @input="$v.form.communityProfile.$touch()"
               >
-                <b-form-select
-                  id="communityProfile"
-                  v-model="form.communityProfile"
-                  :options="communityProfileType"
-                  data-test-id="snmp-select-communityProfile"
-                  :state="getValidationState($v.form.communityProfile)"
-                  @input="$v.form.communityProfile.$touch()"
+                <template #first>
+                  <b-form-select-option :value="null" disabled>
+                    {{ $t('global.form.selectAnOption') }}
+                  </b-form-select-option>
+                </template>
+              </b-form-select>
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalCommunityString-alert-communityProfileInvalid"
+              >
+                <template v-if="!$v.form.communityProfile.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-form-group>
+            <b-form-group
+              label-for="communityString"
+              class="field-width"
+              data-test-id="modalCommunityString-label-communityString"
+            >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageSnmp.modal.communityString') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalCommunityString-icon-communityStringHelp"
+                    :title="$t('pageSnmp.communityStringHelperText')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
+              <b-form-input
+                id="communityString"
+                v-model="form.communityString"
+                type="text"
+                data-test-id="snmp-input-communityString"
+                :state="getValidationState($v.form.communityString)"
+                @input="$v.form.communityString.$touch()"
+              />
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalCommunityString-alert-communityStringInvalid"
+              >
+                <template v-if="!$v.form.communityString.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+                <template
+                  v-if="
+                    $v.form.communityString.required &&
+                    !$v.form.communityString.pattern
+                  "
                 >
-                  <template #first>
-                    <b-form-select-option :value="null" disabled>
-                      {{ $t('global.form.selectAnOption') }}
-                    </b-form-select-option>
-                  </template>
-                </b-form-select>
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.communityProfile.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-row>
-            <b-row>
-              <b-form-group
-                :label="$t('pageSnmp.modal.communityString')"
-                label-for="communityString"
-                class="field-width"
-              >
-                <b-form-input
-                  id="communityString"
-                  v-model="form.communityString"
-                  type="text"
-                  data-test-id="snmp-input-communityString"
-                  :state="getValidationState($v.form.communityString)"
-                  :disabled="!snmpCommunityData"
-                  @input="$v.form.communityString.$touch()"
-                />
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.communityString.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                  <template
-                    v-if="
-                      $v.form.communityString.required &&
-                      !$v.form.communityString.pattern
-                    "
-                  >
-                    {{ $t('pageSnmp.defaultCommunity') }}
-                  </template>
-                  <template
-                    v-if="
-                      $v.form.communityString.required &&
-                      $v.form.communityString.pattern &&
-                      !$v.form.communityString.unique
-                    "
-                  >
-                    {{ $t('pageSnmp.duplicateString') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-row>
-            <b-row>
-              <b-form-group
-                :label="$t('pageSnmp.modal.readWritePermission')"
-                label-for="readWritePermission"
-                class="field-width"
-              >
-                <b-form-select
-                  id="readWritePermission"
-                  v-model="form.readWritePermission"
-                  :options="readWritePermissionType"
-                  data-test-id="snmp-select-readWritePermission"
-                  :state="getValidationState($v.form.readWritePermission)"
-                  @input="$v.form.readWritePermission.$touch()"
+                  {{ $t('pageSnmp.defaultCommunity') }}
+                </template>
+                <template
+                  v-if="
+                    $v.form.communityString.required &&
+                    $v.form.communityString.pattern &&
+                    !$v.form.communityString.unique
+                  "
                 >
-                  <template #first>
-                    <b-form-select-option :value="null" disabled>
-                      {{ $t('global.form.selectAnOption') }}
-                    </b-form-select-option>
-                  </template>
-                </b-form-select>
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.readWritePermission.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-row>
+                  {{ $t('pageSnmp.duplicateString') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-form-group>
+          </b-col>
+          <b-col md="6">
+            <b-form-group
+              label-for="readWritePermission"
+              class="field-width"
+              data-test-id="modalCommunityString-label-readWritePermission"
+            >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageSnmp.modal.readWritePermission') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalCommunityString-icon-readWritePermissionHelp"
+                    :title="$t('pageSnmp.readWritePermissionHelperText')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
+              <b-form-select
+                id="readWritePermission"
+                v-model="form.readWritePermission"
+                :options="readWritePermissionType"
+                data-test-id="snmp-select-readWritePermission"
+                :state="getValidationState($v.form.readWritePermission)"
+                @input="$v.form.readWritePermission.$touch()"
+              >
+                <template #first>
+                  <b-form-select-option :value="null" disabled>
+                    {{ $t('global.form.selectAnOption') }}
+                  </b-form-select-option>
+                </template>
+              </b-form-select>
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalCommunityString-alert-readWritePermissionInvalid"
+              >
+                <template v-if="!$v.form.readWritePermission.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-form-group>
           </b-col>
         </b-row>
       </b-container>
@@ -123,6 +184,7 @@
         data-test-id="snmp-button-submit"
         type="submit"
         variant="primary"
+        :disabled="userPrivilege !== 'Administrator'"
         @click="onOk"
       >
         <template v-if="snmpCommunityData">
@@ -144,6 +206,7 @@ import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import IconSave from '@carbon/icons-vue/es/save/20';
 import IconCancel from '@carbon/icons-vue/es/rule--cancelled/20';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
+import { mapGetters } from 'vuex';
 export default {
   components: {
     IconSave,
@@ -159,6 +222,7 @@ export default {
   },
   data() {
     return {
+      showHelp: false,
       form: {
         communityProfile: null,
         communityString: '',
@@ -182,6 +246,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters('global', ['userPrivilege']),
     snmpCommunityData() {
       return this.communityStringData ? false : true;
     },
@@ -275,8 +340,6 @@ export default {
   },
 };
 </script>
-<style scoped>
-.field-width {
-  width: 220%;
-}
+<style lang="scss" scoped>
+@import './snmpSettings.scss';
 </style>

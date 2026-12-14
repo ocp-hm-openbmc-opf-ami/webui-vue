@@ -1,0 +1,231 @@
+/* Modern styles for RebootBmc.vue matching PAM Order design */
+
+$primary-blue: #2c5e83;
+$card-bg: #fff;
+$card-shadow: 4px 6px 12px 0 rgba(0, 0, 0, 0.3);
+$border-radius: 10px;
+$button-primary: #e95420;
+$button-hover: #d1430f;
+$info-bg: #eaf6fb;
+$info-text: #2c5e83;
+$info-background: lightgray;
+
+// Dumps-style header components for Reboot BMC
+.dumps-card-header {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  justify-content: space-between;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.5rem 0.875rem;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  gap: 0.35rem;
+}
+
+.dumps-card-header-title {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.5rem;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+}
+
+// Section header for Last Reboot Information
+.reboot-section {
+  margin-top: 1rem;
+}
+
+.reboot-section-header {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #6c757d 0%, #5a6268 100%);
+  justify-content: space-between;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.4rem 0.875rem;
+  border-radius: 8px;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.reboot-section-title {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.5rem;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+}
+
+// Last Reboot Information content header
+.last-reboot-header {
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #dee2e6;
+  
+  h5 {
+    color: #495057;
+    font-weight: 600;
+    font-size: 1rem;
+    margin: 0;
+  }
+}
+
+.reboot-bmc-container {
+  background: $info-background;
+  min-height: 100vh;
+  padding: 32px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.reboot-bmc-card {
+  background: $card-bg;
+  box-shadow: $card-shadow;
+  border-radius: $border-radius;
+  max-width: 400px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.reboot-title {
+  color: $card-bg;
+  background-color: #416f89;
+  border-radius: 10px 10px 0 0;
+  padding: 6px 16px;
+
+  h1 {
+    font-size: 1.2rem !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    color: #fff !important;
+    line-height: 1.2 !important;
+  }
+
+  .page-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #fff;
+  }
+}
+
+.reboot-header-desc {
+  font-size: 1rem !important;
+  font-weight: 400 !important;
+  opacity: 0.95 !important;
+  color: #eaf2fa !important;
+  margin-left: 0 !important;
+  line-height: 1.4 !important;
+}
+
+.reboot-info {
+  background: $info-bg;
+  color: $info-text;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 0 8px 0 8px;
+  font-size: 1rem;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.reboot-content {
+  margin: 0;
+}
+
+.last-reboot-section {
+  border-radius: 6px;
+  box-shadow: 2px 4px 8px 0 rgba(65, 111, 137, 0.5);
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 1.1rem;
+  color: $primary-blue;
+}
+
+.reboot-label {
+  font-weight: 600;
+  color: $primary-blue;
+}
+
+.reboot-time {
+  font-size: 1rem;
+  color: #333;
+  margin-left: 24px;
+}
+
+.reboot-save-btn {
+  background-color: $button-primary;
+  border-color: #d99b51;
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  border: none;
+  padding: 7px 12px;
+  margin: 0 8px 8px 8px;
+  width: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background-image: linear-gradient(90deg, #cb8a41 0%, #b31c22 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-image: linear-gradient(90deg, #ccc 0%, #999 100%);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .reboot-bmc-container {
+    padding: 16px 8px;
+  }
+  
+  .reboot-bmc-card {
+    max-width: 100%;
+  }
+  
+  .reboot-title {
+    font-size: 1.2rem;
+  }
+}

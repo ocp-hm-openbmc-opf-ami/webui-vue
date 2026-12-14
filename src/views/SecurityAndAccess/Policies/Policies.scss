@@ -1,0 +1,1067 @@
+// Common Styles
+.common-p {
+  display: flex;
+  align-items: center;
+}
+
+// Header Styles
+// Policies Header Matching HardwareStatus Pattern
+.policies-header-modern {
+  display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  .policies-header-left {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    .policies-header-title {
+      display: flex;
+      flex-direction: column;
+
+      h1 {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        color: #fff !important;
+        line-height: 1.2 !important;
+        display: flex;
+        align-items: center;
+
+        .help-toggle-icon {
+          cursor: pointer;
+          opacity: 0.8;
+          transition: all 0.3s ease;
+          color: #fff;
+
+          &:hover {
+            opacity: 1;
+            transform: scale(1.1);
+          }
+        }
+      }
+
+      .policies-header-desc {
+        font-size: 1rem !important;
+        font-weight: 400 !important;
+        opacity: 0.95 !important;
+        color: #eaf2fa !important;
+        margin-left: 0 !important;
+        line-height: 1.4 !important;
+        margin: 0;
+      }
+    }
+  }
+
+  .header-stats {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0;
+
+    @media (max-width: 1200px) {
+      justify-content: flex-start;
+    }
+    @media (max-width: 768px) {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
+      justify-content: flex-start;
+    }
+    @media (max-width: 480px) {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 66px;
+      height: 55px;
+      background: #f4f6ff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px 0 rgba(60, 60, 60, 0.08);
+      border: none;
+      padding: 8px 6px;
+      transition: box-shadow 0.18s;
+      text-align: center;
+      position: relative;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .stat-value {
+        font-size: 0.8125rem;
+        color: #1e293b;
+        line-height: 1.3;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0 0 2px 0;
+        order: 1;
+      }
+
+      .stat-label {
+        font-size: 0.6875rem;
+        font-weight: 500;
+        color: #64748b;
+        line-height: 1.2;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        order: 2;
+      }
+
+      // Status-specific styles matching sensors exactly
+      &.success,
+      &.ok {
+        background: #e8faea;
+        .stat-value, 
+        .stat-label {
+          color: #1db00f;
+        }
+      }
+
+      &.warning {
+        background: #fffbe6;
+        .stat-value,
+        .stat-label {
+          color: #f59e0b;
+        }
+      }
+
+      &.error,
+      &.critical {
+        background: #ffe8ec;
+        .stat-value,
+        .stat-label {
+          color: #e53935;
+        }
+      }
+
+      @media (max-width: 768px) {
+        width: 90px;
+        height: 40px;
+        padding: 6px 4px;
+        .stat-value {
+          font-size: 0.7rem;
+        }
+        .stat-label {
+          font-size: 0.6rem;
+        }
+      }
+      @media (max-width: 480px) {
+        width: 100%;
+        min-width: 0;
+        height: 38px;
+        padding: 4px 2px;
+        .stat-value {
+          font-size: 0.65rem;
+        }
+        .stat-label {
+          font-size: 0.55rem;
+        }
+      }
+    }
+  }
+
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: inherit;
+  }
+
+  // Responsive styles
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .header-stats {
+      width: 100%;
+      margin-top: 1rem;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .header-content .header-title {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+}
+
+// Card Styles
+.config-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+  margin-bottom: 0;
+  overflow: hidden;
+  border: none;
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  transition: box-shadow 0.3s ease;
+}
+
+// Card Header
+.config-card-header {
+   background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+  margin-bottom: 0;
+  overflow: hidden;
+  border: none;
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  transition: box-shadow 0.3s ease;
+}
+
+// View More Button
+.view-more-btn {
+  background: #fff;
+  color: #416f89;
+  font-weight: 700;
+  border-radius: 20px;
+  padding: 0.3rem 1.1rem;
+  font-size: 0.98rem;
+  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  margin-left: auto;
+}
+.view-more-btn:hover {
+  background: #416f89;
+  color: #fff;
+}
+.config-card{
+  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08) !important;
+}
+// Card Body
+.config-card-body {
+  padding: 1.2rem 1.5rem 1.1rem 1.5rem;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  font-size: 0.97rem;
+}
+
+.protocols-grid {
+  display: grid;
+}
+.custom-switch .custom-control-label {
+    padding-left: 0px !important;
+}
+// Protocol Cards
+// Header styles
+.policies-header-modern {
+  margin-bottom: 1.5rem;
+
+  .policies-header-left {
+    .policies-header-title {
+      .center-header {
+        display: flex;
+        align-items: center;
+       
+
+        .help-toggle-icon {
+          cursor: pointer;
+          // color: #718096;
+        }
+      }
+    }
+  }
+}
+
+// Section and card styles
+.policies-section {
+  margin-bottom: 1rem;
+  background: none;
+  box-shadow: none;
+
+  .policies-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(44, 62, 80, 0.08);
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: box-shadow 0.3s, transform 0.3s;
+
+    .policies-card-header {
+      display: flex;
+    align-items: center;
+    background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+    color: #fff;
+    padding: 0.5rem 0.75rem;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    gap: 0.4rem;
+    width: 100%;
+    }
+
+    .config-grid-layout {
+      padding: 0.7rem 1rem 1rem 1rem;
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      background: none;
+
+      .config-card {
+        background: #fff;
+    border-radius: 8px;
+    box-shadow: none;
+    margin-bottom: 0;
+    flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+
+        .policies-card-header {
+          background: #416f89;
+          color: #fff;
+          font-size: 1rem;
+          font-weight: 700;
+          padding: 0.5rem 1rem;
+          border-radius: 12px 12px 0 0;
+          margin-bottom: 0.3rem;
+        }
+
+        .card-body {
+          padding: 0;
+        }
+      }
+    }
+  }
+}
+.ssss {
+  flex-direction: column !important;
+}
+// Protocol Cards in Service Policies
+.protocol-card {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #416f89;
+  margin-bottom: 0.1rem;
+  letter-spacing: 0.01em;
+  display: flex;
+  
+  .protocol-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.2rem;
+    width: 100%;
+      font-weight: 800;
+  font-size: 0.9rem;
+  color: #416f89;
+  margin-bottom: 0.1rem;
+  letter-spacing: 0.01em;
+  }
+
+  .protocol-card-body {
+    gap: 1.2rem;
+    padding: 0;
+    width: 100%;
+  }
+
+  .protocol-port,
+  .snmp-port-row {
+    margin-left: 1.5rem;
+    font-size: 1rem;
+    color: #444;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .protocol-card .b-form-checkbox {
+    margin-left: auto;
+    margin-right: 0;
+    min-width: 70px;
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+.protocol-card-snmp {
+    font-weight: 800;
+  font-size: 0.9rem;
+  color: #416f89;
+  margin-bottom: 0.1rem;
+  letter-spacing: 0.01em;
+}
+.protocol-card-snmp {
+  
+  padding-top: 16px;
+}
+.custom-switch-solssh {
+    padding-left: 12.70rem;
+}
+// Toggle and Input Row
+.protocol-card-body .b-form-checkbox,
+.protocol-card-body .protocol-input,
+.protocol-card-body .policies-save-btn-p {
+  margin-right: 0.3rem;
+}
+
+// Input & Button Styles
+.protocol-input {
+  height: 28px;
+  font-size: 0.95rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  max-width: 90px;
+  background-color: #fff;
+  transition: border-color 0.2s;
+}
+.protocol-input:focus {
+  border-color: #416f89;
+  outline: none;
+}
+
+.policies-save-btn-p {
+  height: 28px;
+  font-size: 0.95rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f7b42c 0%, #fc575e 100%);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(252, 87, 94, 0.12);
+  transition: background 0.2s;
+}
+.policies-save-btn-p:active {
+  background: linear-gradient(90deg, #fc575e 0%, #f7b42c 100%);
+}
+
+// Max Session Styles
+.max-session-grid {
+  padding: 0.5rem;
+}
+
+.max-session-row-exact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(44, 62, 80, 0.08);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1rem;
+
+  .max-session-label-exact,
+  .max-session-value-exact {
+    // font-size: 0.95rem;
+    font-weight: 800;
+  font-size: 0.9rem;
+  color: #416f89;
+  letter-spacing: 0.01em;
+  }
+}
+
+// Layout
+.config-grid-layout {
+  padding: 1.5rem;
+}
+
+// Card Container (System Info)
+.system-info-container {
+  background: linear-gradient(180deg, #e3eaf2 0%, #f6f8fa 100%);
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(44, 62, 80, 0.10);
+  padding: 2.2rem 2.5rem 2.2rem 2.5rem;
+  margin-bottom: 2rem;
+  display: flex;
+  gap: 2rem;
+  justify-content: space-between;
+}
+
+// Retry Interval, Retry Count, and Save button Styles
+.vmc-row-single {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+.vmc-input-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #416f89;
+  letter-spacing: 0.01em;
+}
+.vmc-row-single .protocol-input {
+  min-width: 120px;
+  max-width: 180px;
+  margin-right: 0;
+  padding: 12px;
+}
+
+.service-settings-card {
+  > .card-body {
+    padding-bottom: 0.5rem;
+  }
+
+  .vmc-row-single {
+    margin-bottom: 0;
+  }
+}
+
+.vmc-row-single .config-save-btn:active,
+.vmc-row-single .config-save-btn:focus {
+  box-shadow: 0 2px 12px rgba(255, 105, 135, 0.18);
+}
+
+// Security Policies Styles
+
+.security-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.security-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #416f89;
+  letter-spacing: 0.01em;
+}
+.policies-card-header {
+  background: linear-gradient(90deg, #3b5d6b 0%, #416f89 100%);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 16px 16px 0 0;
+  padding: 1rem 1.5rem 0.8rem 1.5rem;
+  display: flex;
+  align-items: center;
+}
+.config-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+.card-body {
+  padding: 1.2rem 1.5rem 1.2rem 1.5rem;
+}
+.protocol-input {
+  min-width: 140px;
+  max-width: 200px;
+  font-size: 1rem;
+  border-radius: 6px;
+}
+
+// Session Timeouts Styles
+.session-timeout-row {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(60, 60, 60, 0.04);
+  padding: 0.75rem 1.25rem;
+  margin-bottom: 0.5rem;
+  min-height: 56px;
+  align-items: flex-start; // Changed from center to flex-start
+  justify-content: space-between;
+}
+.session-timeout-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #416f89;
+  letter-spacing: 0.01em;
+}
+.session-timeout-input-row {
+  display: flex;
+  align-items: center;
+}
+
+// Network Protocols Card styles
+.sol-bitrate-body {
+  padding: 1rem;
+}
+
+.bit-rate-card {
+  margin-bottom: 0;
+}
+
+.bit-rate-body {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1.25rem 0.75rem;
+}
+
+.sol-bitrate-tabs {
+  ::v-deep .sol-bitrate-nav {
+    gap: 0.5rem;
+    border: 0;
+    padding-bottom: 1rem;
+
+    .nav-link {
+      border: 1.5px solid #416f89;
+      border-radius: 2rem;
+      background: #fff;
+      color: #416f89;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      box-shadow: 0 1px 4px rgba(44, 62, 80, 0.07);
+
+      &.active {
+        background: #416f89;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(65, 111, 137, 0.3);
+      }
+
+      &:hover:not(.active) {
+        background: rgba(65, 111, 137, 0.05);
+      }
+
+      &:focus-visible {
+        outline: 2px solid #416f89;
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  ::v-deep .sol-bitrate-content {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 1rem;
+  }
+}
+
+.sol-bitrate-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+
+  .protocol-input {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+}
+
+.config-card.network-protocols {
+  min-height: 100%;
+}
+.policies-card-header.network-protocols {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.97rem;
+}
+.card-body.protocols-grid.network-protocols {
+  gap: 0.7rem;
+  padding: 0.5rem 0.7rem;
+}
+.protocol-card.network-protocols {
+  padding: 0.3rem 0.7rem;
+  min-height: 36px;
+}
+.protocol-card-header .protocol-label {
+  font-weight: 800;
+  font-size: small;
+  color: #416f89;
+  letter-spacing: 0.01em;
+}
+
+.protocol-port.network-protocols {
+  font-size: 0.97rem;
+}
+.snmp-toggles-group.network-protocols {
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+// Enhanced Responsive Styles for Better User Experience
+@media (min-width: 1401px) {
+  .config-grid-layout {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .protocol-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .protocol-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(65, 111, 137, 0.15);
+  }
+}
+
+@media (max-width: 1400px) {
+  .config-grid-layout {
+    padding: 1.2rem;
+  }
+  .policies-card-header {
+    padding: 1rem 1.4rem;
+  }
+  .protocol-card {
+    font-size: 0.9rem;
+  }
+  .protocol-input {
+    height: 36px;
+    padding: 0.5rem 0.8rem;
+  }
+  .policies-save-btn-p {
+    height: 36px;
+    padding: 0.5rem 1rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .system-info-container {
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+  .config-card {
+    margin-bottom: 1.2rem;
+  }
+  .vmc-row-single {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+  }
+  .protocol-input {
+    min-width: 130px;
+    font-size: 1rem;
+  }
+  .max-session-row-exact {
+    padding: 1rem 1.2rem;
+  }
+  .security-row {
+    gap: 2rem;
+    padding: 0 20px;
+  }
+}
+
+@media (max-width: 991px) {
+  .policies-header-modern {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.2rem;
+    .policies-header-title {
+      margin-bottom: 0.5rem;
+    }
+  }
+  .config-grid-layout .row {
+    margin: 0;
+    gap: 1rem;
+  }
+  .protocol-card-body {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .session-timeout-row {
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1rem;
+  }
+  .max-session-row-exact {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .protocol-card-header {
+    padding: 0.8rem 1rem;
+  }
+  .security-row {
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 0 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  .config-grid-layout {
+    padding: 0.8rem;
+  }
+  .vmc-row-single {
+    flex-direction: row;
+    gap: 0.8rem;
+    width: 100%;
+    align-items: center;
+  }
+  .protocol-input {
+    max-width: 160px;
+    width: auto;
+    height: 38px;
+    font-size: 14px;
+    min-width: 120px;
+    padding: 0.5rem;
+  }
+  .policies-save-btn-p {
+    width: auto;
+    height: 38px;
+    font-size: 14px;
+    padding: 0.5rem 1rem;
+    min-width: 80px;
+  }
+  .snmp-toggles-group {
+    flex-direction: row;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.4rem 0;
+  }
+  .protocol-card-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.6rem 1rem;
+  }
+  .protocol-card-body {
+    padding: 0.6rem 1rem;
+    .b-form-checkbox {
+      margin: 0;
+      width: auto;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+    }
+  }
+  .max-session-row-exact {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .session-timeout-input-row {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    gap: 1rem;
+  }
+  .help-toggle-icon {
+    padding: 6px;
+    margin: -6px;
+  }
+  .policies-header-modern {
+    margin: 1rem 0;
+    padding: 1rem;
+  }
+  .security-row {
+    flex-direction: row;
+    gap: 1.5rem;
+    padding: 0 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .policies-header-modern {
+    margin: 0.8rem 0;
+    padding: 0.8rem;
+    border-radius: 8px;
+
+    .policies-header-title {
+      font-size: 1.2rem;
+      line-height: 1.2;
+      margin-bottom: 0.2rem;
+    }
+    .policies-header-desc {
+      font-size: 0.9rem;
+      line-height: 1.3;
+    }
+  }
+  .policies-card-header {
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+    border-radius: 8px 8px 0 0;
+  }
+  .config-card {
+    border-radius: 8px;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 2px 8px rgba(65, 111, 137, 0.15);
+  }
+  .protocol-card {
+    margin-bottom: 0.5rem;
+  }
+  .protocol-card-body {
+    padding: 0.6rem 1rem;
+    .b-form-checkbox {
+      min-height: 36px;
+    }
+  }
+  .max-session-grid {
+    padding: 0.5rem;
+  }
+  .protocol-card-header {
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+  }
+  .protocol-input {
+    height: 36px;
+    font-size: 0.9rem;
+    max-width: 120px;
+    min-width: 80px;
+  }
+  .policies-save-btn-p {
+    height: 36px;
+    font-size: 0.9rem;
+    padding: 0.4rem 0.8rem;
+  }
+  .help-toggle-icon {
+    padding: 6px;
+    margin: -6px;
+  }
+  .invalid-feedback {
+    font-size: 0.85rem;
+    padding: 0.3rem 0;
+  }
+  .security-row {
+    padding: 0 1rem;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .session-timeout-row,
+  .max-session-row-exact {
+    padding: 0.6rem 1rem;
+    gap: 0.8rem;
+  }
+  .vmc-row-single {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+  .session-timeout-input-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    width: 100%;
+  }
+  .snmp-toggles-group {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .protocol-port, 
+  .snmp-port-row {
+    margin-left: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+}
+
+.switch-snmp {
+  margin-right: 10px !important;
+}
+.security-row {
+  display: flex;
+    flex-direction: row;
+    gap: 3rem;
+    padding: 0px 30px;
+    margin-bottom: 7px
+  }
+
+  .max-session-title {
+    font-size: small;
+  }
+
+.policies-page .policies-section .config-grid-layout {
+  display: block;
+  padding: 0.75rem;
+
+  > .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.75rem;
+    margin: 0;
+
+    > [class*='col-'] {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      padding: 0;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+
+  .config-card {
+    min-height: 0;
+    margin-bottom: 0;
+
+    > .card-body {
+      flex: 0 0 auto;
+      padding: 0.5rem;
+      align-content: start;
+    }
+  }
+
+  .config-card.config-card-auto {
+    flex: 0 0 auto;
+  }
+
+  .session-timeout-row {
+    justify-content: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0;
+  }
+
+  .vmc-row-single {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0;
+
+    > div {
+      flex: 1 1 120px;
+      min-width: 0;
+    }
+
+    .protocol-input {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+    }
+  }
+
+  .security-row {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    margin-bottom: 0;
+  }
+}
+
+.policies-page .policies-section + .policies-section .config-grid-layout > .row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 991px) {
+  .policies-page .policies-section .config-grid-layout > .row,
+  .policies-page .policies-section + .policies-section .config-grid-layout > .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

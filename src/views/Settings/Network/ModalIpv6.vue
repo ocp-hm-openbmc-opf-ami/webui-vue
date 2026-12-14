@@ -2,13 +2,19 @@
   <b-modal
     id="modal-add-ipv6"
     ref="modal"
+    data-test-id="modalIpv6-modal-addIpv6"
     :title="$t('pageNetwork.table.addIpv6Address')"
     @hidden="resetForm"
   >
     <b-form id="form-ipv6" @submit.prevent="handleSubmit">
       <b-row v-if="sameIpv6Settings">
         <b-col>
-          <b-alert show variant="warning" class="mb-3">
+          <b-alert
+            show
+            variant="warning"
+            class="mb-3"
+            data-test-id="modalIpv6-alert-noOperationWarning"
+          >
             {{ $t('pageNetwork.modal.noOperationWarning') }}
           </b-alert>
         </b-col>
@@ -16,6 +22,7 @@
       <b-row>
         <b-col v-if="getOemAmiActions" sm="6">
           <b-form-group
+            data-test-id="modalIpv6-label-ipv6Index"
             :label="$t('pageNetwork.ipv6Index')"
             label-for="ipv6Index"
           >
@@ -34,7 +41,10 @@
                 </b-form-select-option>
               </template></b-form-select
             >
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalIpv6-alert-ipv6IndexInvalid"
+            >
               <template v-if="!$v.form.ipv6Index.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -43,17 +53,22 @@
         </b-col>
         <b-col sm="6">
           <b-form-group
+            data-test-id="modalIpv6-label-ipAddress"
             :label="$t('pageNetwork.modal.ipAddress')"
             label-for="ipAddress"
           >
             <b-form-input
               id="ipAddress"
               v-model="form.ipAddress"
+              data-test-id="modalIpv6-input-ipAddress"
               type="text"
               :state="getValidationState($v.form.ipAddress)"
               @input="onFieldInput('ipAddress')"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalIpv6-alert-ipAddressInvalid"
+            >
               <template v-if="!$v.form.ipAddress.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -67,17 +82,22 @@
         </b-col>
         <b-col sm="6">
           <b-form-group
+            data-test-id="modalIpv6-label-prefixLength"
             :label="$t('pageNetwork.modal.prefixLength')"
             label-for="prefixLength"
           >
             <b-form-input
               id="prefixLength"
               v-model="form.prefixLength"
+              data-test-id="modalIpv6-input-prefixLength"
               type="text"
               :state="getValidationState($v.form.prefixLength)"
               @input="onFieldInput('prefixLength')"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalIpv6-alert-prefixLengthInvalid"
+            >
               <template v-if="!$v.form.prefixLength.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -93,17 +113,22 @@
         </b-col>
         <b-col sm="6">
           <b-form-group
+            data-test-id="modalIpv6-label-gateway"
             :label="$t('pageNetwork.modal.gateway')"
             label-for="gateway"
           >
             <b-form-input
               id="gateway"
               v-model="form.gateway"
+              data-test-id="modalIpv6-input-gateway"
               type="text"
               :state="getValidationState($v.form.gateway)"
               @input="onFieldInput('gateway')"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalIpv6-alert-gatewayInvalid"
+            >
               <template v-if="!$v.form.gateway.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -127,11 +152,16 @@
       </b-row>
     </b-form>
     <template #modal-footer="{ cancel: modalCancel }">
-      <b-button variant="secondary" @click="modalCancel()">
+      <b-button
+        data-test-id="modalIpv6-button-modalCancel"
+        variant="secondary"
+        @click="modalCancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
       <b-button
+        data-test-id="modalIpv6-button-submit"
         form="form-ipv6"
         type="submit"
         variant="primary"
@@ -267,12 +297,7 @@ export default {
       return this.ipv6IndexValue.Actions?.Oem ? true : false;
     },
     isAddDisabled() {
-      return (
-        this.isButtonDisable ||
-        this.$v.form.ipAddress.$invalid ||
-        this.$v.form.prefixLength.$invalid ||
-        this.$v.form.gateway.$invalid
-      );
+      return this.isButtonDisable || (this.$v.$anyDirty && this.$v.$invalid);
     },
   },
   watch: {

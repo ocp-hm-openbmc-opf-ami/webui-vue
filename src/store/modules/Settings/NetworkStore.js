@@ -49,6 +49,24 @@ const NetworkStore = {
     },
     setEthernetData: (state, ethernetData) =>
       (state.ethernetData = ethernetData),
+    setSelectedEthernetData: (state, ethernetInterface) => {
+      const ethernetIndex = state.ethernetData.findIndex(
+        (data) => data.Id === ethernetInterface.Id,
+      );
+      if (ethernetIndex !== -1) {
+        state.ethernetData.splice(ethernetIndex, 1, ethernetInterface);
+      }
+
+      const networkSettings = state.globalNetworkSettings.find(
+        (settings) => settings.id === ethernetInterface.Id,
+      );
+      if (networkSettings) {
+        networkSettings.dhcpv4.useDnsEnabled =
+          ethernetInterface.DHCPv4.UseDNSServers;
+        networkSettings.dhcpv6.useDnsEnabled =
+          ethernetInterface.DHCPv6.UseDNSServers;
+      }
+    },
     setFirstInterfaceId: (state, firstInterfaceId) =>
       (state.firstInterfaceId = firstInterfaceId),
     setIpv4Dhcp: (state, { dhcpEnable, index }) => {
@@ -166,6 +184,16 @@ const NetworkStore = {
         })
         .catch((error) => {
           console.log('Network Data:', error);
+        });
+    },
+    async refreshSelectedEthernetData({ commit, state }) {
+      await store.dispatch('global/getManagerinstance');
+      return api
+        .get(
+          `/redfish/v1/Managers/${store.getters['global/managerInstance']}/EthernetInterfaces/${state.selectedInterfaceId}`,
+        )
+        .then((response) => {
+          commit('setSelectedEthernetData', response.data);
         });
     },
     async saveDhcpv4DomainNameState({ commit, state }, domainState) {
@@ -521,6 +549,28 @@ const NetworkStore = {
     },
     async saveDnsAddress({ dispatch, state }, dnsForm) {
       const newAddress = dnsForm;
+      const ethernetInterface = state.ethernetData.find(
+        (item) => item.Id === state.selectedInterfaceId,
+      );
+      const ipv4DnsEnabled = ethernetInterface?.DHCPv4?.UseDNSServers;
+      const ipv6DnsEnabled = ethernetInterface?.DHCPv6?.UseDNSServers;
+      if (ipv4DnsEnabled && ipv6DnsEnabled) {
+        throw new Error(i18n.t('pageNetwork.modal.staticDnsNotAllowed'));
+      }
+      if (
+        newAddress.some(
+          (address) => ipv4DnsEnabled && String(address).includes('.'),
+        )
+      ) {
+        throw new Error(i18n.t('pageNetwork.modal.ipv4StaticDnsNotAllowed'));
+      }
+      if (
+        newAddress.some(
+          (address) => ipv6DnsEnabled && String(address).includes(':'),
+        )
+      ) {
+        throw new Error(i18n.t('pageNetwork.modal.ipv6StaticDnsNotAllowed'));
+      }
       const originalAddresses =
         state.ethernetData[state.selectedInterfaceIndex].StaticNameServers;
       const newDnsArray = originalAddresses.concat(newAddress);

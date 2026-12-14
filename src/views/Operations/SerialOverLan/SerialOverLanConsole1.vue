@@ -9,34 +9,35 @@
       data-test-id="sol-console1-accessDenied-alert"
     />
     <template v-else>
-      <b-row class="d-flex">
-        <b-col sm="4" md="6">
-          <alert
-            v-if="!connection && !disable"
-            variant="warning"
-            :small="true"
-            class="mt-4"
-            data-test-id="sol-console1-alert-disconnected"
+      <div
+        class="S-Lan-card-header d-flex justify-content-between"
+        data-test-id="serialOverLanConsole1-header-console"
+      >
+        <div class="S-Lan">
+          <icon-screen class="mr-2" />
+          <span
+            class="card-title"
+            data-test-id="serialOverLanConsole1-title-capturedSerialOverLan"
           >
-            <p class="col-form-label">
-              {{ $t('pageSerialOverLan.alert.disconnectedAlertMessage') }}
-            </p>
-          </alert>
-        </b-col>
-      </b-row>
-      <b-row class="d-flex">
-        <b-col class="d-flex flex-column justify-content-end">
-          <dl
-            class="mb-2"
-            sm="6"
-            md="6"
-            data-test-id="sol-console1-status-container"
+            {{ $t('pageSerialOverLan.capturedSerialOverLan') }} 1</span
           >
-            <dt class="d-inline font-weight-bold mr-1">
+        </div>
+        <div class="S-Lan">
+          <dl class="mb-0 mr-3 S-Lan">
+            <dt
+              class="S-Lan-Status m-1"
+              data-test-id="serialOverLanConsole1-label-status"
+            >
               {{ $t('pageSerialOverLan.status') }}:
             </dt>
-            <dd class="d-inline" data-test-id="sol-console1-status-text">
-              <status-icon :status="serverStatusIcon" />
+            <dd
+              class="S-Lan d-inline mb-0"
+              data-test-id="serialOverLanConsole1-status-connection"
+            >
+              <status-icon
+                :status="serverStatusIcon"
+                data-test-id="serialOverLanConsole1-icon-connectionStatus"
+              />
               {{
                 connection
                   ? $t('pageSerialOverLan.connected')
@@ -44,22 +45,44 @@
               }}
             </dd>
           </dl>
-        </b-col>
-
-        <b-col v-if="!isFullWindow" class="d-flex justify-content-end">
-          <b-button
-            variant="link"
-            type="button"
-            :disabled="disable"
-            data-test-id="sol-console1-button-openNewTab"
-            @click="openConsoleWindow()"
+          <div v-if="!isFullWindow" class="S-Lan">
+            <b-button
+              variant="primary"
+              type="button"
+              :disabled="disable"
+              data-test-id="sol-console1-button-openNewTab"
+              @click="openConsoleWindow()"
+            >
+              <icon-launch />
+              {{ $t('pageSerialOverLan.openNewTab') }}
+            </b-button>
+          </div>
+        </div>
+      </div>
+      <b-row class="d-flex justify-content-center">
+        <b-col sm="12" md="12">
+          <alert
+            v-if="!connection && !disable"
+            variant="warning"
+            :small="true"
+            class="mt-4"
+            data-test-id="sol-console1-alert-disconnected"
           >
-            <icon-launch />
-            {{ $t('pageSerialOverLan.openNewTab') }}
-          </b-button>
+            <p
+              class="col-form-label"
+              data-test-id="serialOverLanConsole1-text-disconnectedAlertMessage"
+            >
+              {{ $t('pageSerialOverLan.alert.disconnectedAlertMessage') }}
+            </p>
+          </alert>
         </b-col>
       </b-row>
-      <div id="terminal" ref="panel" data-test-id="sol-console1-terminal"></div>
+      <div
+        v-show="!disable"
+        id="terminal"
+        ref="panel"
+        data-test-id="sol-console1-terminal"
+      ></div>
     </template>
   </div>
 </template>
@@ -72,6 +95,7 @@ import { FitAddon } from 'xterm-addon-fit';
 import { Terminal } from 'xterm';
 import { throttle } from 'lodash';
 import IconLaunch from '@carbon/icons-vue/es/launch/20';
+import IconScreen from '@carbon/icons-vue/es/screen/20';
 import StatusIcon from '@/components/Global/StatusIcon';
 import { mapGetters, mapState } from 'vuex';
 import { privilegesId } from '@/store/modules/GlobalStore';
@@ -82,6 +106,7 @@ export default {
     AccessDeniedAlert,
     Alert,
     IconLaunch,
+    IconScreen,
     StatusIcon,
   },
   props: {
@@ -393,6 +418,11 @@ export default {
         '_blank',
         'directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=yes,width=600,height=550',
       );
+      if (!window.isConsoleWindow1) {
+        console.error('Unable to open SOL 1 window: popup blocked by browser.');
+        return;
+      }
+      this.closeTerminal();
       this.timeTrack();
       this.disable = true;
     },
@@ -414,7 +444,7 @@ export default {
         if (window.isConsoleWindow1 && window.isConsoleWindow1.closed) {
           this.disable = false; // Update disable property when window is closed
           if (!this.ws) {
-            this.openTerminal();
+            this.$nextTick(() => this.openTerminal());
           }
           // Clear interval once disable value is false
           clearInterval(this.intervalId);
@@ -428,6 +458,7 @@ export default {
 
 <style lang="scss" scoped>
 @import '~xterm/css/xterm.css';
+@import './SerialOverLan.scss';
 
 #terminal {
   overflow: auto;

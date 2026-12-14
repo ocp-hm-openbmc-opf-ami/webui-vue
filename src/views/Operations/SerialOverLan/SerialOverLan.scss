@@ -1,0 +1,144 @@
+$header-gradient: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+$card-header-gradient: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+
+.S-Lan-header {
+  display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  h1 {
+    font-size: 1.2rem !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    color: #fff !important;
+    line-height: 1.2 !important;
+  }
+
+  .heading {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .subtext {
+     font-size: 1rem !important;
+          font-weight: 400  !important;
+          opacity: 0.95 !important;
+          color: #eaf2fa !important;
+          margin-left: 0 !important;
+          line-height: 1.4 !important
+  }
+
+  .icon {
+    margin-right: 8px;
+  }
+
+  .S-Lan-header-content {
+    .header-description {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin: 0 !important;
+      line-height: 1.4 !important;
+    }
+  }
+
+  .help-icon {
+    cursor: pointer;
+    font-size: 1.1rem;
+    opacity: 0.9;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+.card {
+    border-radius: 16px !important;
+    border: none !important;
+}
+.card-body {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding: 0rem !important; 
+}
+.S-Lan-card-header {
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  border-radius: 16px 16px 0 0;
+  padding: 8px 18px 0 18px;
+}
+#terminal {
+  overflow: auto;
+}
+.alert.small {
+    margin: 6px 12px !important;
+    padding: 5px !important;
+    font-size: 0.9375rem;
+}
+.full-window-container {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(44, 62, 80, 0.08);
+    width: 97%;
+    margin: 1.5%;
+    border: none;
+}
+.S-Lan-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(44, 62, 80, 0.08);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+
+  .S-Lan-card-header {
+    background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+    color: #fff;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 10px 10px 0 0;
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+  }
+
+  .S-Lan-card-body {
+    padding: 1.5rem;
+  }
+}
+.card-title {
+    margin-bottom: 0rem !important;
+}
+.S-Lan {
+    display: flex;
+    color: white;
+    align-items: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+.S-Lan-Status {
+    display: flex;
+    color: white;
+    align-items: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+}

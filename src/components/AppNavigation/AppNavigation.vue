@@ -7,8 +7,10 @@
             <!-- Navigation items with no children -->
             <b-nav-item
               v-if="!navItem.children"
-              :key="index"
+              :key="`nav-leaf-${navItem.id || index}`"
               :to="navItem.route"
+              :exact="navItem.route === '/'"
+              active-class="nav-link--current"
               :data-test-id="`nav-item-${navItem.id}`"
             >
               <component :is="navItem.icon" />
@@ -16,7 +18,11 @@
             </b-nav-item>
 
             <!-- Navigation items with children -->
-            <li v-else :key="index" class="nav-item">
+            <li
+              v-else
+              :key="`nav-group-${navItem.id || index}`"
+              class="nav-item"
+            >
               <b-button
                 v-b-toggle="`${navItem.id}`"
                 variant="link"
@@ -30,7 +36,7 @@
                 <li class="nav-item">
                   <router-link
                     v-for="(subNavItem, i) of filteredNavItem(navItem.children)"
-                    :key="i"
+                    :key="`subnav-${subNavItem.id || subNavItem.route || i}`"
                     :to="subNavItem.route"
                     :data-test-id="`nav-item-${subNavItem.id}`"
                     class="nav-link"
@@ -48,7 +54,7 @@
       <div
         v-if="isNavigationOpen"
         id="nav-overlay"
-        class="nav-overlay"
+        class="nav-overlay nav-overlay--transparent"
         @click="toggleIsOpen"
       ></div>
     </transition>
@@ -66,14 +72,12 @@ export default {
   mixins: [AppNavigationMixin],
   data() {
     return {
-      isNavigationOpen: false,
+      isNavigationOpen: true,
       currentUserRole: null,
     };
   },
+  computed: {},
   watch: {
-    $route: function () {
-      this.isNavigationOpen = false;
-    },
     isNavigationOpen: function (isNavigationOpen) {
       this.$root.$emit('change-is-navigation-open', isNavigationOpen);
     },
@@ -81,6 +85,9 @@ export default {
   mounted() {
     this.getPrivilege();
     this.$root.$on('toggle-navigation', () => this.toggleIsOpen());
+    this.$nextTick(() =>
+      this.$root.$emit('change-is-navigation-open', this.isNavigationOpen),
+    );
   },
   methods: {
     toggleIsOpen() {
@@ -215,14 +222,10 @@ svg {
   width: $navigation-width;
   bottom: 0;
   left: 0;
-  z-index: $zindex-fixed;
+  z-index: $zindex-fixed + 2;
   overflow-y: auto;
   transform: translateX(-$navigation-width);
   transition: transform $exit-easing--productive $duration--moderate-02;
-
-  @include media-breakpoint-down(md) {
-    z-index: $zindex-fixed + 2;
-  }
 
   &.open,
   &:focus-within {
@@ -232,7 +235,6 @@ svg {
 
   @include media-breakpoint-up($responsive-layout-bp) {
     transition-duration: $duration--fast-01;
-    transform: translateX(0);
   }
 }
 .nav-container::-webkit-scrollbar {
@@ -250,8 +252,8 @@ svg {
   left: 0;
   right: 0;
   z-index: $zindex-fixed + 1;
-  background-color: $black;
-  opacity: 0.5;
+  background-color: transparent;
+  opacity: 1;
 
   &.fade-enter-active {
     transition: opacity $duration--moderate-02 $entrance-easing--productive;

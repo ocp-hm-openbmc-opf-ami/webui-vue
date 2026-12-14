@@ -135,13 +135,12 @@ const kvm1ControlStore = {
           );
         });
     },
-    async serverPowerOn({ dispatch, commit }, isKvm1) {
+    async serverPowerOn({ dispatch }, isKvm1) {
       const data = { ResetType: 'On' };
       return dispatch('serverPowerChange', data)
         .then(async () => {
           await checkForServerStatus.bind(this, 'on', isKvm1)();
-          commit('setOperationInProgress', false);
-          dispatch('getLastPowerOperationTime');
+          await dispatch('refreshServerStatus', 'on');
           return i18n.t('pageKvm.toast.success');
         })
         .catch((error) => {
@@ -149,13 +148,12 @@ const kvm1ControlStore = {
           throw new Error(i18n.t('pageKvm.toast.error'));
         });
     },
-    async serverSoftReboot({ dispatch, commit }, isKvm1) {
+    async serverSoftReboot({ dispatch }, isKvm1) {
       const data = { ResetType: 'GracefulRestart' };
       return dispatch('serverPowerChange', data)
         .then(async () => {
           await checkForServerStatus.bind(this, 'on', isKvm1)();
-          commit('setOperationInProgress', false);
-          dispatch('getLastPowerOperationTime');
+          await dispatch('refreshServerStatus', 'on');
           return i18n.t('pageKvm.toast.success');
         })
         .catch((error) => {
@@ -163,13 +161,12 @@ const kvm1ControlStore = {
           throw new Error(i18n.t('pageKvm.toast.error'));
         });
     },
-    async serverHardReboot({ dispatch, commit }, isKvm1) {
+    async serverHardReboot({ dispatch }, isKvm1) {
       const data = { ResetType: 'ForceRestart' };
       return dispatch('serverPowerChange', data)
         .then(async () => {
           await checkForServerStatus.bind(this, 'on', isKvm1)();
-          commit('setOperationInProgress', false);
-          dispatch('getLastPowerOperationTime');
+          await dispatch('refreshServerStatus', 'on');
           return i18n.t('pageKvm.toast.success');
         })
         .catch((error) => {
@@ -177,13 +174,12 @@ const kvm1ControlStore = {
           throw new Error(i18n.t('pageKvm.toast.error'));
         });
     },
-    async serverSoftPowerOff({ dispatch, commit }, isKvm1) {
+    async serverSoftPowerOff({ dispatch }, isKvm1) {
       const data = { ResetType: 'GracefulShutdown' };
       return dispatch('serverPowerChange', data)
         .then(async () => {
           await checkForServerStatus.bind(this, 'off', isKvm1)();
-          commit('setOperationInProgress', false);
-          dispatch('getLastPowerOperationTime');
+          await dispatch('refreshServerStatus', 'off');
           return i18n.t('pageKvm.toast.success');
         })
         .catch((error) => {
@@ -191,19 +187,28 @@ const kvm1ControlStore = {
           throw new Error(i18n.t('pageKvm.toast.error'));
         });
     },
-    async serverHardPowerOff({ dispatch, commit }, isKvm1) {
+    async serverHardPowerOff({ dispatch }, isKvm1) {
       const data = { ResetType: 'ForceOff' };
       return dispatch('serverPowerChange', data)
         .then(async () => {
           await checkForServerStatus.bind(this, 'off', isKvm1)();
-          commit('setOperationInProgress', false);
-          dispatch('getLastPowerOperationTime');
+          await dispatch('refreshServerStatus', 'off');
           return i18n.t('pageKvm.toast.success');
         })
         .catch((error) => {
           console.error(error);
           throw new Error(i18n.t('pageKvm.toast.error'));
         });
+    },
+    // Keeps the operation flagged as in progress until the host reaches the expected state (about 1 minute max).
+    async refreshServerStatus({ dispatch, commit, state }, expectedStatus) {
+      for (let attempt = 0; attempt < 12; attempt++) {
+        await dispatch('getLastPowerOperationTime');
+        if (state.serverStatus === expectedStatus) return;
+        commit('setOperationInProgress', true);
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+      }
+      commit('setOperationInProgress', false);
     },
     async serverPowerChange({ commit }, data) {
       commit('setOperationInProgress', true);

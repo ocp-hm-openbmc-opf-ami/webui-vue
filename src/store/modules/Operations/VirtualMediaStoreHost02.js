@@ -277,7 +277,7 @@ const VirtualMediaStoreHost02 = {
         .catch((error) => {
           console.log('Mount image:', error);
           if (
-            error.response.status == 400 &&
+            error.response.status == 409 &&
             error.response.data.error.code.includes('ResourceAlreadyExists')
           ) {
             throw new Error(
@@ -409,9 +409,12 @@ const VirtualMediaStoreHost02 = {
             WriteProtected: writeProtected,
           },
         )
-        .then(async () => {
-          await dispatch('getData');
-          await dispatch('getLocalMediaList');
+        .then(() => {
+          // Refresh in background so the caller can notify the user immediately.
+          Promise.all([
+            dispatch('getData'),
+            dispatch('getLocalMediaList'),
+          ]).catch((error) => console.log('Refresh after redirect:', error));
         })
         .catch((error) => {
           console.log('Start local media redirect:', error);
@@ -426,9 +429,12 @@ const VirtualMediaStoreHost02 = {
         .post(
           '/redfish/v1/Systems/system1/Actions/Oem/AmiVirtualMedia.LocalMediaStopRedirect',
         )
-        .then(async () => {
-          await dispatch('getData');
-          await dispatch('getLocalMediaList');
+        .then(() => {
+          // Refresh in background so the caller can notify the user immediately.
+          Promise.all([
+            dispatch('getData'),
+            dispatch('getLocalMediaList'),
+          ]).catch((error) => console.log('Refresh after stop:', error));
         })
         .catch((error) => {
           console.log('Stop local media redirect:', error);

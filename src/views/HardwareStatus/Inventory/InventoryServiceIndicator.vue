@@ -1,51 +1,63 @@
 <template>
-  <page-section
-    :section-title="$t('pageInventory.systemIndicator.sectionTitle')"
+  <div
+    class="form-background pl-4 pt-4 pb-1"
+    data-test-id="inventoryService-container-serviceIndicator"
   >
-    <div class="form-background pl-4 pt-4 pb-1">
-      <b-row>
-        <b-col sm="6" md="3">
-          <dl>
-            <dt>{{ $t('pageInventory.systemIndicator.powerStatus') }}</dt>
-            <dd>
-              {{ $t(powerStatus) }}
-            </dd>
-          </dl>
-        </b-col>
-        <b-col sm="6" md="3">
-          <dl>
-            <dt>
-              {{ $t('pageInventory.systemIndicator.identifyLed') }}
-            </dt>
-            <dd>
-              <b-form-checkbox
-                id="identifyLedSwitchService"
-                v-model="systems.locationIndicatorActive"
-                :disabled="isButtonDisable"
-                data-test-id="inventoryService-toggle-identifyLed"
-                switch
-                @change="toggleIdentifyLedSwitch"
+    <b-row>
+      <b-col sm="6" md="6" lg="6">
+        <dl class="d-flex font-weight-700">
+          <dt class="mb-0" data-test-id="inventoryService-label-powerStatus">
+            {{ $t('pageInventory.systemIndicator.powerStatus') }}
+            <span
+              class="ml-2"
+              data-test-id="inventoryService-value-powerStatus"
+              >{{ $t(powerStatus) }}</span
+            >
+          </dt>
+        </dl>
+      </b-col>
+      <b-col sm="6" md="6" lg="6">
+        <dl class="d-flex font-weight-700">
+          <dt class="mb-0" data-test-id="inventoryService-label-identifyLed">
+            {{ $t('pageInventory.systemIndicator.identifyLed') }}
+          </dt>
+          <dd
+            class="mb-0 ml-2"
+            data-test-id="inventoryService-value-identifyLed"
+          >
+            <b-form-checkbox
+              id="identifyLedSwitchService"
+              v-model="systems.locationIndicatorActive"
+              :disabled="isButtonDisable"
+              data-test-id="inventoryService-toggle-identifyLed"
+              switch
+              @change="toggleIdentifyLedSwitch"
+            >
+              <span
+                v-if="systems.locationIndicatorActive"
+                data-test-id="inventoryService-status-identifyLedOn"
               >
-                <span v-if="systems.locationIndicatorActive">
-                  {{ $t('global.status.on') }}
-                </span>
-                <span v-else>{{ $t('global.status.off') }}</span>
-              </b-form-checkbox>
-            </dd>
-          </dl>
-        </b-col>
-      </b-row>
-    </div>
-  </page-section>
+                {{ $t('global.status.on') }}
+              </span>
+              <span
+                v-else
+                data-test-id="inventoryService-status-identifyLedOff"
+              >
+                {{ $t('global.status.off') }}
+              </span>
+            </b-form-checkbox>
+          </dd>
+        </dl>
+      </b-col>
+    </b-row>
+  </div>
 </template>
 <script>
-import PageSection from '@/components/Global/PageSection';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 
 export default {
-  components: { PageSection },
   mixins: [BVToastMixin],
   computed: {
     ...mapGetters('global', ['userPrivilege']),
@@ -97,3 +109,5 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped src="./Inventory.scss"></style>

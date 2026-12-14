@@ -1,221 +1,461 @@
 <template>
   <b-container fluid="xl">
-    <page-title :description="$t('pageCups.pageDescription')" />
-    <div class="form-background p-3">
-      <b-row>
-        <b-col md="2">
-          <dl>
-            <dt>
-              <b>{{ $t('pageCups.dynamicLoadFactor') }}</b>
-            </dt>
-          </dl>
-          <dl>
-            <dt class="font-style">
-              {{ $t('pageCups.dynamicLoadFactorCoreLoadFactor') }}
-            </dt>
-            <dd>
-              {{ DynamicCoreLoadFactor }}
-            </dd>
-          </dl>
+    <!-- CUPS Configuration Main Container -->
+    <div class="main-container">
+      <!-- Main Header -->
+      <div
+        class="main-header"
+        data-test-id="cupsConfiguration-container-header"
+      >
+        <div class="header-content">
+          <div class="header-title-block">
+            <div class="header-title-row">
+              <h1 data-test-id="cupsConfiguration-text-title">
+                {{ $t('appPageTitle.cups') }}
+              </h1>
+              <b-icon-question-circle
+                v-b-tooltip.click
+                :title="$t('pageCups.helpToggle')"
+                class="help-toggle-icon ml-2"
+                font-scale="1"
+                data-test-id="cupsConfiguration-icon-helpToggle"
+                @click.stop="showHelp = !showHelp"
+              />
+            </div>
+            <div
+              class="header-subtitle"
+              data-test-id="cupsConfiguration-text-subtitle"
+            >
+              {{ $t('pageCups.cupsConfigurationSubtitle') }}
+            </div>
+          </div>
+        </div>
+      </div>
 
-          <dl>
-            <dt class="font-style">
-              {{ $t('pageCups.dynamicLoadFactorMemoryLoadFactor') }}
-            </dt>
-            <dd>{{ DynamicMemoryLoadFactor }}</dd>
-          </dl>
+      <!-- Single Main Card Container - System Information Style -->
+      <div
+        class="main-configuration-card"
+        data-test-id="cupsConfiguration-card-cupsConfiguration"
+      >
+        <!-- Main Card Header -->
+        <div class="main-card-header">
+          <h3
+            class="main-card-title"
+            data-test-id="cupsConfiguration-header-cupsConfiguration"
+          >
+            {{ $t('pageCups.cupsConfiguration') }}
+          </h3>
+        </div>
 
-          <dl>
-            <dt class="font-style">
-              {{ $t('pageCups.dynamicLoadFactorIioLoadFactor') }}
-            </dt>
-            <dd>{{ DynamicIioLoadFactor }}</dd>
-          </dl>
-        </b-col>
-        <b-col md="5">
-          <dl>
-            <dt>
-              <b>{{ $t('pageCups.staticLoadFactor') }}</b>
-            </dt>
-          </dl>
-          <b-form-text id="cups-service-help-block">
-            {{ $t('pageCups.staticLoaderFactorSum') }}
-            <br />
-          </b-form-text>
-          <b-form-group :label="$t('pageCups.staticLoadFactorCoreLoadFactor')">
-            <b-form-input
-              id="cups-service-staticCoreLoadFactor"
-              v-model="StaticCoreLoadFactor"
-              class="input"
-              type="text"
-              aria-describedby="cups-service-help-block"
-              data-test-id="cups-service-input-staticCoreLoadFactor"
-              :disabled="LoadFactorConfiguration === 'Dynamic'"
-              :state="getValidationState($v.StaticCoreLoadFactor)"
-              @input="$v.StaticCoreLoadFactor.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.StaticCoreLoadFactor.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-          <b-form-group
-            :label="$t('pageCups.staticLoadFactorMemoryLoadFactor')"
+        <!-- Configuration Cards Container -->
+        <div class="cards-container">
+          <!-- Dynamic Load Factor Configuration Card - First card (4 grids) -->
+          <div
+            class="info-card dynamic-card"
+            data-test-id="cupsConfiguration-card-dynamicLoadFactor"
           >
-            <b-form-input
-              id="cups-service-staticMemoryLoadFactor"
-              v-model="StaticMemoryLoadFactor"
-              class="input"
-              type="text"
-              data-test-id="cups-service-input-staticMemoryLoadFactor"
-              :disabled="LoadFactorConfiguration === 'Dynamic'"
-              :state="getValidationState($v.StaticMemoryLoadFactor)"
-              @input="$v.StaticMemoryLoadFactor.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.StaticMemoryLoadFactor.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-          <b-form-group :label="$t('pageCups.staticLoadFactorIioLoadFactor')">
-            <b-form-input
-              id="cups-service-staticIioLoadFactor"
-              v-model="StaticIioLoadFactor"
-              class="input"
-              type="text"
-              data-test-id="cups-service-input-staticIioLoadFactor"
-              :disabled="LoadFactorConfiguration === 'Dynamic'"
-              :state="getValidationState($v.StaticIioLoadFactor)"
-              @input="$v.StaticIioLoadFactor.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.StaticIioLoadFactor.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-        </b-col>
-        <b-col md="5">
-          <dl>
-            <dt>
-              <b>{{ $t('pageCups.cupsService') }}</b>
-            </dt>
-          </dl>
-          <b-form-group :label="$t('pageCups.cupsServiceCoreInterval')">
-            <b-form-text id="cups-service-help-block">
-              {{ $t('pageCups.cupsIntervelHelpContent') }}
-              <br />
-            </b-form-text>
-            <b-form-input
-              id="cups-service-Interval"
-              v-model="CupsServiceInterval"
-              class="input"
-              type="text"
-              aria-describedby="cups-service-help-block"
-              data-test-id="cups-service-input-Interval"
-              :state="getValidationState($v.CupsServiceInterval)"
-              @input="$v.CupsServiceInterval.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.CupsServiceInterval.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template v-else-if="!$v.CupsServiceInterval.pattern">
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-          <b-form-group :label="$t('pageCups.cupsServiceAveragingPeriod')">
-            <b-form-text id="cups-service-help-block">
-              {{ $t('pageCups.cupsAveragingPeriodContent') }}
-              <br />
-            </b-form-text>
-            <b-form-input
-              id="cups-service-AveragingPeriod"
-              v-model="CupsServiceAveragingPeriod"
-              class="input"
-              type="text"
-              aria-describedby="cups-service-help-block"
-              data-test-id="cups-service-input-AveragingPeriod"
-              :state="getValidationState($v.CupsServiceAveragingPeriod)"
-              @input="$v.CupsServiceAveragingPeriod.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.CupsServiceAveragingPeriod.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template v-else-if="!$v.CupsServiceAveragingPeriod.pattern">
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-form-group>
-          <b-form-group
-            class="form-radio"
-            :label="$t('pageCups.loadFactorConfiguration')"
-          >
-            <b-row>
-              <b-col md="3">
-                <b-form-radio
-                  v-model="LoadFactorConfiguration"
-                  name="cups-service-change-static"
-                  value="Static"
-                  data-test-id="cups-loadFactorConfiguration-static"
-                  @input="$v.LoadFactorConfiguration.$touch()"
-                >
-                  {{ $t('pageCups.static') }}
-                </b-form-radio>
-              </b-col>
-              <b-col md="3">
-                <b-form-radio
-                  v-model="LoadFactorConfiguration"
-                  name="cups-service-change-dynamic"
-                  value="Dynamic"
-                  data-test-id="cups-loadFactorConfiguration-dynamic"
-                  @input="$v.LoadFactorConfiguration.$touch()"
-                >
-                  {{ $t('pageCups.dynamic') }}
-                </b-form-radio>
-              </b-col>
-            </b-row>
-          </b-form-group>
-          <b-row class="mt-4 mb-5">
-            <b-col>
-              <b-btn
-                variant="primary"
-                type="submit"
-                class="btn-style"
-                data-test-id="cupsService-button-saveSettings"
-                :disabled="isButtonDisable"
-                @click="createCupsServices"
+            <div class="card-header">
+              <span
+                class="card-title mb-0"
+                data-test-id="cupsConfiguration-title-dynamicLoadFactor"
               >
-                <icon-save />
-                {{ $t('global.action.save') }}
-              </b-btn>
-            </b-col>
-          </b-row>
-        </b-col>
-      </b-row>
+                {{ $t('pageCups.dynamicLoadFactor') }}
+                <b-icon-question-circle
+                  v-if="showHelp"
+                  v-b-tooltip.hover
+                  :title="$t('pageCups.dynamicLoadFactorHelp')"
+                  class="ml-1"
+                  data-test-id="cupsConfiguration-icon-dynamicLoadFactorHelp"
+                />
+              </span>
+            </div>
+            <div class="card-body">
+              <div class="info-grid">
+                <div class="info-row">
+                  <span
+                    class="info-label"
+                    data-test-id="cupsConfiguration-label-dynamicCoreLoadFactor"
+                  >
+                    {{ $t('pageCups.dynamicLoadFactorCoreLoadFactor') }}
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="$t('pageCups.dynamicCoreFactorHelp')"
+                      class="ml-1"
+                      data-test-id="cupsConfiguration-icon-dynamicCoreFactorHelp"
+                    />
+                  </span>
+                  <span
+                    class="info-value"
+                    data-test-id="cupsConfiguration-value-dynamicCoreLoadFactor"
+                    >{{ DynamicCoreLoadFactor }}</span
+                  >
+                </div>
+                <div class="info-row">
+                  <span
+                    class="info-label"
+                    data-test-id="cupsConfiguration-label-dynamicMemoryLoadFactor"
+                  >
+                    {{ $t('pageCups.dynamicLoadFactorMemoryLoadFactor') }}
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="$t('pageCups.dynamicMemoryFactorHelp')"
+                      class="ml-1"
+                      data-test-id="cupsConfiguration-icon-dynamicMemoryFactorHelp"
+                    />
+                  </span>
+                  <span
+                    class="info-value"
+                    data-test-id="cupsConfiguration-value-dynamicMemoryLoadFactor"
+                    >{{ DynamicMemoryLoadFactor }}</span
+                  >
+                </div>
+                <div class="info-row">
+                  <span
+                    class="info-label"
+                    data-test-id="cupsConfiguration-label-dynamicIioLoadFactor"
+                  >
+                    {{ $t('pageCups.dynamicLoadFactorIioLoadFactor') }}
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="$t('pageCups.dynamicIioFactorHelp')"
+                      class="ml-1"
+                      data-test-id="cupsConfiguration-icon-dynamicIioFactorHelp"
+                    />
+                  </span>
+                  <span
+                    class="info-value"
+                    data-test-id="cupsConfiguration-value-dynamicIioLoadFactor"
+                    >{{ DynamicIioLoadFactor }}</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CUPS Service Configuration Card - Second card (4 grids) -->
+          <div
+            class="info-card service-card"
+            data-test-id="cupsConfiguration-card-cupsService"
+          >
+            <div class="card-header">
+              <span
+                class="card-title mb-0"
+                data-test-id="cupsConfiguration-title-cupsService"
+              >
+                {{ $t('pageCups.cupsService') }}
+                <b-icon-question-circle
+                  v-if="showHelp"
+                  v-b-tooltip.hover
+                  :title="$t('pageCups.cupsServiceHelp')"
+                  class="ml-1"
+                  data-test-id="cupsConfiguration-icon-cupsServiceHelp"
+                />
+              </span>
+            </div>
+            <div class="card-body">
+              <div class="form-fields">
+                <div class="form-row">
+                  <label
+                    class="field-label"
+                    data-test-id="cupsConfiguration-label-cupsServiceCoreInterval"
+                  >
+                    {{ $t('pageCups.cupsServiceCoreInterval') }}
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="$t('pageCups.cupsIntervelHelpContent')"
+                      class="ml-1"
+                      data-test-id="cupsConfiguration-icon-cupsIntervalHelp"
+                    />
+                  </label>
+                  <b-form-input
+                    id="cups-service-Interval"
+                    v-model="CupsServiceInterval"
+                    class="form-input"
+                    type="text"
+                    data-test-id="cups-service-input-Interval"
+                    :state="getValidationState($v.CupsServiceInterval)"
+                    @input="$v.CupsServiceInterval.$touch()"
+                  />
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="cupsConfiguration-text-cupsServiceIntervalInvalid"
+                  >
+                    <template v-if="!$v.CupsServiceInterval.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template v-else-if="!$v.CupsServiceInterval.pattern">
+                      {{ $t('global.form.invalidFormat') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </div>
+
+                <div class="form-row">
+                  <label
+                    class="field-label"
+                    data-test-id="cupsConfiguration-label-cupsServiceAveragingPeriod"
+                  >
+                    {{ $t('pageCups.cupsServiceAveragingPeriod') }}
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="$t('pageCups.cupsAveragingPeriodContent')"
+                      class="ml-1"
+                      data-test-id="cupsConfiguration-icon-cupsAveragingPeriodHelp"
+                    />
+                  </label>
+                  <b-form-input
+                    id="cups-service-AveragingPeriod"
+                    v-model="CupsServiceAveragingPeriod"
+                    class="form-input"
+                    type="text"
+                    data-test-id="cups-service-input-AveragingPeriod"
+                    :state="getValidationState($v.CupsServiceAveragingPeriod)"
+                    @input="$v.CupsServiceAveragingPeriod.$touch()"
+                  />
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="cupsConfiguration-text-cupsServiceAveragingPeriodInvalid"
+                  >
+                    <template v-if="!$v.CupsServiceAveragingPeriod.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template
+                      v-else-if="!$v.CupsServiceAveragingPeriod.pattern"
+                    >
+                      {{ $t('global.form.invalidFormat') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cards-container">
+          <!-- Static Load Factor Configuration Card - Third card (4 grids) -->
+          <div
+            class="info-card static-card"
+            data-test-id="cupsConfiguration-card-staticLoadFactor"
+          >
+            <div class="card-header">
+              <div class="card-header-content">
+                <span
+                  class="card-title mb-0"
+                  data-test-id="cupsConfiguration-title-staticLoadFactor"
+                >
+                  {{ $t('pageCups.staticLoadFactor') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageCups.staticLoadFactorHelp')"
+                    class="ml-1"
+                    data-test-id="cupsConfiguration-icon-staticLoadFactorHelp"
+                  />
+                </span>
+                <div class="config-group header-config">
+                  <label
+                    class="field-label config-label"
+                    data-test-id="cupsConfiguration-label-loadFactorConfiguration"
+                  >
+                    {{ $t('pageCups.loadFactorConfiguration') }}
+                    <b-icon-question-circle
+                      v-if="showHelp"
+                      v-b-tooltip.hover
+                      :title="$t('pageCups.loadFactorConfigurationHelp')"
+                      class="ml-1"
+                      data-test-id="cupsConfiguration-icon-loadFactorConfigurationHelp"
+                    />
+                  </label>
+                  <div class="radio-group">
+                    <b-form-radio
+                      v-model="LoadFactorConfiguration"
+                      name="cups-service-change-static"
+                      value="Static"
+                      data-test-id="cups-loadFactorConfiguration-static"
+                      class="custom-radio"
+                      @input="$v.LoadFactorConfiguration.$touch()"
+                    >
+                      {{ $t('pageCups.static') }}
+                    </b-form-radio>
+                    <b-form-radio
+                      v-model="LoadFactorConfiguration"
+                      name="cups-service-change-dynamic"
+                      value="Dynamic"
+                      data-test-id="cups-loadFactorConfiguration-dynamic"
+                      class="custom-radio"
+                      @input="$v.LoadFactorConfiguration.$touch()"
+                    >
+                      {{ $t('pageCups.dynamic') }}
+                    </b-form-radio>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div
+                class="help-info"
+                data-test-id="cupsConfiguration-text-staticLoaderFactorSum"
+              >
+                <info-icon class="info-icon" />
+                {{ $t('pageCups.staticLoaderFactorSum') }}
+              </div>
+
+              <div class="form-fields">
+                <b-row>
+                  <!-- Core Load Factor -->
+                  <b-col cols="4">
+                    <div class="field-group">
+                      <label
+                        class="field-label"
+                        data-test-id="cupsConfiguration-label-staticCoreLoadFactor"
+                      >
+                        {{ $t('pageCups.staticLoadFactorCoreLoadFactor') }}
+                        <b-icon-question-circle
+                          v-if="showHelp"
+                          v-b-tooltip.hover
+                          :title="$t('pageCups.staticCoreFactorHelp')"
+                          class="ml-1"
+                          data-test-id="cupsConfiguration-icon-staticCoreFactorHelp"
+                        />
+                      </label>
+                      <b-form-input
+                        id="cups-service-staticCoreLoadFactor"
+                        v-model="StaticCoreLoadFactor"
+                        class="form-input"
+                        type="text"
+                        data-test-id="cups-service-input-staticCoreLoadFactor"
+                        :disabled="LoadFactorConfiguration === 'Dynamic'"
+                        :state="getValidationState($v.StaticCoreLoadFactor)"
+                        @input="$v.StaticCoreLoadFactor.$touch()"
+                      />
+                      <b-form-invalid-feedback
+                        role="alert"
+                        data-test-id="cupsConfiguration-text-staticCoreLoadFactorInvalid"
+                      >
+                        <template v-if="!$v.StaticCoreLoadFactor.required">
+                          {{ $t('global.form.fieldRequired') }}
+                        </template>
+                      </b-form-invalid-feedback>
+                    </div>
+                  </b-col>
+
+                  <!-- Memory Load Factor -->
+                  <b-col cols="4">
+                    <div class="field-group">
+                      <label
+                        class="field-label"
+                        data-test-id="cupsConfiguration-label-staticMemoryLoadFactor"
+                      >
+                        {{ $t('pageCups.staticLoadFactorMemoryLoadFactor') }}
+                        <b-icon-question-circle
+                          v-if="showHelp"
+                          v-b-tooltip.hover
+                          :title="$t('pageCups.staticMemoryFactorHelp')"
+                          class="ml-1"
+                          data-test-id="cupsConfiguration-icon-staticMemoryFactorHelp"
+                        />
+                      </label>
+                      <b-form-input
+                        id="cups-service-staticMemoryLoadFactor"
+                        v-model="StaticMemoryLoadFactor"
+                        class="form-input"
+                        type="text"
+                        data-test-id="cups-service-input-staticMemoryLoadFactor"
+                        :disabled="LoadFactorConfiguration === 'Dynamic'"
+                        :state="getValidationState($v.StaticMemoryLoadFactor)"
+                        @input="$v.StaticMemoryLoadFactor.$touch()"
+                      />
+                      <b-form-invalid-feedback
+                        role="alert"
+                        data-test-id="cupsConfiguration-text-staticMemoryLoadFactorInvalid"
+                      >
+                        <template v-if="!$v.StaticMemoryLoadFactor.required">
+                          {{ $t('global.form.fieldRequired') }}
+                        </template>
+                      </b-form-invalid-feedback>
+                    </div>
+                  </b-col>
+
+                  <!-- IIO Load Factor -->
+                  <b-col cols="4">
+                    <div class="field-group">
+                      <label
+                        class="field-label"
+                        data-test-id="cupsConfiguration-label-staticIioLoadFactor"
+                      >
+                        {{ $t('pageCups.staticLoadFactorIioLoadFactor') }}
+                        <b-icon-question-circle
+                          v-if="showHelp"
+                          v-b-tooltip.hover
+                          :title="$t('pageCups.staticIioFactorHelp')"
+                          class="ml-1"
+                          data-test-id="cupsConfiguration-icon-staticIioFactorHelp"
+                        />
+                      </label>
+                      <b-form-input
+                        id="cups-service-staticIioLoadFactor"
+                        v-model="StaticIioLoadFactor"
+                        class="form-input"
+                        type="text"
+                        data-test-id="cups-service-input-staticIioLoadFactor"
+                        :disabled="LoadFactorConfiguration === 'Dynamic'"
+                        :state="getValidationState($v.StaticIioLoadFactor)"
+                        @input="$v.StaticIioLoadFactor.$touch()"
+                      />
+                      <b-form-invalid-feedback
+                        role="alert"
+                        data-test-id="cupsConfiguration-text-staticIioLoadFactorInvalid"
+                      >
+                        <template v-if="!$v.StaticIioLoadFactor.required">
+                          {{ $t('global.form.fieldRequired') }}
+                        </template>
+                      </b-form-invalid-feedback>
+                    </div>
+                  </b-col>
+                </b-row>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Footer Section with Save Button -->
+        <div class="main-card-footer">
+          <div class="footer-actions">
+            <b-btn
+              variant="primary"
+              type="submit"
+              data-test-id="cupsService-button-saveSettings"
+              :disabled="isButtonDisable"
+              @click="createCupsServices"
+            >
+              <icon-save class="icon" />
+              {{ $t('global.action.save') }}
+            </b-btn>
+          </div>
+        </div>
+      </div>
     </div>
   </b-container>
 </template>
 <script>
 import { required, requiredIf } from 'vuelidate/lib/validators';
-import PageTitle from '@/components/Global/PageTitle';
 import { mapState } from 'vuex';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import IconSave from '@carbon/icons-vue/es/save/20';
+import InfoIcon from '@carbon/icons-vue/es/information/16';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 export default {
   name: 'Cups',
-  components: { PageTitle, IconSave },
+  components: { IconSave, InfoIcon },
   mixins: [VuelidateMixin, BVToastMixin, LoadingBarMixin],
   data() {
     return {
+      showHelp: false,
       StaticCoreLoadFactor: this.$store.getters['cups/staticCoreLoadFactor'],
       StaticMemoryLoadFactor:
         this.$store.getters['cups/staticMemoryLoadFactor'],
@@ -400,19 +640,5 @@ export default {
 };
 </script>
 <style scoped lang="scss">
-.font-style {
-  font-weight: 700;
-}
-
-.form-radio {
-  margin-top: -20px;
-}
-
-.btn-style {
-  float: right;
-}
-.input {
-  width: 75%;
-  height: 40px;
-}
+@import './CupsConfiguration.scss';
 </style>

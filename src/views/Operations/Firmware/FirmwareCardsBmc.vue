@@ -1,75 +1,133 @@
 <template>
   <div>
-    <page-section :section-title="sectionTitle">
-      <b-card-group deck>
-        <!-- Running image -->
-        <b-card>
-          <template #header>
-            <p class="font-weight-bold m-0">
-              {{ $t('pageFirmware.cardTitleRunning') }}
-            </p>
-          </template>
-          <dl class="mb-0">
-            <dt>{{ $t('pageFirmware.cardBodyVersion') }}</dt>
-            <dd class="mb-0">
+    <div class="page-section">
+      <b-card data-test-id="firmwareCardsBmc-card-bmc">
+        <template #header>
+          <div
+            class="card-header-styled"
+            data-test-id="firmwareCardsBmc-header-bmc"
+          >
+            <div class="d-flex align-items-center">
+              <icon-chip class="mr-2" />
+              <span
+                class="card-header-title"
+                data-test-id="firmwareCardsBmc-title-sectionTitle"
+              >
+                {{ sectionTitle }}
+              </span>
+              <b-icon-question-circle
+                v-if="showHelp"
+                v-b-tooltip.hover
+                :title="$t('pageFirmware.bmcSectionHelp')"
+                class="card-header-help-icon ml-2"
+                font-scale="0.9"
+                data-test-id="firmwareCardsBmc-icon-bmcSectionHelp"
+              />
+            </div>
+            <b-btn
+              v-if="!switchToBackupImageDisabled && !isPageDisabled && backup"
+              v-b-modal.modal-switch-to-running
+              data-test-id="firmware-button-switchToRunning"
+              variant="primary"
+              size="sm"
+            >
+              <icon-switch class="d-none d-sm-inline-block mr-1" />
+              {{ $t('pageFirmware.cardActionSwitchToRunning') }}
+            </b-btn>
+          </div>
+        </template>
+        <b-card-body>
+          <!-- Running Version -->
+          <div class="firmware-info-section">
+            <div
+              class="firmware-label d-flex align-items-center"
+              data-test-id="firmwareCardsBmc-label-runningVersion"
+            >
+              <strong>{{ $t('pageFirmware.cardTitleRunning') }}</strong>
+              <b-icon-question-circle
+                v-if="showHelp"
+                v-b-tooltip.hover
+                :title="$t('pageFirmware.runningImageHelp')"
+                class="ml-1"
+                font-scale="0.9"
+                data-test-id="firmwareCardsBmc-icon-runningImageHelp"
+              />
+            </div>
+            <div
+              class="firmware-version"
+              data-test-id="firmwareCardsBmc-value-runningVersion"
+            >
               {{ runningVersion }}
-            </dd>
-            <dd v-if="runningVersion != '--'" class="mb-0">
-              ({{ bmcActiveFirmwareId }})
-            </dd>
-          </dl>
-        </b-card>
+              <span
+                v-if="runningVersion != '--'"
+                class="d-block text-muted"
+                data-test-id="firmwareCardsBmc-value-bmcActiveFirmwareId"
+              >
+                {{ bmcActiveFirmwareId }}
+              </span>
+            </div>
+          </div>
 
-        <!-- Backup image -->
-        <b-card>
-          <template #header>
-            <p class="font-weight-bold m-0">
-              {{ $t('pageFirmware.cardTitleBackup') }}
-            </p>
-          </template>
-          <dl>
-            <dt>{{ $t('pageFirmware.cardBodyVersion') }}</dt>
-            <dd>
-              <status-icon v-if="showBackupImageStatus" status="danger" />
-              <span v-if="showBackupImageStatus" class="sr-only">
+          <!-- Backup Version -->
+          <div class="firmware-info-section">
+            <div
+              class="firmware-label d-flex align-items-center"
+              data-test-id="firmwareCardsBmc-label-backupVersion"
+            >
+              <strong>{{ $t('pageFirmware.cardTitleBackup') }}</strong>
+              <b-icon-question-circle
+                v-if="showHelp"
+                v-b-tooltip.hover
+                :title="$t('pageFirmware.backupImageHelp')"
+                class="ml-1"
+                font-scale="0.9"
+                data-test-id="firmwareCardsBmc-icon-backupImageHelp"
+              />
+            </div>
+            <div
+              class="firmware-version"
+              data-test-id="firmwareCardsBmc-value-backupVersion"
+            >
+              <status-icon
+                v-if="showBackupImageStatus"
+                status="danger"
+                data-test-id="firmwareCardsBmc-status-backupImage"
+              />
+              <span
+                v-if="showBackupImageStatus"
+                class="sr-only"
+                data-test-id="firmwareCardsBmc-text-backupStatus"
+              >
                 {{ backupStatus }}
               </span>
               {{ backupVersion }}
-            </dd>
-          </dl>
-          <b-btn
-            v-if="!switchToBackupImageDisabled"
-            v-b-modal.modal-switch-to-running
-            data-test-id="firmware-button-switchToRunning"
-            variant="link"
-            size="sm"
-            class="py-0 px-1 mt-2"
-            :disabled="isPageDisabled || !backup"
-          >
-            <icon-switch class="d-none d-sm-inline-block" />
-            {{ $t('pageFirmware.cardActionSwitchToRunning') }}
-          </b-btn>
-        </b-card>
-      </b-card-group>
-    </page-section>
+            </div>
+          </div>
+        </b-card-body>
+      </b-card>
+    </div>
     <modal-switch-to-running :backup="backupVersion" @ok="switchToRunning" />
   </div>
 </template>
 
 <script>
 import IconSwitch from '@carbon/icons-vue/es/arrows--horizontal/20';
-import PageSection from '@/components/Global/PageSection';
+import IconChip from '@carbon/icons-vue/es/chip/20';
 import LoadingBarMixin, { loading } from '@/components/Mixins/LoadingBarMixin';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 
 import ModalSwitchToRunning from './FirmwareModalSwitchToRunning';
 
 export default {
-  components: { IconSwitch, ModalSwitchToRunning, PageSection },
+  components: { IconSwitch, IconChip, ModalSwitchToRunning },
   mixins: [BVToastMixin, LoadingBarMixin],
   props: {
     isPageDisabled: {
       required: true,
+      type: Boolean,
+      default: false,
+    },
+    showHelp: {
       type: Boolean,
       default: false,
     },
@@ -146,3 +204,6 @@ export default {
   },
 };
 </script>
+<style scoped lang="scss">
+@import './Firmware.scss';
+</style>

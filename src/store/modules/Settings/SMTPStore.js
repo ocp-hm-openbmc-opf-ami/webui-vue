@@ -30,10 +30,6 @@ const SmtpStore = {
       serverAddress: null,
       port: null,
       senderEmailAddress: null,
-      recipientEmailAddress1: '',
-      recipientEmailAddress2: '',
-      recipientEmailAddress3: '',
-      recipientEmailAddress4: '',
       tlsEnable: false,
       authentication: false,
       username: '',
@@ -49,10 +45,6 @@ const SmtpStore = {
       serverAddress: null,
       port: null,
       senderEmailAddress: null,
-      recipientEmailAddress1: '',
-      recipientEmailAddress2: '',
-      recipientEmailAddress3: '',
-      recipientEmailAddress4: '',
       tlsEnable: false,
       authentication: false,
       username: '',
@@ -78,22 +70,6 @@ const SmtpStore = {
         state.primary.port = smtpData.PrimaryConfiguration?.Port;
         state.primary.senderEmailAddress =
           smtpData.PrimaryConfiguration?.Sender;
-        state.primary.recipientEmailAddress1 = smtpData.PrimaryConfiguration
-          ?.Recipient[0]
-          ? smtpData.PrimaryConfiguration?.Recipient[0]
-          : '';
-        state.primary.recipientEmailAddress2 = smtpData.PrimaryConfiguration
-          ?.Recipient[1]
-          ? smtpData.PrimaryConfiguration?.Recipient[1]
-          : '';
-        state.primary.recipientEmailAddress3 = smtpData.PrimaryConfiguration
-          ?.Recipient[2]
-          ? smtpData.PrimaryConfiguration?.Recipient[2]
-          : '';
-        state.primary.recipientEmailAddress4 = smtpData.PrimaryConfiguration
-          ?.Recipient[3]
-          ? smtpData.PrimaryConfiguration?.Recipient[3]
-          : '';
         state.primary.tlsEnable = smtpData.PrimaryConfiguration?.TLSEnable;
         state.primary.authentication =
           smtpData.PrimaryConfiguration?.Authentication;
@@ -115,22 +91,6 @@ const SmtpStore = {
         state.secondary.port = smtpData.SecondaryConfiguration?.Port;
         state.secondary.senderEmailAddress =
           smtpData.SecondaryConfiguration?.Sender;
-        state.secondary.recipientEmailAddress1 = smtpData.SecondaryConfiguration
-          ?.Recipient[0]
-          ? smtpData.SecondaryConfiguration?.Recipient[0]
-          : '';
-        state.secondary.recipientEmailAddress2 = smtpData.SecondaryConfiguration
-          ?.Recipient[1]
-          ? smtpData.SecondaryConfiguration?.Recipient[1]
-          : '';
-        state.secondary.recipientEmailAddress3 = smtpData.SecondaryConfiguration
-          ?.Recipient[2]
-          ? smtpData.SecondaryConfiguration?.Recipient[2]
-          : '';
-        state.secondary.recipientEmailAddress4 = smtpData.SecondaryConfiguration
-          ?.Recipient[3]
-          ? smtpData.SecondaryConfiguration?.Recipient[3]
-          : '';
         state.secondary.tlsEnable = smtpData.SecondaryConfiguration?.TLSEnable;
         state.secondary.authentication =
           smtpData.SecondaryConfiguration?.Authentication;

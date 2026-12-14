@@ -3,13 +3,21 @@
     <page-title :description="$t('pageFactoryReset.description')" />
 
     <!-- Reset Form -->
-    <b-form id="factory-reset" @submit.prevent="onResetSubmit">
+    <b-form
+      id="factory-reset"
+      data-test-id="factoryReset-form-reset"
+      @submit.prevent="onResetSubmit"
+    >
       <b-row>
         <b-col md="8">
-          <b-form-group :label="$t('pageFactoryReset.form.resetOptionsLabel')">
+          <b-form-group
+            :label="$t('pageFactoryReset.form.resetOptionsLabel')"
+            data-test-id="factoryReset-group-resetOptions"
+          >
             <b-form-radio-group
               id="factory-reset-options"
               v-model="resetOption"
+              data-test-id="factoryReset-radioGroup-resetOptions"
               stacked
             >
               <b-form-radio
@@ -20,7 +28,11 @@
               >
                 {{ $t('pageFactoryReset.form.resetBiosOptionLabel') }}
               </b-form-radio>
-              <b-form-text id="reset-bios" class="ml-4 mb-3">
+              <b-form-text
+                id="reset-bios"
+                class="ml-4 mb-3"
+                data-test-id="factoryReset-text-resetBiosHelper"
+              >
                 {{ $t('pageFactoryReset.form.resetBiosOptionHelperText') }}
               </b-form-text>
 
@@ -32,7 +44,11 @@
               >
                 {{ $t('pageFactoryReset.form.resetToDefaultsOptionLabel') }}
               </b-form-radio>
-              <b-form-text id="reset-to-defaults" class="ml-4 mb-3">
+              <b-form-text
+                id="reset-to-defaults"
+                class="ml-4 mb-3"
+                data-test-id="factoryReset-text-resetToDefaultsHelper"
+              >
                 {{
                   $t('pageFactoryReset.form.resetToDefaultsOptionHelperText')
                 }}

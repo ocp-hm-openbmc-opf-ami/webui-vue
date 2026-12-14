@@ -1,6 +1,7 @@
 <template>
   <b-button
     id="scrollToTopBtn"
+    :data-test-id="testId('buttonBackToTop-button-scrollToTopBtn')"
     class="btn-top btn-icon-only"
     :class="{ 'show-btn': showButton }"
     variant="secondary"
@@ -16,10 +17,12 @@
 import UpToTop24 from '@carbon/icons-vue/es/up-to-top/24';
 
 import { debounce } from 'lodash';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 export default {
   name: 'BackToTop',
   components: { IconUpToTop: UpToTop24 },
+  mixins: [DataTestIdMixin],
   data() {
     return {
       showButton: false,

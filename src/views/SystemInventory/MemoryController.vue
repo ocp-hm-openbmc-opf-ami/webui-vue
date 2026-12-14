@@ -1,29 +1,62 @@
 <template>
-  <div>
-    <b-table
-      responsive="md"
-      hover
-      sticky-header
-      show-empty
-      :fields="memoryControllerFields"
-      :items="memoryControllerInfo"
-      :empty-text="$t('global.table.emptyMessage')"
-      head-variant="light"
+  <div class="memory-container" data-test-id="memoryController-container">
+    <!-- Memory Controller Table Card -->
+    <div
+      class="memory-table card"
+      data-test-id="memoryController-card-memoryControllerInfo"
     >
-      <!-- Health -->
-      <template #cell(health)="{ value }">
-        <status-icon :status="statusIcon(value)" />
-        {{ value }}
-      </template>
-    </b-table>
+      <div
+        class="table-header"
+        data-test-id="memoryController-header-memoryControllerInfo"
+      >
+        <div>
+          <span
+            class="table-title"
+            data-test-id="memoryController-title-memoryControllerInfo"
+          >
+            <icon-info />
+            {{
+              $t('pageSystemInventory.memoryController.memoryControllerInfo')
+            }}
+          </span>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper">
+        <b-table
+          data-test-id="memoryController-table-memoryControllerInfo"
+          hover
+          show-empty
+          :fields="memoryControllerFields"
+          :items="memoryControllerInfo"
+          :empty-text="$t('global.table.emptyMessage')"
+          class="memory-info-table"
+        >
+          <!-- Health -->
+          <template #cell(health)="{ value, index }">
+            <status-icon
+              :status="statusIcon(value)"
+              :data-test-id="`memoryController-status-health-${index}`"
+            />
+            <span :data-test-id="`memoryController-value-health-${index}`">
+              {{ value }}
+            </span>
+          </template>
+        </b-table>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
+import IconInfo from '@carbon/icons-vue/es/information/20';
 import StatusIcon from '@/components/Global/StatusIcon';
 import DataFormatterMixin from '@/components/Mixins/DataFormatterMixin';
+
 export default {
-  components: { StatusIcon },
+  components: {
+    IconInfo,
+    StatusIcon,
+  },
   mixins: [DataFormatterMixin],
   data() {
     return {
@@ -110,22 +143,10 @@ export default {
   },
   methods: {
     convertState(value) {
-      if (value === null || value === undefined) return '';
-      const valueType = typeof value;
-      let status = value;
-      switch (valueType) {
-        case 'string':
-          status = this.$t(`global.status.${value.toLowerCase()}`);
-          break;
-        case 'boolean':
-          status = this.$t(`global.status.${String(value).toLowerCase()}`);
-          break;
-        default:
-          return String(value);
-      }
-      if (status !== value) return status;
-      else return value;
+      return value === null || value === undefined ? 'NA' : String(value);
     },
   },
 };
 </script>
+
+<style lang="scss" src="./SystemInventory.scss"></style>

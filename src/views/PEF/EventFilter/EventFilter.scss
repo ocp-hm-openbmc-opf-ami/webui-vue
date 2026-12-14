@@ -1,0 +1,497 @@
+// Event Filter page styles
+
+$header-gradient: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+$card-header-gradient: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+
+.event-filter-header {
+  display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  .event-filter-header-content {
+    h1 {
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      color: #fff !important;
+      line-height: 1.2 !important;
+      display: flex;
+      align-items: center;
+    }
+
+    .header-description {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+      margin-bottom: 0;
+    }
+
+    .help-toggle-icon {
+      cursor: pointer;
+      opacity: 0.8;
+      transition: all 0.3s ease;
+      color: #fff;
+
+      &:hover {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+
+      &.help-active {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+.event-filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.event-filter-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+  overflow: hidden;
+  transition: box-shadow 0.3s ease;
+  margin-bottom: 1.5rem;
+
+  &:hover {
+    box-shadow: 0 16px 56px rgba(65, 111, 137, 0.35);
+  }
+}
+
+.event-filter-card-header {
+  background: $card-header-gradient;
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between; // Add space between title and master toggle
+
+  .header-title {
+    display: flex;
+    align-items: center;
+
+    h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+  }
+
+  // Master toggle styling when in header
+  .master-toggle-section {
+    display: flex;
+    flex-direction: row;
+
+    .master-toggle-group {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 1rem;
+
+      label {
+        font-weight: 500;
+        color: #fff;
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+
+        .align-middle {
+          color: rgba(255, 255, 255, 0.8);
+          transition: color 0.3s ease;
+          margin-left: 0.25rem;
+
+          &:hover {
+            color: #fff;
+          }
+        }
+      }
+
+      .custom-control {
+        margin-bottom: 0;
+        
+        .custom-control-label {
+          &::before {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+          }
+          
+          &::after {
+            background-color: #fff;
+          }
+        }
+        
+        .custom-control-input:checked ~ .custom-control-label::before {
+          background-color: rgba(255, 255, 255, 0.9);
+          border-color: rgba(255, 255, 255, 0.9);
+        }
+      }
+
+      .switch-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-left: 0.5rem;
+        
+        &.enabled {
+          color: #d4edda;
+        }
+        
+        &.disabled {
+          color: rgba(255, 255, 255, 0.7);
+        }
+      }
+    }
+  }
+}
+
+.event-filter-card-content {
+  padding: 1.5rem;
+}
+
+// Master toggle section - now in content area (for reference, but moved to header)
+.event-filter-card-content .master-toggle-section {
+  display: flex;
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  border: 2px solid #e9ecef;
+
+  .master-toggle-group {
+    margin-bottom: 0;
+
+    label {
+      font-weight: 600;
+      color: #495057;
+      font-size: 1.1rem;
+
+      .align-middle {
+        color: #6c757d;
+        transition: color 0.3s ease;
+
+        &:hover {
+          color: #416f89;
+        }
+      }
+    }
+  }
+}
+
+.events-grid {
+   display: grid;
+  grid-template-columns: repeat(4, 4fr);
+  gap: 0.5rem;
+}
+
+.event-item {
+  background: #fdfdfd;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 0.75rem;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: #416f89;
+    box-shadow: 0 4px 16px rgba(65, 111, 137, 0.15);
+    transform: translateY(-2px);
+  }
+
+  .event-group {
+    margin-bottom: 0;
+
+    label {
+      font-weight: 500;
+      color: #495057;
+      margin-bottom: 0.75rem;
+
+      .align-middle {
+        color: #6c757d;
+        transition: color 0.3s ease;
+
+        &:hover {
+          color: #416f89;
+        }
+      }
+    }
+  }
+}
+
+.custom-switch {
+  .custom-control-label {
+    padding-left: 0.5rem;
+
+    &::before {
+      background-color: #dee2e6;
+      border: none;
+      transition: all 0.3s ease;
+    }
+
+    &::after {
+      background-color: #fff;
+      transition: all 0.3s ease;
+    }
+  }
+
+  .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #D3D3D3;
+    border-color: #D3D3D3;
+  }
+
+  .switch-label {
+    font-weight: 500;
+    font-size: 0.9rem;
+    
+    &.enabled {
+      color: #28a745;
+    }
+    
+    &.disabled {
+      color: #6c757d;
+    }
+  }
+}
+
+.destination-section {
+  .destination-group {
+    max-width: 400px;
+
+    label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 0.75rem;
+
+      .align-middle {
+        color: #6c757d;
+        transition: color 0.3s ease;
+
+        &:hover {
+          color: #416f89;
+        }
+      }
+    }
+  }
+}
+
+.custom-select {
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+
+  &:focus {
+    border-color: #416f89;
+    box-shadow: 0 0 0 0.2rem rgba(65, 111, 137, 0.25);
+  }
+}
+
+.actions-section {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.1rem 0;
+}
+
+.save-btn {
+  background: linear-gradient(90deg, #d99b51 0%, #cb2026 100%);
+  border: none;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.75rem 2rem;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(90deg, #ca8f47 0%, #ba1d22 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(203, 32, 38, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  svg {
+    font-size: 1.1rem;
+  }
+}
+
+// Responsive adjustments
+// ── Severity cell — matches Event Logs ──────────────────────────────────────
+.severity-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .severity-icon {
+    display: flex;
+    align-items: center;
+
+    ::v-deep .status-icon {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .severity-text {
+    font-weight: 500;
+    font-size: 0.875rem;
+
+    &.severity-ok {
+      color: #28a745;
+    }
+
+    &.severity-warning {
+      color: #fd7e14;
+    }
+
+    &.severity-critical {
+      color: #dc3545;
+    }
+
+    &.severity-default {
+      color: #6c757d;
+    }
+  }
+}
+
+// ── Action buttons — matches User Management ────────────────────────────────
+.table-row-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.action-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &.action-edit {
+    border: 1px solid #416f89;
+    color: #416f89;
+
+    &:not(:disabled):hover {
+      background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+      color: #fff;
+      border-color: #416f89;
+    }
+  }
+
+  &.action-delete {
+    border: 1px solid #dc3545;
+    color: #dc3545;
+
+    &:not(:disabled):hover {
+      background: #dc3545;
+      color: #fff;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .event-filter-header {
+    padding: 1rem;
+
+    .event-filter-header-content .heading {
+      font-size: 1.2rem;
+    }
+
+    .event-filter-header-content .header-description {
+      font-size: 1rem;
+    }
+  }
+
+  .event-filter-card-content {
+    padding: 1rem;
+  }
+
+  .events-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .event-item {
+    padding: 1rem;
+  }
+
+  .master-toggle-section {
+    padding: 1rem;
+  }
+
+  // Responsive design for event filter card header
+  .event-filter-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+
+    .master-toggle-section {
+      width: 100%;
+      
+      .master-toggle-group {
+        justify-content: space-between;
+        width: 100%;
+      }
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .event-filter-header {
+    margin: 1rem 0;
+  }
+
+  .event-filter-card {
+    margin-bottom: 1rem;
+  }
+
+  .custom-switch .switch-label {
+    font-size: 0.85rem;
+  }
+
+  .save-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .event-filter-card-header {
+    .master-toggle-section {
+      .master-toggle-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+    }
+  }
+}

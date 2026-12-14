@@ -5,6 +5,7 @@ import GlobalStore from './modules/GlobalStore';
 import DashboardStore from './modules/Dashboard/DashboardStore';
 import AuthenticationStore from './modules/Authentication/AuthenticanStore';
 import BsodStore from './modules/Settings/BsodStore';
+import Bsod1Store from './modules/Settings/Bsod1Store';
 import SessionsStore from './modules/SecurityAndAccess/SessionsStore';
 import LdapStore from './modules/SecurityAndAccess/LdapStore';
 import UserManagementStore from './modules/SecurityAndAccess/UserManagementStore';
@@ -29,17 +30,20 @@ import ChassisStore from './modules/HardwareStatus/ChassisStore';
 import BmcStore from './modules/HardwareStatus/BmcStore';
 import PostCodeLogsStore from './modules/Logs/PostCodeLogsStore';
 import SbmrLogsStore from './modules/Logs/SbmrLogStore';
+import PldmLogStore from './modules/Logs/PldmLogStore';
 import PoliciesStore from './modules/SecurityAndAccess/PoliciesStore';
 import FactoryResetStore from './modules/Operations/FactoryResetStore';
 import KeyClearStore from './modules/Operations/KeyClearStore';
 import FactoryDefaultStore from './modules/Operations/FactoryDefault';
 import DateTimeStore from './modules/Settings/DateTimeStore';
 import VirtualMediaStore from './modules/Operations/VirtualMediaStore';
-import VirtualMediaStoreHost02 from './modules/Operations/VirtualMediaStoreHost02';
+import RedfishLoggerStore from './modules/RedfishLoggerStore';
+import VirtualMediaStoreHost01 from './modules/Operations/VirtualMediaStoreHost01';
 import KvmStore from './modules/Operations/KvmStore';
 import Kvm1Store from './modules/Operations/Kvm1Store';
 import NicStore from './modules/Nic/Nic';
 import NvmeInformationStore from './modules/NvmeInformation/NvmeInformationStore';
+import MemoryResilienceTechnologyStore from './modules/MemoryResilienceTechnology/MemoryResilienceTechnologyStore';
 import AutonomousCrashDumpStore from './modules/HostSystemDiagnostics/AcdStore';
 import AsdStore from './modules/HostSystemDiagnostics/AsdStore';
 import RaidStore from './modules/Raid/RaidStore';
@@ -65,6 +69,7 @@ import ADDCStore from './modules/Settings/ADDCStore';
 import Ncsi from './modules/Settings/NcsiStore';
 import PamOrderStore from './modules/Settings/PamOrderStore';
 import TaskStore from './modules/Operations/TaskStore';
+import PfrInformationStore from './modules/Operations/PfrInformationStore';
 import NodeManagerStore from './modules/Settings/NodeManagerStore';
 import VideoLogStore from './modules/Logs/VideoLogStore';
 import AutoVideoStore from './modules/Settings/AutoVideoStore';
@@ -77,10 +82,17 @@ import AdvancedLogSettingsStore from './modules/Settings/AdvancedLogSettingsStor
 import FruStore from './modules/Fru/FruStore';
 import DeviceOwnerTransfershipStore from './modules/Settings/DeviceOwnerTransfershipStore';
 import SpdmStore from './modules/Settings/SPDMStore';
-import PowerShelfStore from './modules/PowerShelf/PowerShelfStore';
-import PowerEquipmentStore from './modules/PowerShelf/PowerEquipmentStore';
+import PowerShelfStore from './modules/Powershelf/PowerShelfStore';
+import PowerManagementStore from './modules/Powershelf/PowerManagementStore';
+import PowerShelfOverviewStore from './modules/Powershelf/PowerShelfOverviewStore';
 import Kvm1ControlStore from './modules/Operations/kvm1ControlStore';
 import PostCodeLogs1Store from './modules/Logs/PostCodeLogs1Store';
+import CduStore from './modules/Cdu/CduStore';
+import RackManagerStore from './modules/RackManager/RackManagerStore';
+import RackInventoryStore from './modules/RackManager/RackInventoryStore';
+import LeakDetectionStore from './modules/RackManager/LeakDetectionStore';
+import RackNodesStore from './modules/RackManager/RackNodesStore';
+import RackFirmwareStore from './modules/RackManager/RackFirmwareStore';
 
 Vue.use(Vuex);
 
@@ -93,8 +105,10 @@ export default new Vuex.Store({
     dashboard: DashboardStore,
     authentication: AuthenticationStore,
     bsod: BsodStore,
+    bsod1: Bsod1Store,
     sessions: SessionsStore,
     dateTime: DateTimeStore,
+    redfishLogger: RedfishLoggerStore,
     ldap: LdapStore,
     userManagement: UserManagementStore,
     firmware: FirmwareStore,
@@ -118,8 +132,9 @@ export default new Vuex.Store({
     bmc: BmcStore,
     postCodeLogs: PostCodeLogsStore,
     sbmrCodeLogs: SbmrLogsStore,
+    pldmLog: PldmLogStore,
     virtualMedia: VirtualMediaStore,
-    virtualMediaHost02: VirtualMediaStoreHost02,
+    virtualMediaHost01: VirtualMediaStoreHost01,
     kvm: KvmStore,
     kvm1: Kvm1Store,
     policies: PoliciesStore,
@@ -128,6 +143,7 @@ export default new Vuex.Store({
     FactoryDefault: FactoryDefaultStore,
     nic: NicStore,
     nvme: NvmeInformationStore,
+    memoryResilienceTechnology: MemoryResilienceTechnologyStore,
     acd: AutonomousCrashDumpStore,
     asd: AsdStore,
     raid: RaidStore,
@@ -153,6 +169,7 @@ export default new Vuex.Store({
     ncsi: Ncsi,
     pamOrder: PamOrderStore,
     task: TaskStore,
+    pfrInformation: PfrInformationStore,
     nmConfiguration: NodeManagerStore,
     videoLog: VideoLogStore,
     autoVideo: AutoVideoStore,
@@ -165,9 +182,17 @@ export default new Vuex.Store({
     fru: FruStore,
     deviceOwnerTransfership: DeviceOwnerTransfershipStore,
     spdm: SpdmStore,
+    // Keys below are a contract with the power shelf product pack; keep them in sync.
     powerShelf: PowerShelfStore,
-    powerEquipment: PowerEquipmentStore,
+    powerEquipment: PowerManagementStore,
+    powerShelfOverview: PowerShelfOverviewStore,
     kvm1Control: Kvm1ControlStore,
     postCodeLogs1: PostCodeLogs1Store,
+    cdu: CduStore,
+    rackManager: RackManagerStore,
+    rackInventory: RackInventoryStore,
+    leakDetection: LeakDetectionStore,
+    rackNodes: RackNodesStore,
+    rackFirmware: RackFirmwareStore,
   },
 });
