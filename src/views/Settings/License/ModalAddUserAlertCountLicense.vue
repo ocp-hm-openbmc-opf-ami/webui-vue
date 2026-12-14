@@ -2,6 +2,7 @@
   <b-modal
     id="modal-add-user-alert-count"
     ref="modal"
+    data-test-id="modalAddUserAlertCountLicense-modal"
     :title="$t('license.userAlertCount')"
     @hidden="resetForm"
     @show="initModal"
@@ -12,6 +13,7 @@
           <b-form-group
             :label="$t('license.userAlertCountPercentage')"
             label-for="useralertcount"
+            data-test-id="modalAddUserAlertCountLicense-label-userAlertCount"
           >
             <b-form-input
               id="useralertcount"
@@ -20,7 +22,10 @@
               data-test-id="userAlertCount-input"
               :state="getValidationState($v.form.userAlertCount)"
             />
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalAddUserAlertCountLicense-alert-userAlertCount"
+            >
               <template v-if="!$v.form.userAlertCount.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -38,11 +43,21 @@
       </b-row>
     </b-form>
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
+      <b-button
+        data-test-id="modalAddUserAlertCountLicense-button-cancel"
+        variant="secondary"
+        @click="cancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
-      <b-button form="form-count" type="submit" variant="primary" @click="onOk">
+      <b-button
+        data-test-id="modalAddUserAlertCountLicense-button-submit"
+        form="form-count"
+        type="submit"
+        variant="primary"
+        @click="onOk"
+      >
         <icon-save />
         {{ $t('global.action.save') }}
       </b-button>

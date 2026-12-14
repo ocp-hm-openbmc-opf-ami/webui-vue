@@ -1,80 +1,111 @@
 <template>
   <b-container fluid="xl">
-    <div class="form-background p-8">
-      <b-row class="align-items-end">
-        <b-col xl="4">
-          <search
-            :placeholder="$t('pageEventLogs.table.searchLogs')"
-            data-test-id="eventLogs-input-searchLogs"
-            @change-search="onChangeSearchInput"
-            @clear-search="onClearSearchInput"
-          />
-        </b-col>
-        <b-col xl="2">
-          <table-cell-count
-            :filtered-items-count="filteredRows"
-            :total-number-of-cells="allStatistics.length"
-          ></table-cell-count>
-        </b-col>
-        <b-col xl="6" class="text-right">
-          <b-button
-            variant="primary"
-            class="mb-2"
-            data-test-id="alertDestination-button-sendTestTrap"
-            :disabled="isButtonDisable"
-            @click="initModalSetCapability()"
-          >
-            <icon-add />
-            {{ $t('pageNodeManager.setCapabilityModal.setCapabilityStr') }}
-          </b-button>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col>
-          <b-table
-            id="power_statistics"
-            ref="table"
-            responsive="md"
-            no-select-on-click
-            hover
-            show-empty
-            :fields="fields"
-            :items="allStatistics"
-            :per-page="perPage"
-            :current-page="currentPage"
-            :filter="searchFilter"
-            :empty-text="$t('global.table.emptyMessage')"
-            @filtered="onFiltered"
-          ></b-table>
-        </b-col>
-      </b-row>
-      <!-- Table pagination -->
-      <b-row>
-        <b-col sm="6">
-          <b-form-group
-            class="table-pagination-select"
-            :label="$t('global.table.itemsPerPage')"
-            label-for="pagination-items-per-page"
-          >
-            <b-form-select
-              id="pagination-items-per-page"
-              v-model="perPage"
-              :options="itemsPerPageOptions"
+    <div class="powerstats-card">
+      <div class="powerstats-header">
+        <b-row class="align-items-end powerstats-controls">
+          <b-col xl="4">
+            <search
+              :placeholder="$t('pageEventLogs.table.searchLogs')"
+              data-test-id="eventLogs-input-searchLogs"
+              @change-search="onChangeSearchInput"
+              @clear-search="onClearSearchInput"
             />
-          </b-form-group>
-        </b-col>
-        <b-col sm="6">
+          </b-col>
+          <b-col xl="2">
+            <div class="count-i">
+              <table-cell-count
+                :filtered-items-count="filteredRows"
+                :total-number-of-cells="allStatistics.length"
+              ></table-cell-count>
+            </div>
+          </b-col>
+          <b-col xl="6" class="text-right">
+            <b-button
+              variant="primary"
+              class="mb-2 powerstats-set-btn"
+              data-test-id="alertDestination-button-sendTestTrap"
+              :disabled="isButtonDisable"
+              @click="initModalSetCapability()"
+            >
+              <icon-add />
+              {{ $t('pageNodeManager.setCapabilityModal.setCapabilityStr') }}
+            </b-button>
+          </b-col>
+        </b-row>
+      </div>
+      <div class="powerstats-table-wrap">
+        <b-table
+          id="power_statistics"
+          ref="table"
+          responsive="md"
+          no-select-on-click
+          hover
+          show-empty
+          :fields="fields"
+          :items="allStatistics"
+          :per-page="perPage"
+          :current-page="currentPage"
+          :filter="searchFilter"
+          :empty-text="$t('global.table.emptyMessage')"
+          class="powerstats-table"
+          @filtered="onFiltered"
+        ></b-table>
+      </div>
+      <div class="d-flex justify-content-between align-items-center m-3">
+        <div>
           <b-pagination
             v-model="currentPage"
-            first-number
-            last-number
-            :per-page="perPage"
             :total-rows="getTotalRowCount(filteredRows)"
-            aria-controls="table-event-logs"
-            :limit="limit"
+            :per-page="getPaginationPerPage(filteredRows)"
+            align="center"
+            class="mb-0"
+            data-test-id="powerStatistics-pagination"
+          >
+            <template #first-text>
+              <span data-test-id="powerStatistics-pagination-firstPage"
+                >&laquo;</span
+              >
+            </template>
+            <template #prev-text>
+              <span data-test-id="powerStatistics-pagination-prevPage"
+                >&lsaquo;</span
+              >
+            </template>
+            <template #page="{ page }">
+              <span :data-test-id="`powerStatistics-pagination-page-${page}`">{{
+                page
+              }}</span>
+            </template>
+            <template #ellipsis-text>
+              <span data-test-id="powerStatistics-pagination-ellipsis"
+                >&hellip;</span
+              >
+            </template>
+            <template #next-text>
+              <span data-test-id="powerStatistics-pagination-nextPage"
+                >&rsaquo;</span
+              >
+            </template>
+            <template #last-text>
+              <span data-test-id="powerStatistics-pagination-lastPage"
+                >&raquo;</span
+              >
+            </template>
+          </b-pagination>
+        </div>
+        <div class="d-flex align-items-center">
+          <label for="pagination-items-per-page" class="mr-2 mb-0"
+            >Rows per page:</label
+          >
+          <b-form-select
+            id="pagination-items-per-page"
+            v-model="perPage"
+            data-test-id="powerStatistics-select-paginationItemsPerPage"
+            :options="[10, 20, 30, 40, 50]"
+            class="w-auto"
           />
-        </b-col>
-      </b-row>
+        </div>
+      </div>
     </div>
     <modal-set-capability
       :capabilities="nmCapabilities"
@@ -83,6 +114,7 @@
     ></modal-set-capability>
   </b-container>
 </template>
+
 <script>
 import ModalSetCapability from './ModalSetCapability.vue';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
@@ -179,6 +211,9 @@ export default {
     },
   },
   methods: {
+    getTotalRowCount(filteredRows) {
+      return filteredRows || 0;
+    },
     initModalSetCapability() {
       this.nmCapabilities =
         this.$store.getters['nmConfiguration/modeManagerCapabilities'];
@@ -204,3 +239,7 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+@import './NodeManager.scss';
+</style>

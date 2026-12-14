@@ -1,88 +1,141 @@
 <template>
   <div>
     <b-row>
-      <b-col md="9">
-        <alert :show="isServiceEnabled === false" variant="info">
+      <b-col md="12">
+        <alert
+          :show="isServiceEnabled === false"
+          variant="info"
+          data-test-id="tableRoleGroups-alert-serviceDisabled"
+        >
           {{ $t('pageLdap.tableRoleGroups.alertContent') }}
         </alert>
       </b-col>
     </b-row>
-    <b-row>
-      <b-col class="text-right" md="9">
-        <b-btn
+    <div
+      v-if="selectedRows.length > 0"
+      class="ldap-table-batch-actions d-flex align-items-center justify-content-between mb-3 px-3 py-2"
+      data-test-id="tableRoleGroups-container-batchActions"
+    >
+      <div class="d-flex align-items-center">
+        <b-button
+          data-test-id="tableRoleGroups-button-onBatchAction"
           variant="primary"
-          :disabled="!isServiceEnabled || isExternalUser"
-          @click="initRoleGroupModal(null)"
+          :disabled="isButtonDisable"
+          @mouseover="event.target.classList.add('hover')"
+          @mouseleave="event.target.classList.remove('hover')"
+          @click="onBatchAction"
         >
-          <icon-add />
-          {{ $t('pageLdap.addRoleGroup') }}
-        </b-btn>
-      </b-col>
-    </b-row>
-    <b-row>
-      <b-col md="9">
-        <table-toolbar
-          ref="toolbar"
-          :selected-items-count="selectedRows.length"
-          :actions="batchActions"
-          @clear-selected="clearSelectedRows($refs.table)"
-          @batch-action="onBatchAction"
-        />
-        <b-table
-          ref="table"
-          responsive
-          selectable
-          show-empty
-          no-select-on-click
-          hover
-          no-sort-reset
-          sort-icon-left
-          :busy="isBusy"
-          :items="tableItems"
-          :fields="fields"
-          :empty-text="$t('global.table.emptyMessage')"
-          @row-selected="onRowSelected($event, tableItems.length)"
+          <icon-trashcan style="margin-right: 6px" />
+          {{ $t('global.action.delete') }}
+        </b-button>
+        <button
+          data-test-id="tableRoleGroups-button-onBatchCancel"
+          class="ldap-modal-btn ldap-modal-btn-cancel d-flex align-items-center ml-2"
+          @mouseover="event.target.classList.add('hover')"
+          @mouseleave="event.target.classList.remove('hover')"
+          @click="onBatchCancel"
         >
-          <!-- Checkbox column -->
-          <template #head(checkbox)>
-            <b-form-checkbox
-              v-model="tableHeaderCheckboxModel"
-              :indeterminate="tableHeaderCheckboxIndeterminate"
-              :disabled="!isServiceEnabled"
-              @change="onChangeHeaderCheckbox($refs.table)"
-            >
-              <span class="sr-only">{{ $t('global.table.selectAll') }}</span>
-            </b-form-checkbox>
-          </template>
-          <template #cell(checkbox)="row">
-            <b-form-checkbox
-              v-model="row.rowSelected"
-              :disabled="!isServiceEnabled"
-              @change="toggleSelectRow($refs.table, row.index)"
-            >
-              <span class="sr-only">{{ $t('global.table.selectItem') }}</span>
-            </b-form-checkbox>
-          </template>
+          {{ $t('global.action.cancel') }}
+        </button>
+      </div>
+      <span
+        class="ldap-table-batch-count"
+        data-test-id="tableRoleGroups-text-selectedCount"
+      >
+        {{ selectedRows.length }} {{ $t('global.action.selected') }}
+      </span>
+    </div>
+    <b-table
+      ref="table"
+      data-test-id="tableRoleGroups-table-roleGroups"
+      :items="tableItems"
+      :fields="fields"
+      :busy="isBusy"
+      selectable
+      show-empty
+      no-select-on-click
+      hover
+      no-sort-reset
+      sort-icon-left
+      :empty-text="$t('global.table.emptyMessage')"
+      class="ldap-table"
+      @row-selected="onRowSelected($event, tableItems.length)"
+    >
+      <!-- Checkbox column -->
+      <template #head(checkbox)>
+        <b-form-checkbox
+          v-model="tableHeaderCheckboxModel"
+          data-test-id="tableRoleGroups-checkbox-tableHeaderCheckboxModel"
+          :indeterminate="tableHeaderCheckboxIndeterminate"
+          :disabled="!isServiceEnabled"
+          @change="onChangeHeaderCheckbox($refs.table)"
+        >
+          <span class="sr-only">{{ $t('global.table.selectAll') }}</span>
+        </b-form-checkbox>
+      </template>
+      <template #cell(checkbox)="row">
+        <b-form-checkbox
+          v-model="row.rowSelected"
+          :data-test-id="`tableRoleGroups-checkbox-rowSelected-${row.index}`"
+          :disabled="!isServiceEnabled"
+          @change="toggleSelectRow($refs.table, row.index)"
+        >
+          <span class="sr-only">{{ $t('global.table.selectItem') }}</span>
+        </b-form-checkbox>
+      </template>
 
-          <!-- table actions column -->
-          <template #cell(actions)="{ item }">
-            <table-row-action
-              v-for="(action, index) in item.actions"
-              :key="index"
-              :value="action.value"
-              :enabled="action.enabled"
-              :title="action.title"
-              @click-table-action="onTableRowAction($event, item)"
-            >
-              <template #icon>
-                <icon-edit v-if="action.value === 'edit'" />
-                <icon-trashcan v-if="action.value === 'delete'" />
-              </template>
-            </table-row-action>
-          </template>
-        </b-table>
-      </b-col>
-    </b-row>
+      <!-- Username column with avatar -->
+      <template #cell(groupName)="{ item, index }">
+        <div
+          class="ldap-table-username"
+          :data-test-id="`tableRoleGroups-cell-groupName-${index}`"
+        >
+          <span
+            class="ldap-avatar"
+            :class="getUserAvatarClass(item.groupPrivilege)"
+            :data-test-id="`tableRoleGroups-icon-avatar-${index}`"
+            >{{ getInitials(item.groupName) }}</span
+          >
+          <span
+            class="ldap-username-text"
+            :data-test-id="`tableRoleGroups-value-groupName-${index}`"
+            >{{ item.groupName }}</span
+          >
+        </div>
+      </template>
+
+      <!-- Privilege column with badge -->
+      <template #cell(groupPrivilege)="{ item, index }">
+        <span
+          class="privilege-badge"
+          :class="item.groupPrivilege.toLowerCase()"
+          :data-test-id="`tableRoleGroups-badge-groupPrivilege-${index}`"
+        >
+          {{ item.groupPrivilege }}
+        </span>
+      </template>
+      <!-- Actions column with iconized buttons -->
+      <template #cell(actions)="{ item, index: rowIndex }">
+        <div
+          class="table-row-actions"
+          :data-test-id="`tableRoleGroups-container-rowActions-${rowIndex}`"
+        >
+          <button
+            v-for="(action, index) in item.actions"
+            :key="index"
+            :data-test-id="`tableRoleGroups-button-onTableRowAction-${action.value}-${rowIndex}`"
+            class="action-btn"
+            :class="`action-${action.value}`"
+            :disabled="!action.enabled"
+            :title="action.title"
+            @click="onTableRowAction(action.value, item)"
+          >
+            <icon-edit v-if="action.value === 'edit'" />
+            <icon-trashcan v-if="action.value === 'delete'" />
+          </button>
+        </div>
+      </template>
+    </b-table>
     <modal-add-role-group
       :role-group="activeRoleGroup"
       @ok="saveRoleGroup"
@@ -94,12 +147,10 @@
 <script>
 import IconEdit from '@carbon/icons-vue/es/edit/20';
 import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
-import IconAdd from '@carbon/icons-vue/es/add--alt/20';
 import { mapGetters } from 'vuex';
+import { privilegesId } from '@/store/modules/GlobalStore';
 
 import Alert from '@/components/Global/Alert';
-import TableToolbar from '@/components/Global/TableToolbar';
-import TableRowAction from '@/components/Global/TableRowAction';
 import BVTableSelectableMixin, {
   selectedRows,
   tableHeaderCheckboxModel,
@@ -112,12 +163,9 @@ import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 export default {
   components: {
     Alert,
-    IconAdd,
     IconEdit,
     IconTrashcan,
     ModalAddRoleGroup,
-    TableRowAction,
-    TableToolbar,
   },
   mixins: [BVTableSelectableMixin, BVToastMixin, LoadingBarMixin],
   data() {
@@ -160,6 +208,10 @@ export default {
   computed: {
     ...mapGetters('ldap', ['isServiceEnabled', 'enabledRoleGroups']),
     ...mapGetters('authentication', ['isExternalUser']),
+    ...mapGetters('global', ['userPrivilege']),
+    isButtonDisable() {
+      return this.userPrivilege !== privilegesId.admin;
+    },
     tableItems() {
       return this.enabledRoleGroups.map(({ LocalRole, RemoteGroup }) => {
         return {
@@ -169,12 +221,12 @@ export default {
             {
               value: 'edit',
               title: this.$t('global.action.edit'),
-              enabled: this.isServiceEnabled,
+              enabled: this.isServiceEnabled && !this.isButtonDisable,
             },
             {
               value: 'delete',
               title: this.$t('global.action.delete'),
-              enabled: this.isServiceEnabled,
+              enabled: this.isServiceEnabled && !this.isButtonDisable,
             },
           ],
         };
@@ -187,6 +239,35 @@ export default {
     });
   },
   methods: {
+    onBatchCancel() {
+      // Use b-table's clearSelected() to unselect all rows and sync UI
+      if (
+        this.$refs.table &&
+        typeof this.$refs.table.clearSelected === 'function'
+      ) {
+        this.$refs.table.clearSelected();
+      }
+      // Clear all selected rows
+      this.selectedRows.splice(0, this.selectedRows.length);
+      // Also clear header checkbox if needed
+      this.tableHeaderCheckboxModel = false;
+      this.tableHeaderCheckboxIndeterminate = false;
+    },
+    // Get avatar class based on user privilege
+    getUserAvatarClass(privilege) {
+      const privilegeLower = privilege.toLowerCase();
+      if (privilegeLower === 'administrator') return 'admin';
+      if (privilegeLower === 'operator') return 'operator';
+      if (privilegeLower === 'readonly') return 'readonly';
+      return 'default';
+    },
+    // Get initials from the group name
+    getInitials(name) {
+      if (!name) return '';
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    },
     onBatchAction() {
       this.$bvModal
         .msgBoxConfirm(
@@ -270,3 +351,5 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" src="./Ldap.scss"></style>

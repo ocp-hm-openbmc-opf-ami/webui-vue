@@ -48,3 +48,8 @@ h6,
   font-weight: 500;
   line-height: 1.2857;
 }
+
+#app.redfish-logger-open {
+  // margin-right is set dynamically in component based on drawer width
+  // This class is used to trigger layout adjustments when drawer is open
+}

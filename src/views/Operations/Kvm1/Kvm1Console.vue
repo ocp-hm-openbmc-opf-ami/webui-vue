@@ -1,42 +1,49 @@
 <template>
-  <div :class="marginClass">
-    <div ref="toolbar" class="kvm-toolbar">
-      <b-row class="d-flex">
-        <b-col class="d-flex flex-column justify-content-end" cols="4">
-          <dl class="mb-2" sm="2" md="2">
-            <dt class="d-inline font-weight-bold mr-1">
-              {{ $t('pageKvm.status') }}:
-            </dt>
-            <dd class="d-inline">
-              <status-icon :status="serverStatusIcon" />
-              <span class="d-none d-md-inline"> {{ serverStatus }}</span>
-            </dd>
-          </dl>
-        </b-col>
-
-        <b-col class="d-flex justify-content-end pr-1">
-          <b-button
-            v-if="isConnected"
-            variant="link"
-            :disabled="buttonStatus"
-            type="button"
-            @click="sendCtrlAltDel"
+  <b-card :class="marginClass" data-test-id="kvm1Console-card-console">
+    <div
+      ref="toolbar"
+      class="kvm-toolbar"
+      data-test-id="kvm1Console-container-toolbar"
+    >
+      <div class="kvm-cl">
+        <icon-screen class="mr-2" />
+        <span
+          class="card-title"
+          data-test-id="kvm1Console-title-capturedKvm1"
+          >{{ $t('pageKvm1.capturedKvm1') }}</span
+        >
+      </div>
+      <div class="kvm-cl">
+        <div class="right-m">
+          <span class="kvm-cl m-1" data-test-id="kvm1Console-label-status"
+            >{{ $t('pageKvm1.status') }}:</span
           >
-            <icon-arrow-down />
-            {{ $t('pageKvm.buttonCtrlAltDelete') }}
-          </b-button>
+          <span
+            class="kvm-cl d-inline"
+            data-test-id="kvm1Console-status-connection"
+          >
+            <status-icon
+              :status="serverStatusIcon"
+              data-test-id="kvm1Console-icon-connectionStatus"
+            />
+            {{ serverStatus }}
+          </span>
+        </div>
+        <div class="kvm-cl toolbar-primary-actions">
           <b-button
             v-if="isFullWindow && !isPopup && !isConsoleWindowOpen"
-            variant="link"
+            data-test-id="kvm1Console-button-openConsoleWindow"
+            variant="primary"
             type="button"
             :disabled="isButtonDisable"
             @click="openConsoleWindow()"
           >
             <icon-launch />
-            {{ $t('pageKvm.openNewTab') }}
+            {{ $t('pageKvm1.openNewTab') }}
           </b-button>
 
           <!-- <b-button
+            data-test-id="kvm1Console-button-openBootModal"
             variant="link"
             :disabled="buttonStatus"
             @click="openBootModal"
@@ -44,103 +51,197 @@
             <icon-settings />
             {{ $t('pageKvm.bootSettings.buttonBootSettings') }}</b-button 
           >-->
-          <div v-if="isBootModalOpen" class="modal">
-            <div class="modal-content">
-              <span class="close" @click="closeBootModal">&times;</span>
-              <h2>
-                {{ $t('pageKvm.bootSettings.bootSettingsHdr') }}
-              </h2>
-              <b-form novalidate @submit.prevent="handleSubmit">
-                <b-form-group
-                  :label="$t('pageKvm.bootSettings.bootSettingsOverride')"
-                  label-for="boot-option"
-                  class="mb-3"
+          <!-- <b-button
+            data-test-id="kvm1Console-button-openBootModalPrimary"
+            variant="primary"
+            type="button"
+            :disabled="isButtonDisable"
+            @click="openBootModal"
+          >
+            <icon-settings />
+            {{ $t('pageKvm.bootSettings.buttonBootSettings') }}
+          </b-button> -->
+          <div
+            v-if="isBootModalOpen"
+            class="kvm-modal-overlay"
+            data-test-id="kvm1Console-container-bootModalOverlay"
+            @click.self="closeBootModal"
+          >
+            <div
+              class="kvm-modal"
+              data-test-id="kvm1Console-modal-bootSettings"
+            >
+              <div
+                class="kvm-modal-header"
+                data-test-id="kvm1Console-header-bootSettings"
+              >
+                <div
+                  class="kvm-modal-title"
+                  data-test-id="kvm1Console-title-bootSettingsHdr"
                 >
-                  <b-form-select
-                    id="boot-option"
-                    v-model="form.bootOption"
-                    :disabled="bootSourceOptions.length === 0"
-                    :options="bootSourceOptions"
-                    @change="onChangeSelect"
+                  <icon-settings class="mr-2" />
+                  {{ $t('pageKvm.bootSettings.bootSettingsHdr') }}
+                </div>
+                <button
+                  data-test-id="kvm1Console-button-closeBootModal"
+                  class="kvm-modal-close"
+                  @click="closeBootModal"
+                >
+                  &times;
+                </button>
+              </div>
+              <div class="kvm-modal-body">
+                <b-form
+                  novalidate
+                  data-test-id="kvm1Console-form-bootSettings"
+                  @submit.prevent="handleSubmit"
+                >
+                  <b-form-group
+                    :label="$t('pageKvm.bootSettings.bootSettingsOverride')"
+                    label-for="boot-option"
+                    class="mb-3"
+                    data-test-id="kvm1Console-group-bootSettingsOverride"
                   >
-                  </b-form-select>
-                  <b-tooltip target="boot-option" placement="right">
-                    {{ $t('pageKvm.bootSettings.bootOptionsToolTips') }}
-                  </b-tooltip>
-                </b-form-group>
-                <b-form-checkbox
-                  v-model="form.oneTimeBoot"
-                  class="mb-4"
-                  :disabled="
-                    form.bootOption === 'None' ||
-                    isForcedOneTimeBootTarget ||
-                    bootSourceOptions.length === 0
-                  "
-                  @change="$v.form.oneTimeBoot.$touch()"
-                >
-                  {{ $t('pageKvm.bootSettings.enableOneTimeBoot') }}
-                </b-form-checkbox>
-                <b-button variant="primary" type="submit" class="mb-3 save">
-                  {{ $t('global.action.save') }}
-                </b-button>
-                <b-button
-                  variant="secondary"
-                  type="cancel"
-                  class="mb-3 cancel"
-                  @click="handleCancel"
-                >
-                  {{ $t('global.action.cancel') }}
-                </b-button>
-              </b-form>
+                    <b-form-select
+                      id="boot-option"
+                      v-model="form.bootOption"
+                      data-test-id="kvm1Console-select-bootOption"
+                      :disabled="bootSourceOptions.length === 0"
+                      :options="bootSourceOptions"
+                      @change="onChangeSelect"
+                    />
+                    <b-tooltip target="boot-option" placement="right">
+                      {{ $t('pageKvm.bootSettings.bootOptionsToolTips') }}
+                    </b-tooltip>
+                  </b-form-group>
+                  <b-form-checkbox
+                    v-model="form.oneTimeBoot"
+                    data-test-id="kvm1Console-checkbox-oneTimeBoot"
+                    class="mb-4"
+                    :disabled="
+                      form.bootOption === 'None' ||
+                      isForcedOneTimeBootTarget ||
+                      bootSourceOptions.length === 0
+                    "
+                    @change="$v.form.oneTimeBoot.$touch()"
+                  >
+                    {{ $t('pageKvm.bootSettings.enableOneTimeBoot') }}
+                  </b-form-checkbox>
+                  <div class="kvm-modal-footer">
+                    <b-button
+                      data-test-id="kvm1Console-button-handleCancel"
+                      variant="secondary"
+                      type="button"
+                      @click="handleCancel"
+                    >
+                      {{ $t('global.action.cancel') }}
+                    </b-button>
+                    <b-button
+                      data-test-id="kvm1Console-button-submit"
+                      variant="primary"
+                      type="submit"
+                    >
+                      {{ $t('global.action.save') }}
+                    </b-button>
+                  </div>
+                </b-form>
+              </div>
             </div>
           </div>
-          <div class="serverPowerBtn">
-            <b-dropdown
-              variant="link"
-              :disabled="isButtonDisable || buttonStatus"
-            >
-              <template #button-content>
-                <span class="responsive-text">
-                  <b-icon icon="power"></b-icon>
-                  {{ $t('pageKvm.power') }}
-                </span>
-              </template>
-              <b-dropdown-item
-                v-for="(option, index) in powerDropdownOptions"
-                :key="index"
-                v-b-tooltip.hover.rightbottom="{
-                  title: getTooltipText(option),
-                  html: true,
-                }"
-                :value="option"
-                :disabled="isDropdownItemDisabled(option)"
-                @click="handleNewDropdownClick(option)"
-              >
-                {{ option }}
-              </b-dropdown-item>
-            </b-dropdown>
-          </div>
-          <div v-if="isSoftkeyboardSupported">
-            <draggable-div-vue>
-              <template slot="header">
-                <softKeyBoard ref="softkeyboard" @onKeyPress="onKeyPress" />
-              </template>
-            </draggable-div-vue>
-          </div>
-        </b-col>
-      </b-row>
+        </div>
+      </div>
     </div>
-    <div id="terminal-kvm" ref="panel" :class="terminalClass"></div>
-  </div>
+    <div
+      class="kvm-action-toolbar d-flex justify-content-between align-items-start m-2"
+      data-test-id="kvm1Console-container-actionToolbar"
+    >
+      <div
+        v-if="isSoftkeyboardSupported"
+        class="soft-keyboard-section d-flex align-items-start"
+      >
+        <draggable-div-vue
+          data-test-id="kvm1Console-container-draggableKeyboard"
+        >
+          <template slot="header">
+            <softKeyBoard
+              ref="softkeyboard"
+              data-test-id="kvm1Console-container-softKeyboard"
+              @onKeyPress="onKeyPress"
+            />
+          </template>
+        </draggable-div-vue>
+      </div>
+      <div class="power-actions d-flex align-items-center justify-content-end">
+        <div class="ctrlAltDelBtn">
+          <b-button
+            v-if="isConnected"
+            data-test-id="kvm1Console-button-sendCtrlAltDel"
+            variant="primary"
+            type="button"
+            class="mr-2"
+            @click="sendCtrlAltDel"
+          >
+            <icon-arrow-down />
+            {{ $t('pageKvm.buttonCtrlAltDelete') }}
+          </b-button>
+        </div>
+        <div class="serverPowerBtn">
+          <b-dropdown
+            data-test-id="kvm1Console-dropdown-dropdown1"
+            variant="link"
+            :disabled="isButtonDisable || buttonStatus"
+            class="power-dropdown"
+          >
+            <template #button-content>
+              <span
+                class="responsive-text d-flex align-items-center"
+                data-test-id="kvm1Console-text-power"
+              >
+                <b-icon icon="power" class="mr-1"></b-icon>
+                {{ $t('pageKvm1.power') }}
+              </span>
+            </template>
+            <b-dropdown-item
+              v-for="(option, index) in powerDropdownOptions"
+              :key="index"
+              v-b-tooltip.hover.rightbottom="{
+                title: getTooltipText(option),
+                html: true,
+              }"
+              :value="option"
+              :disabled="isDropdownItemDisabled(option)"
+              :data-test-id="`kvm1Console-dropdownItem-powerOption-${index}`"
+              @click="handleNewDropdownClick(option)"
+            >
+              {{ option }}
+            </b-dropdown-item>
+          </b-dropdown>
+        </div>
+      </div>
+    </div>
+    <div
+      v-show="isTerminalVisible"
+      id="terminal-kvm"
+      ref="panel"
+      :class="terminalClass"
+      data-test-id="kvm1Console-container-terminal"
+    ></div>
+  </b-card>
 </template>
 
 <script>
 import AMI_RFB from './lib/amirfb';
 import Keys from '@novnc/novnc/core/input/keysym';
+// Not in novnc's keysym table; must match keysym_ami.hpp's values exactly.
+Keys.XK_Ro_backslash = 0x10004db;
+Keys.XK_Ro_underscore = 0x100005f;
+Keys.XK_Yen_sign = 0x1000a5;
+Keys.XK_Yen_bar = 0x100007c;
 import StatusIcon from '@/components/Global/StatusIcon';
 import IconLaunch from '@carbon/icons-vue/es/launch/20';
 import IconArrowDown from '@carbon/icons-vue/es/arrow--down/16';
-// import IconSettings from '@carbon/icons-vue/es/settings--adjust/20';
+import IconScreen from '@carbon/icons-vue/es/screen/20';
+import IconSettings from '@carbon/icons-vue/es/settings--adjust/20';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import softKeyBoard from '@/components/SoftKeyboard/softKeyboard';
@@ -161,7 +262,8 @@ export default {
     StatusIcon,
     IconLaunch,
     IconArrowDown,
-    // IconSettings,
+    IconScreen,
+    IconSettings,
     softKeyBoard,
     DraggableDivVue,
   },
@@ -180,6 +282,7 @@ export default {
       isSoftkeyboardSupported:
         process.env.VUE_APP_KVM_SOFT_KEYBOARD_SUPPORT === 'true' ? true : false,
       rfb: null,
+      connectionTimeout: null,
       isConnected: false,
       terminalClass: this.isFullWindow ? 'full-window' : '',
       marginClass: this.isFullWindow ? 'margin-left-full-window' : '',
@@ -187,6 +290,7 @@ export default {
       convasRef: null,
       resizeKvmWindow: null,
       powerDropdownStatus: false,
+      powerStatusPollInterval: null,
       powerDropdownOptions: [
         this.$t('pageKvm.powerOperation.powerOn'),
         this.$t('pageKvm.powerOperation.gracefulShutdown'),
@@ -205,6 +309,9 @@ export default {
     };
   },
   computed: {
+    isTerminalVisible() {
+      return this.status !== Disconnected && !this.isConsoleWindowOpen;
+    },
     ...mapState('authentication', ['consoleWindow']),
     ...mapGetters('global', ['userPrivilege', 'sessionId']),
     isButtonDisable() {
@@ -315,8 +422,9 @@ export default {
     // Start periodic check when component is mounted
     this.checkConsoleWindowInterval = setInterval(() => {
       if (this.isConsoleWindow) {
-        if (this.isConsoleWindow.closed) {
+        if (this.isConsoleWindow.closed && this.isConsoleWindowOpen) {
           this.isConsoleWindowOpen = false; // Update flag if window is closed
+          this.$nextTick(() => this.openTerminal());
         }
       }
     }, 1000); // Check every second
@@ -330,6 +438,7 @@ export default {
     if (this.checkConsoleWindowInterval) {
       clearInterval(this.checkConsoleWindowInterval);
     }
+    clearInterval(this.powerStatusPollInterval);
     this.handleSoftKeyboardSyncedClose();
     window.removeEventListener('resize', this.resizeKvmWindow);
     window.removeEventListener(
@@ -344,13 +453,19 @@ export default {
       this.rfb.sendCtrlAltDel();
     },
     closeTerminal() {
+      clearTimeout(this.connectionTimeout);
+      this.connectionTimeout = null;
+      window.removeEventListener('resize', this.resizeKvmWindow);
+      this.resizeKvmWindow = null;
       if (this.rfb) {
         this.rfb.disconnect();
         this.rfb = null;
       }
     },
     openTerminal() {
-      setTimeout(() => {
+      clearTimeout(this.connectionTimeout);
+      this.connectionTimeout = setTimeout(() => {
+        this.connectionTimeout = null;
         const token = this.$store.getters['authentication/token'];
         let sessionId = this.sessionId;
         if (this.$route && this.$route.query && this.$route.query.sessionId) {
@@ -397,8 +512,7 @@ export default {
         this.$refs.panel.children.length > 0 &&
         this.$refs.panel.children[0].children.length > 0
       ) {
-        this.$refs.toolbar.style.width =
-          this.$refs.panel.children[0].children[0].clientWidth + 1 + 'px';
+        this.$refs.toolbar.style.width = 100 + '%';
       }
     },
     openConsoleWindow() {
@@ -419,6 +533,12 @@ export default {
         'kvm1ConsoleWindow',
         'directories=no,titlebar=no,toolbar=no,location=no,status=no,menubar=no,scrollbars=no,resizable=yes,width=700,height=550',
       );
+      if (!this.isConsoleWindow) {
+        console.error('Unable to open KVM 1 window: popup blocked by browser.');
+        return;
+      }
+      this.handleSoftKeyboardSyncedClose();
+      this.closeTerminal();
       this.isConsoleWindowOpen = true; // Set flag to true when the window opens
       this.$store.commit('kvm1/setIsKvm1ConsoleWindow', {
         isKvm1consolewindowOpen: this.isConsoleWindow,
@@ -457,14 +577,20 @@ export default {
     },
 
     openBootModal() {
-      this.$store.dispatch('serverBootSettings/getBootSettings');
-      this.form.bootOption =
-        this.$store.getters['serverBootSettings/bootSource'];
-      this.form.oneTimeBoot =
-        this.isForcedOneTimeBootTarget ||
-        this.$store.getters['serverBootSettings/overrideEnabled'];
-
-      this.isBootModalOpen = true;
+      this.$store
+        .dispatch(
+          'serverBootSettings/getBootSettings',
+          '/redfish/v1/Systems/system1',
+        )
+        .then(() => {
+          this.form.bootOption =
+            this.$store.getters['serverBootSettings/bootSource'];
+          this.form.oneTimeBoot =
+            this.isForcedOneTimeBootTarget ||
+            this.$store.getters['serverBootSettings/overrideEnabled'];
+          this.isBootModalOpen = true;
+        })
+        .catch(({ message }) => this.errorToast(message));
     },
 
     closeBootModal() {
@@ -562,8 +688,28 @@ export default {
           this.updatePowerActionDropDown(dropdownValue);
           this.successToast(message);
           window.events.fire('powerActionServerStatus');
+          this.startPowerStatusPolling(
+            action.endsWith('PowerOff') ? 'off' : 'on',
+          );
         })
         .catch(({ message }) => this.errorToast(message));
+    },
+
+    // Host may reach the target state long after the action's 10s status wait.
+    startPowerStatusPolling(expectedStatus) {
+      clearInterval(this.powerStatusPollInterval);
+      const startTime = Date.now();
+      const intervalId = setInterval(async () => {
+        await this.$store.dispatch('kvm1Control/getLastPowerOperationTime');
+        if (
+          this.powerStatus === expectedStatus ||
+          Date.now() - startTime > 15 * 60 * 1000
+        ) {
+          this.updatePowerActionDropDown(this.powerStatus);
+          clearInterval(intervalId);
+        }
+      }, 10000);
+      this.powerStatusPollInterval = intervalId;
     },
 
     updatePowerActionDropDown(value) {
@@ -604,8 +750,12 @@ export default {
     handleSoftKeyboardSyncedClose() {
       const softkeyboardComponent = this.$refs.softkeyboard;
       if (softkeyboardComponent) {
-        softkeyboardComponent.resetSoftKeyboardCapsState();
-        softkeyboardComponent.closeSoftKeyboard();
+        try {
+          softkeyboardComponent.resetSoftKeyboardCapsState();
+          softkeyboardComponent.closeSoftKeyboard();
+        } catch {
+          // draggableDiv child may already be unmounted during teardown
+        }
       }
     },
   },
@@ -613,6 +763,8 @@ export default {
 </script>
 
 <style scoped lang="scss">
+@import '../Kvm/Kvm.scss';
+
 .button-ctrl-alt-delete {
   float: right;
 }
@@ -631,49 +783,83 @@ export default {
   background-color: #e6e6e6;
 }
 
-.modal {
+.kvm-modal-overlay {
   display: flex;
   position: fixed;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
   align-items: center;
   justify-content: center;
 }
 
-.modal-content {
-  padding: 30px;
-  border: 1px solid #888;
-  width: 400px;
-  border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+.kvm-modal {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+  width: 440px;
+  max-width: 95vw;
+  overflow: hidden;
+  animation: kvm-modal-in 0.18s ease;
 }
 
-.close {
-  color: #aaa;
-  float: right;
-  font-size: 28px;
-  font-weight: bold;
-  cursor: pointer;
-  position: absolute;
-  top: 10px;
-  right: 20px;
+@keyframes kvm-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.close:focus {
-  color: black;
-  text-decoration: none;
+.kvm-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+
+  .kvm-modal-title {
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+
+    svg {
+      fill: currentColor;
+    }
+  }
+
+  .kvm-modal-close {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 0.25rem;
+    opacity: 0.8;
+    transition: opacity 0.15s;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
 }
 
-.save {
-  float: right;
-  margin-left: 2.5px;
+.kvm-modal-body {
+  padding: 1.5rem;
 }
 
-.cancel {
-  float: right;
-  margin-right: 2.5px;
+.kvm-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e9ecef;
+  margin-top: 0.5rem;
 }
 </style>

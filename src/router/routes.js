@@ -21,7 +21,8 @@ import EventFilter from '@/views/PEF/EventFilter';
 import AlertPolicy from '@/views/PEF/AlertPolicy';
 import LanDestinations from '@/views/PEF/LanDestinations';
 import Network from '@/views/Settings/Network';
-import Vlan from '@/views/Settings/Vlan';
+// Vlan is now a tab inside Network Settings
+// import Vlan from '@/views/Settings/Vlan';
 import Overview from '@/views/Overview';
 import PageNotFound from '@/views/PageNotFound';
 import PostCodeLogs from '@/views/Logs/PostCodeLogs';
@@ -286,14 +287,15 @@ const routes = [
           title: i18n.t('appPageTitle.network'),
         },
       },
-      {
-        path: '/settings/vlan',
-        name: 'vlan',
-        component: Vlan,
-        meta: {
-          title: i18n.t('appPageTitle.vlan'),
-        },
-      },
+      // VLAN is now a tab inside Network Settings
+      // {
+      //   path: '/settings/vlan',
+      //   name: 'vlan',
+      //   component: Vlan,
+      //   meta: {
+      //     title: i18n.t('appPageTitle.vlan'),
+      //   },
+      // },
       {
         path: '/settings/power-restore-policy',
         name: 'power-restore-policy',

@@ -1,0 +1,355 @@
+/* Modern, responsive styles for PreserveConfiguration.vue following PAM header design */
+$primary-blue: #2c5e83;
+$card-bg: #fff;
+$card-shadow: 4px 6px 12px 0 rgba(0, 0, 0, 0.3);
+$border-radius: 10px;
+$info-bg: #eaf6fb;
+$info-text: #2c5e83;
+$background-color: #f4f4f4;
+
+.preserve-navigation-card {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: $border-radius;
+  padding: 16px 24px;
+  font-size: 0.9rem;
+  color: #495057;
+  margin-bottom: 1.5rem;
+  max-width: 1200px;
+  box-shadow: $card-shadow;
+  align-items: center;
+}
+
+.preserve-link {
+  color: #466d89;
+  text-decoration: underline;
+  font-size: medium;
+
+  &:hover {
+    color: #3b5d6b;
+  }
+}
+
+.preserve-config-container {
+  min-height: 40vh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.preserve-config-card {
+  background: $card-bg;
+  box-shadow: $card-shadow;
+  border-radius: $border-radius;
+  max-width: 1200px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.preserve-info {
+  background: $info-bg;
+  color: $info-text;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 16px 24px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.preserve-options-container {
+  padding: 24px;
+}
+.navi {
+  background: $info-bg;
+  color: $info-text;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 0 8px 0 8px;
+  font-size: 1rem;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+// Dumps-style header components for Preserve Configuration
+.dumps-card-header {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  justify-content: space-between;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.5rem 0.875rem;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  gap: 0.35rem;
+}
+
+.dumps-card-header-title {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.5rem;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+}
+
+.dumps-card-content {
+  padding: 0.25rem;
+}
+
+.preserve-options-container {
+  padding: 0; // Remove padding since dumps-card-content already provides it
+}
+
+.preserve-select-all {
+  background: #eaf6fb;
+  border: 1px solid #d6edfa;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  margin-left: 0;
+  padding: 16px 20px;
+  box-shadow: 0 2px 8px rgba(65, 111, 137, 0.15);
+  transition: all 0.3s ease;
+  position: relative;
+
+  &:hover {
+    background: #d6edfa;
+    box-shadow: 0 4px 12px rgba(65, 111, 137, 0.25);
+    transform: translateY(-1px);
+  }
+}
+
+.preserve-checkbox-all {
+  font-weight: 500;
+  font-size: 1.1rem;
+  margin: 0;
+
+  >>> .custom-control-label {
+    font-size: 1.1rem !important;
+    color: #2c5e83 !important;
+    font-weight: 500 !important;
+    padding-left: 8px !important;
+    position: relative;
+
+    &::after {
+      color: #416f89;
+      font-size: 1rem;
+    }
+  }
+
+  >>> .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #2c5e83 !important;
+    border-color: #2c5e83 !important;
+    // box-shadow: 0 0 0 0.2rem rgba(44, 94, 131, 0.25);
+  }
+
+  >>> .custom-control-input:focus ~ .custom-control-label::before {
+    box-shadow: 0 0 0 0.2rem rgba(44, 94, 131, 0.25) !important;
+  }
+
+  >>> .custom-control-label::before {
+    border: 2px solid #2c5e83 !important;
+  }
+}
+
+.preserve-options-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 2fr);
+  gap: 8px;
+  margin-bottom: 32px;
+}
+.preserve-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.preserve-option-item {
+  background: #fff;
+  border-radius: 6px;
+  padding: 12px 20px;
+  box-shadow: 2px 4px 8px 0 rgba(65, 111, 137, 0.5);
+  border: none;
+  position: relative;
+}
+
+.preserve-checkbox {
+  margin: 0;
+
+  >>> .custom-control-label {
+    font-size: 0.9rem !important;
+    color: #495057 !important;
+    font-weight: 500 !important;
+    padding-left: 8px !important;
+  }
+
+  >>> .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: $primary-blue !important;
+    border-color: $primary-blue !important;
+  }
+
+  >>> .custom-control-input:focus ~ .custom-control-label::before {
+    box-shadow: 0 0 0 0.2rem rgba(44, 94, 131, 0.25) !important;
+  }
+}
+
+.preserve-checkbox-label {
+  margin-left: 4px;
+}
+
+.preserve-save-btn {
+  background-color: #d32f2f;
+  border-color: #d99b51;
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  border: none;
+  box-shadow: 0 1px 4px rgba(44, 94, 131, 0.8);
+  width: 120px;
+  padding: 7px;
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  &:hover:not(:disabled) {
+    background-color: #d99b51;
+    color: #ffffff;
+    border-color: #d99b51;
+    background-image: linear-gradient(90deg, #ca8f47 0%, #ba1d22 100%);
+  }
+
+  &:focus,
+  &:not(:disabled):not(.disabled):active:focus {
+    border-color: #d99b51;
+    box-shadow:
+      inset 0 0 0 3px #d99b51,
+      inset 0 0 0 5px #fff;
+    background-color: #ba1d22;
+    background-image: linear-gradient(90deg, #ca8f47 0%, #ba1d22 100%);
+  }
+
+  &:disabled {
+    background: #ccc;
+    color: #888;
+    cursor: not-allowed;
+  }
+}
+
+/* Modern Header Styling - Similar to Overview */
+.preserve-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 1rem 1.5rem;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  .preserve-header-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    .preserve-header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.3rem;
+
+      h1 {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        color: #fff !important;
+        line-height: 1.2 !important;
+      }
+
+      .page-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+        color: #fff;
+      }
+    }
+
+    .preserve-header-desc {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+    }
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .preserve-options-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .preserve-options-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .preserve-config-container {
+    padding: 8px;
+  }
+
+  .preserve-options-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .preserve-config-header {
+    padding: 16px 20px;
+  }
+
+  .preserve-title {
+    font-size: 1.2rem;
+  }
+
+  .dumps-card-content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .preserve-config-card {
+    margin: 8px;
+  }
+
+  .preserve-option-item {
+    padding: 8px 12px;
+  }
+
+  .preserve-save-btn {
+    padding: 10px 24px;
+    font-size: 0.85rem;
+  }
+}

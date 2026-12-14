@@ -4,18 +4,20 @@
     ref="modal"
     :title="$t(`pageFactoryReset.modal.${resetType}Title`)"
     title-tag="h2"
+    data-test-id="factoryResetModal-modal-reset"
     @hidden="resetConfirm"
   >
-    <p class="mb-2">
+    <p class="mb-2" data-test-id="factoryResetModal-text-header">
       <strong>{{ $t(`pageFactoryReset.modal.${resetType}Header`) }}</strong>
     </p>
-    <ul class="pl-3 mb-4">
+    <ul class="pl-3 mb-4" data-test-id="factoryResetModal-list-settings">
       <li
         v-for="(item, index) in $t(
           `pageFactoryReset.modal.${resetType}SettingsList`,
         )"
         :key="index"
         class="mt-1 mb-1"
+        :data-test-id="`factoryResetModal-text-settingsItem-${index}`"
       >
         {{ $t(item) }}
       </li>
@@ -23,14 +25,22 @@
 
     <!-- Warning message -->
     <template v-if="!isServerOff">
-      <p class="d-flex mb-2">
-        <status-icon status="danger" />
-        <span id="reset-to-default-warning" class="ml-1">
+      <p class="d-flex mb-2" data-test-id="factoryResetModal-alert-warning">
+        <status-icon
+          status="danger"
+          data-test-id="factoryResetModal-icon-warning"
+        />
+        <span
+          id="reset-to-default-warning"
+          class="ml-1"
+          data-test-id="factoryResetModal-text-warning"
+        >
           {{ $t(`pageFactoryReset.modal.resetWarningMessage`) }}
         </span>
       </p>
       <b-form-checkbox
         v-model="confirm"
+        data-test-id="factoryResetModal-checkbox-confirm"
         aria-describedby="reset-to-default-warning"
         @input="$v.confirm.$touch()"
       >
@@ -39,6 +49,7 @@
       <b-form-invalid-feedback
         role="alert"
         :state="getValidationState($v.confirm)"
+        data-test-id="factoryResetModal-text-confirmRequired"
       >
         {{ $t('global.form.fieldRequired') }}
       </b-form-invalid-feedback>

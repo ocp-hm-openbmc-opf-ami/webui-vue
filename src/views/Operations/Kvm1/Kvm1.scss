@@ -1,0 +1,7 @@
+// Kvm1 Styles — mirrors Kvm/Kvm.scss
+@import '../Kvm/Kvm.scss';
+
+// Kvm1-specific overrides — none needed; fully inherits Kvm design
+.terminal-container {
+  width: 100%;
+}

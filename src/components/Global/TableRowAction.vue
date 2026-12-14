@@ -43,6 +43,7 @@
     </b-link>
     <b-button
       v-else-if="showButton"
+      :data-test-id="testId('tableRowAction-button-emit')"
       variant="link"
       :class="{ 'btn-icon-only': btnIconOnly }"
       :disabled="!enabled"
@@ -61,9 +62,11 @@
 import { omit } from 'lodash';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 export default {
   name: 'TableRowAction',
+  mixins: [DataTestIdMixin],
   props: {
     value: {
       type: String,

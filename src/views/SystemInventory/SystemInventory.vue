@@ -1,93 +1,169 @@
 <template>
-  <b-container fluid="xl">
-    <page-title />
-    <div>
-      <!-- Tabs with card integration -->
-      <b-card no-body>
-        <b-tabs
-          v-model="tabIndex"
-          active-nav-item-class="font-weight-bold"
-          card
-          content-class="mt-3"
-          @input="onTabChange"
-        >
-          <b-tab :title="$t('pageSystemInventory.system.system')"
-            ><b>{{ $t('pageSystemInventory.system.systemInfo') }}</b>
-            <system class="mt-2"></system
-          ></b-tab>
-          <b-tab :title="$t('pageSystemInventory.processor.processor')">
-            <b>{{ $t('pageSystemInventory.processor.processorInfo') }}</b>
-            <processor class="mt-2"></processor>
-            <b>{{ $t('pageSystemInventory.processorFPGA.info') }}</b>
-            <fpga class="mt-2"></fpga>
-          </b-tab>
-          <b-tab
-            :title="$t('pageSystemInventory.memoryController.memoryController')"
+  <div
+    class="system-inventory-container"
+    data-test-id="systemInventory-container-page"
+  >
+    <!-- Header Card with Overview -->
+    <div
+      class="inventory-header card"
+      data-test-id="systemInventory-container-header"
+    >
+      <div class="header-content">
+        <div>
+          <h1 data-test-id="systemInventory-title-page">
+            {{ $t('appPageTitle.systemInventory') }}
+          </h1>
+          <div
+            class="page-subtitle"
+            data-test-id="systemInventory-text-pageDescription"
           >
-            <b>{{
-              $t('pageSystemInventory.memoryController.memoryControllerInfo')
-            }}</b>
-            <memory-controller class="mt-2"></memory-controller>
-            <b>{{ $t('pageSystemInventory.memoryAssembly.assemblyInfo') }}</b>
-            <memory-assembly class="mt-2"></memory-assembly>
-            <b>{{
-              $t('pageSystemInventory.memoryMetrics.memortMetricsInfo')
-            }}</b>
-            <memory-metrics class="mt-2"></memory-metrics>
-          </b-tab>
-          <b-tab :title="$t('pageSystemInventory.baseBoard.baseBoard')">
-            <b>{{ $t('pageSystemInventory.baseBoard.baseBoardInfo') }}</b
-            ><baseboard class="mt-2"></baseboard
-            ><b>{{
-              $t('pageSystemInventory.networkInterfaces.networkInterfacesInfo')
-            }}</b>
-            <network-interfaces class="mt-2"></network-interfaces
-            ><b>{{
-              $t(
-                'pageSystemInventory.networkInterfaceIPv6.networkInterfaceIPv6Info',
-              )
-            }}</b>
-            <network-interface-ipv6 class="mt-2"></network-interface-ipv6
-          ></b-tab>
-          <b-tab :title="$t('pageSystemInventory.power.power')">
-            <template v-if="!isAMDVenicePlatform">
-              <b>{{ $t('pageSystemInventory.power.powerInfo') }}</b>
-              <power-control class="mt-2"></power-control>
-            </template>
-            <b>{{ $t('pageSystemInventory.voltage.voltageControlInfo') }}</b>
-            <voltage-control class="mt-2"></voltage-control
-          ></b-tab>
-          <b-tab :title="$t('pageSystemInventory.thermal.thermal')">
-            <b>{{ $t('pageSystemInventory.thermal.fanINFO') }}</b>
-            <thermal class="mt-2"></thermal
-            ><b>{{ $t('pageSystemInventory.temperature.temperatureInfo') }}</b>
-            <temperature class="mt-2"></temperature>
-          </b-tab>
-          <b-tab :title="$t('pageSystemInventory.pcieDevice.pcieDevice')">
-            <b>{{ $t('pageSystemInventory.pcieDevice.pcieDeviceInfo') }}</b
-            ><pcie-device class="mt-2"></pcie-device
-          ></b-tab>
-          <b-tab :title="$t('pageSystemInventory.pcieFunction.pcieFunction')">
-            <b>{{ $t('pageSystemInventory.pcieFunction.pcieFunctionInfo') }}</b
-            ><pcie-function class="mt-2"></pcie-function>
-          </b-tab>
-          <b-tab :title="$t('pageSystemInventory.storage.storage')">
-            <b>{{ $t('pageSystemInventory.storage.storageInfo') }}</b>
-            <storage-information class="mt-2"></storage-information>
-            <b>{{ $t('pageSystemInventory.storage.storageControllerInfo') }}</b>
-            <storage-controller class="mt-2"></storage-controller>
-            <b>{{ $t('pageSystemInventory.storage.storageDriveInfo') }}</b>
-            <storage-drive class="mt-2"></storage-drive>
-            <b>{{ $t('pageSystemInventory.storage.storageVolumeInfo') }}</b>
-            <storage-volume class="mt-2"></storage-volume>
-            <b>{{ $t('pageSystemInventory.storage.simpleStorageInfo') }}</b>
-            <simple-storage class="mt-2"></simple-storage>
-          </b-tab>
-        </b-tabs>
-      </b-card>
+            {{
+              $t('pageSystemInventory.subtitle') ||
+              'View comprehensive system hardware and component information'
+            }}
+          </div>
+        </div>
+      </div>
     </div>
-  </b-container>
+    <!-- SNMP-style Tab Navigation -->
+    <div
+      class="inventory-content card"
+      data-test-id="systemInventory-container-tabNavigation"
+    >
+      <div>
+        <div
+          class="snmp-tabs-group"
+          data-test-id="systemInventory-tabs-navigation"
+        >
+          <button
+            v-for="(tab, index) in visibleTabs"
+            :key="index"
+            :data-test-id="`systemInventory-button-onTabChange-${tab.key}`"
+            :class="['snmp-tab-btn', { active: tabIndex === index }]"
+            @click="onTabChange(index)"
+          >
+            <component
+              :is="tab.icon"
+              class="tab-icon"
+              :data-test-id="`systemInventory-icon-tab-${tab.key}`"
+            />
+            <span
+              class="snmp-tab-label"
+              :data-test-id="`systemInventory-text-tabLabel-${tab.key}`"
+            >
+              {{ tab.title }}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="inventory-content card"
+      data-test-id="systemInventory-container-tabContent"
+    >
+      <!-- Tab Content -->
+      <div>
+        <!-- System Tab -->
+        <div
+          v-if="tabIndex === 0"
+          class="tab-pane active"
+          data-test-id="systemInventory-tab-system"
+        >
+          <system class="component-content"></system>
+        </div>
+
+        <!-- Processor Tab -->
+        <div
+          v-if="tabIndex === 1"
+          class="tab-pane active"
+          data-test-id="systemInventory-tab-processor"
+        >
+          <processor class="component-content"></processor>
+          <fpga class="component-content"></fpga>
+        </div>
+
+        <!-- Memory Controller Tab -->
+        <div
+          v-if="tabIndex === 2"
+          class="tab-pane active"
+          data-test-id="systemInventory-tab-memory"
+        >
+          <memory-controller class="component-content"></memory-controller>
+          <memory-assembly class="component-content"></memory-assembly>
+          <memory-metrics class="component-content"></memory-metrics>
+        </div>
+
+        <!-- Baseboard Tab -->
+        <div
+          v-if="tabIndex === 3"
+          class="tab-pane active"
+          data-test-id="systemInventory-tab-baseboard"
+        >
+          <baseboard class="component-content"></baseboard>
+          <network-interfaces class="component-content"></network-interfaces>
+          <network-interface-ipv6
+            class="component-content"
+          ></network-interface-ipv6>
+        </div>
+
+        <!-- Power Tab -->
+        <div
+          v-if="tabIndex === 4"
+          class="tab-pane active"
+          data-test-id="systemInventory-tab-power"
+        >
+          <power-control
+            v-if="!isAMDVenicePlatform"
+            class="component-content"
+          ></power-control>
+          <voltage-control class="component-content"></voltage-control>
+        </div>
+
+        <!-- Thermal Tab -->
+        <div
+          v-if="tabIndex === 5"
+          class="tab-pane active"
+          data-test-id="systemInventory-tab-thermal"
+        >
+          <thermal class="component-content"></thermal>
+          <temperature class="component-content"></temperature>
+        </div>
+
+        <!-- PCIe Device Tab -->
+        <div
+          v-if="tabIndex === 6"
+          class="tab-pane active"
+          data-test-id="systemInventory-tab-pcieDevice"
+        >
+          <pcie-device class="component-content"></pcie-device>
+        </div>
+
+        <!-- PCIe Function Tab -->
+        <div
+          v-if="tabIndex === 7"
+          class="tab-pane active"
+          data-test-id="systemInventory-tab-pcieFunction"
+        >
+          <pcie-function class="component-content"></pcie-function>
+        </div>
+
+        <!-- Storage Tab -->
+        <div
+          v-if="tabIndex === 8 && hideTab"
+          class="tab-pane active"
+          data-test-id="systemInventory-tab-storage"
+        >
+          <storage-information class="component-content"></storage-information>
+          <storage-controller class="component-content"></storage-controller>
+          <storage-drive class="component-content"></storage-drive>
+          <storage-volume class="component-content"></storage-volume>
+          <simple-storage class="component-content"></simple-storage>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
+
 <script>
 import PageTitle from '@/components/Global/PageTitle';
 import System from './System.vue';
@@ -110,6 +186,16 @@ import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import Fpga from './FPGA.vue';
 import MemoryAssembly from './Assembly.vue';
 import MemoryMetrics from './MemoryMetrics.vue';
+import IconSystem from '@carbon/icons-vue/es/bare-metal-server/20';
+import IconProcessor from '@carbon/icons-vue/es/chip/20';
+import IconMemory from '@carbon/icons-vue/es/data--1/20';
+import IconBaseboard from '@carbon/icons-vue/es/dashboard/20';
+import IconPower from '@carbon/icons-vue/es/flash/20';
+import IconThermal from '@carbon/icons-vue/es/temperature/20';
+import IconDevice from '@carbon/icons-vue/es/network--1/20';
+import IconSettings from '@carbon/icons-vue/es/settings/20';
+import IconStorage from '@carbon/icons-vue/es/data--base/20';
+
 import SimpleStorage from './SimpleStorage.vue';
 export default {
   name: 'SystemInventory',
@@ -135,30 +221,96 @@ export default {
     Fpga,
     MemoryAssembly,
     MemoryMetrics,
+    // Icons
+    IconSystem,
+    IconProcessor,
+    IconMemory,
+    IconBaseboard,
+    IconPower,
+    IconThermal,
+    IconDevice,
+    IconSettings,
+    IconStorage,
   },
   mixins: [LoadingBarMixin],
   data() {
     return {
       tabIndex: 0,
-      hideTab: false,
+      hideTab: true,
+      showHelp: false,
+      isAMDVenicePlatform:
+        process.env.VUE_APP_ONETREE_MULTI_HOST_SUPPORT_ENABLED === 'true'
+          ? true
+          : false,
     };
   },
   computed: {
-    isAMDVenicePlatform() {
-      const dashboardData = this.$store.getters['dashboard/dashboardData'];
-      const manufacturer = dashboardData?.Manufacturer;
-      return manufacturer && manufacturer === 'AMD';
+    visibleTabs() {
+      const tabs = [
+        {
+          title: this.$t('pageSystemInventory.system.system'),
+          icon: 'IconSystem',
+          key: 'system',
+        },
+        {
+          title: this.$t('pageSystemInventory.processor.processor'),
+          icon: 'IconProcessor',
+          key: 'processor',
+        },
+        {
+          title: this.$t(
+            'pageSystemInventory.memoryController.memoryController',
+          ),
+          icon: 'IconMemory',
+          key: 'memory',
+        },
+        {
+          title: this.$t('pageSystemInventory.baseBoard.baseBoard'),
+          icon: 'IconBaseboard',
+          key: 'baseboard',
+        },
+        {
+          title: this.$t('pageSystemInventory.power.power'),
+          icon: 'IconPower',
+          key: 'power',
+        },
+        {
+          title: this.$t('pageSystemInventory.thermal.thermal'),
+          icon: 'IconThermal',
+          key: 'thermal',
+        },
+        {
+          title: this.$t('pageSystemInventory.pcieDevice.pcieDevice'),
+          icon: 'IconDevice',
+          key: 'pcieDevice',
+        },
+        {
+          title: this.$t('pageSystemInventory.pcieFunction.pcieFunction'),
+          icon: 'IconSettings',
+          key: 'pcieFunction',
+        },
+      ];
+
+      if (this.hideTab) {
+        tabs.push({
+          title: this.$t('pageSystemInventory.storage.storage'),
+          icon: 'IconStorage',
+          key: 'storage',
+        });
+      }
+
+      return tabs;
     },
   },
   created() {
-    this.onTabChange(0); // Load first tab initially
+    this.onTabChange(0);
   },
   methods: {
     async onTabChange(index) {
+      this.tabIndex = index;
       this.startLoader();
       let apiCalls = [];
 
-      // Only call ChassisCollection for tabs that need baseBoardId
       const tabsNeedingChassisCollection = [3, 4, 5]; // Baseboard, Power, Thermal
       if (tabsNeedingChassisCollection.includes(index)) {
         await this.$store.dispatch('SystemStore/ChassisCollection');
@@ -229,3 +381,5 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" src="./SystemInventory.scss"></style>

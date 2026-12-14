@@ -2,22 +2,30 @@
   <b-modal
     id="modal-add-license"
     ref="modal"
+    data-test-id="modalAddLicense-modal"
     :title="$t('license.add_license_key')"
     @hidden="resetForm"
   >
     <b-form id="form-addLicense" @submit.prevent="handleSubmit">
       <b-row>
         <b-col sm="6">
-          <b-form-group :label="$t('license.license_key')">
+          <b-form-group
+            :label="$t('license.license_key')"
+            data-test-id="modalAddLicense-label-licenseKey"
+          >
             <form-file
               id="certificate-file"
               v-model="form.file"
+              data-test-id="modalAddLicense-input-licenseKey"
               accept=".key"
               :state="getValidationState($v.form.file)"
               @input="onFileUpload($event)"
             >
               <template #invalid>
-                <b-form-invalid-feedback role="alert">
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="modalAddLicense-alert-licenseKeyRequired"
+                >
                   {{ $t('global.form.required') }}
                 </b-form-invalid-feedback>
               </template>
@@ -27,11 +35,16 @@
       </b-row>
     </b-form>
     <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
+      <b-button
+        data-test-id="modalAddLicense-button-cancel"
+        variant="secondary"
+        @click="cancel()"
+      >
         <icon-cancel />
         {{ $t('global.action.cancel') }}
       </b-button>
       <b-button
+        data-test-id="modalAddLicense-button-submit"
         form="form-Licenses"
         type="submit"
         variant="primary"

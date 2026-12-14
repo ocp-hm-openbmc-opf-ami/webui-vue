@@ -7,234 +7,380 @@
         </template>
       </b-overlay>
     </div>
-    <b-container fluid="xl">
-      <page-title />
-      <div class="form-background p-3">
-        <p>
-          {{ $t('PageFactoryDefault.navigationInfoFactoryDefault') }}
-        </p>
-        <a href="#/operations/preserve-configuration" class="link-style">
-          {{ $t('appPageTitle.preserve') }} </a
-        >{{ $t('PageFactoryDefault.navigationInfoExtensionFactoryDefault') }}
-        <hr class="my-3" style="border-color: #e9ecef" />
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.authentication" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.authentication') }}
-              </span>
+    <!-- <b-container> -->
+    <!-- Modern Page Header -->
+    <!-- <div class="factory-header">
+        <div class="factory-header-content">
+          <div class="factory-header-title">
+            <h1>{{ $t('appPageTitle.factoryDefault') }}</h1>
+          </div>
+          <p class="factory-header-desc">
+            {{ $t('PageFactoryDefault.headerDescription') }}
+          </p>
+        </div>
+      </div> -->
+
+    <div
+      class="factory-navigation-card navi mb-3 mt-3"
+      data-test-id="factoryDefault-banner-navigationInfo"
+    >
+      <b-icon
+        icon="info-circle-fill"
+        variant="info"
+        data-test-id="factoryDefault-icon-navigationInfo"
+      ></b-icon>
+      {{ $t('PageFactoryDefault.navigationInfoFactoryDefault') }}
+
+      <!-- <router-link
+          :to="`/operations/preserve-configuration`"
+          class="factory-link"
+        > -->
+      <strong data-test-id="factoryDefault-text-preserve"
+        >{{ $t('appPageTitle.preserve') }}
+      </strong>
+      <!-- </router-link> -->
+
+      {{ $t('PageFactoryDefault.navigationInfoExtensionFactoryDefault') }}
+    </div>
+
+    <!-- Main Configuration Card -->
+    <!-- <page-section> -->
+    <div class="factory-config-container">
+      <div
+        class="factory-config-card"
+        data-test-id="factoryDefault-card-configurationOptions"
+      >
+        <!-- Card Header like Dumps -->
+        <div
+          class="dumps-card-header"
+          data-test-id="factoryDefault-header-configurationOptions"
+        >
+          <div class="dumps-card-header-title d-flex align-items-center">
+            <icon-settings-adjust
+              data-test-id="factoryDefault-icon-configurationOptions"
+            />
+            <span data-test-id="factoryDefault-title-configurationOptions">{{
+              $t('PageFactoryDefault.configurationOptions')
+            }}</span>
+          </div>
+        </div>
+        <div class="dumps-card-content">
+          <!-- Configuration Options Grid -->
+          <div class="factory-options-container">
+            <!-- Configuration Grid -->
+            <div class="factory-options-grid">
+              <div v-if="!isPSMEnabled" class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.authentication"
+                  data-test-id="factoryDefault-checkbox-authentication"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-authentication"
+                  >
+                    {{ $t('PageFactoryDefault.authentication') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.bootOverride"
+                  data-test-id="factoryDefault-checkbox-bootOverride"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-bootOverride"
+                  >
+                    {{ $t('PageFactoryDefault.bootOverride') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div v-if="!isPSMEnabled" class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.extLog"
+                  data-test-id="factoryDefault-checkbox-extLog"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-extLog"
+                  >
+                    {{ $t('PageFactoryDefault.extLog') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.fru"
+                  data-test-id="factoryDefault-checkbox-fru"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-fru"
+                  >
+                    {{ $t('PageFactoryDefault.fru') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.ipmi"
+                  data-test-id="factoryDefault-checkbox-ipmi"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-ipmi"
+                  >
+                    {{ $t('PageFactoryDefault.ipmi') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div v-if="isKVMEnabled" class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.kvm"
+                  data-test-id="factoryDefault-checkbox-kvm"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-kvm"
+                  >
+                    {{ $t('PageFactoryDefault.kvm') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.network"
+                  data-test-id="factoryDefault-checkbox-network"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-network"
+                  >
+                    {{ $t('PageFactoryDefault.network') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.ntp"
+                  data-test-id="factoryDefault-checkbox-ntp"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-ntp"
+                  >
+                    {{ $t('PageFactoryDefault.ntp') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.redfish"
+                  data-test-id="factoryDefault-checkbox-redfish"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-redfish"
+                  >
+                    {{ $t('PageFactoryDefault.redfish') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.sdr"
+                  data-test-id="factoryDefault-checkbox-sdr"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-sdr"
+                  >
+                    {{ $t('PageFactoryDefault.sdr') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.sel"
+                  data-test-id="factoryDefault-checkbox-sel"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-sel"
+                  >
+                    {{ $t('PageFactoryDefault.sel') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.smtp"
+                  data-test-id="factoryDefault-checkbox-smtp"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-smtp"
+                  >
+                    {{ $t('PageFactoryDefault.smtp') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.snmp"
+                  data-test-id="factoryDefault-checkbox-snmp"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-snmp"
+                  >
+                    {{ $t('PageFactoryDefault.snmp') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div v-if="!isPSMEnabled" class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.sol"
+                  data-test-id="factoryDefault-checkbox-sol"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-sol"
+                  >
+                    {{ $t('PageFactoryDefault.sol') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.sysLog"
+                  data-test-id="factoryDefault-checkbox-sysLog"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-sysLog"
+                  >
+                    {{ $t('PageFactoryDefault.sysLog') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.serviceManager"
+                  data-test-id="factoryDefault-checkbox-serviceManager"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-serviceManager"
+                  >
+                    {{ $t('PageFactoryDefault.serviceManager') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
+
+              <div v-if="!isPSMEnabled" class="factory-option-item">
+                <b-form-checkbox
+                  v-model="checkboxes.ubootEnv"
+                  data-test-id="factoryDefault-checkbox-ubootEnv"
+                  class="factory-checkbox"
+                  disabled
+                >
+                  <span
+                    class="factory-checkbox-label"
+                    data-test-id="factoryDefault-label-ubootEnv"
+                  >
+                    {{ $t('PageFactoryDefault.ubootEnv') }}
+                  </span>
+                </b-form-checkbox>
+              </div>
             </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.bootOverride" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.bootOverride') }}
-              </span>
+
+            <!-- Save Button -->
+            <div class="factory-actions">
+              <b-button
+                data-test-id="factoryDefault-button-onRestoreToDefaults"
+                variant="primary"
+                class="sm m-2"
+                :disabled="isButtonDisable"
+                @click="onRestoreToDefaults"
+              >
+                <icon-save />
+                {{ $t('global.action.save') }}
+              </b-button>
             </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.extLog" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.extLog') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.fru" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.fru') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.ipmi" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.ipmi') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row v-if="isKVMEnabled" class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.kvm" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.kvm') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.network" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.network') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.ntp" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.ntp') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.redfish" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.redfish') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.sdr" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.sdr') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.sel" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.sel') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.smtp" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.smtp') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.snmp" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.snmp') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.sol" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.sol') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.sysLog" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.sysLog') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.serviceManager" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.serviceManager') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <div class="d-flex align-items-center">
-              <b-form-checkbox v-model="checkboxes.ubootEnv" disabled>
-              </b-form-checkbox>
-              <span class="ml-2">
-                {{ $t('PageFactoryDefault.ubootEnv') }}
-              </span>
-            </div>
-          </b-col>
-        </b-row>
-        <b-row class="mt-3">
-          <b-col sm="6" md="3">
-            <b-button
-              type="submit"
-              variant="primary"
-              :disabled="isButtonDisable"
-              @click="onRestoreToDefaults"
-            >
-              <icon-save />
-              {{ $t('global.action.save') }}
-            </b-button>
-          </b-col>
-        </b-row>
+          </div>
+        </div>
       </div>
-    </b-container>
+    </div>
+    <!-- </page-section> -->
+    <!-- </b-container> -->
   </div>
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
+// import PageSection from '@/components/Global/PageSection';
+// import PageTitle from '@/components/Global/PageTitle';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
+import FeatureMixin from '@/components/Mixins/FeatureMixin';
 import { mapState } from 'vuex';
 import IconSave from '@carbon/icons-vue/es/save/20';
+// import IconInfo from '@carbon/icons-vue/es/information--filled/20';
+import IconSettingsAdjust from '@carbon/icons-vue/es/settings--adjust/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 
 export default {
   name: 'FactoryDefault',
-  components: { PageTitle, IconSave },
-  mixins: [BVToastMixin, LoadingBarMixin],
+  components: { IconSave, IconSettingsAdjust },
+  mixins: [BVToastMixin, LoadingBarMixin, FeatureMixin],
   data() {
     return {
       factoryDefaultOverlay: false,
@@ -267,6 +413,9 @@ export default {
     },
     isKVMEnabled() {
       return process.env.VUE_APP_ONETREE_KVM_ENABLED === 'true';
+    },
+    isPSMEnabled() {
+      return this.isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED');
     },
   },
   watch: {
@@ -331,3 +480,7 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+@import './FactoryDefault.module.scss';
+</style>

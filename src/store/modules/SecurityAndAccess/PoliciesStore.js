@@ -32,6 +32,7 @@ const PoliciesStore = {
     ssdpPortValue: null,
     sslFipsProtocolEnabled: false,
     kvmSessionTimeout: null,
+    kvmSessionTimeoutHost2: null,
     kvmPortValue: null,
     kvmPortValueHost2: '',
     webPortValue: null,
@@ -71,6 +72,7 @@ const PoliciesStore = {
     ssdpPortValue: (state) => state.ssdpPortValue,
     sslFipsProtocolEnabled: (state) => state.sslFipsProtocolEnabled,
     kvmSessionTimeout: (state) => state.kvmSessionTimeout,
+    kvmSessionTimeoutHost2: (state) => state.kvmSessionTimeoutHost2,
     kvmPortValue: (state) => state.kvmPortValue,
     kvmPortValueHost2: (state) => state.kvmPortValueHost2,
     webPortValue: (state) => state.webPortValue,
@@ -149,6 +151,8 @@ const PoliciesStore = {
       (state.sslFipsProtocolEnabled = sslFipsProtocolEnabled),
     setKvmSessionTimeout: (state, kvmSessionTimeout) =>
       (state.kvmSessionTimeout = kvmSessionTimeout),
+    setKvmSessionTimeoutHost2: (state, kvmSessionTimeoutHost2) =>
+      (state.kvmSessionTimeoutHost2 = kvmSessionTimeoutHost2),
     setKvmPortValue: (state, kvmPortValue) =>
       (state.kvmPortValue = kvmPortValue),
     setKvmPortValueHost2: (state, kvmPortValueHost2) =>
@@ -216,12 +220,18 @@ const PoliciesStore = {
         })
         .catch((error) => console.log(error));
     },
-    async getKvmServiceStatus({ commit }) {
+    async getKvmServiceStatus({ commit, dispatch }) {
       const systemPromise = api
         .get('/redfish/v1/Systems/system')
         .then((response) => {
           const kvmServiceEnabled =
             response.data?.GraphicalConsole?.ServiceEnabled;
+          const kvmMasked = response.data?.Oem?.Ami?.GraphicalConsole?.Masked;
+          if (kvmMasked !== undefined && kvmMasked === kvmServiceEnabled)
+            dispatch('syncKvmMasked', {
+              serviceEnabled: kvmServiceEnabled,
+              system: 'system',
+            });
           const virtualMediaServiceEnabled =
             response.data?.VirtualMediaConfig?.ServiceEnabled;
           const multiSolSshData =
@@ -274,6 +284,16 @@ const PoliciesStore = {
             }
             const kvmServiceEnabledHost2 =
               response.data?.GraphicalConsole?.ServiceEnabled;
+            const kvmMaskedHost2 =
+              response.data?.Oem?.Ami?.GraphicalConsole?.Masked;
+            if (
+              kvmMaskedHost2 !== undefined &&
+              kvmMaskedHost2 === kvmServiceEnabledHost2
+            )
+              dispatch('syncKvmMasked', {
+                serviceEnabled: kvmServiceEnabledHost2,
+                system: 'system1',
+              });
             const virtualMediaServiceEnabledHost2 =
               response.data?.VirtualMediaConfig?.ServiceEnabled;
             commit('setKvmServiceEnabledHost2', kvmServiceEnabledHost2);
@@ -282,7 +302,7 @@ const PoliciesStore = {
               virtualMediaServiceEnabledHost2,
             );
             commit(
-              'global/setVirtualMediaServiceEnabledAccessHost2',
+              'global/setvirtualMediaServiceEnabledAccessHost1',
               virtualMediaServiceEnabledHost2,
               { root: true },
             );
@@ -321,8 +341,11 @@ const PoliciesStore = {
           const kvmPortValue = commonValidation(
             response.data?.Oem?.Ami?.KVMPort,
           );
+          const kvmSessionTimeoutHost2Value = commonValidation(
+            response.data?.Oem?.Ami?.KVMSessionTimeout1,
+          );
           const kvmPortValueHost2 = commonValidation(
-            response.data?.Oem?.Ami?.KVMPortHost2,
+            response.data?.Oem?.Ami?.KVMPort1,
           );
           const webPortValue = commonValidation(
             response.data?.Oem?.Ami?.BMCwebPort,
@@ -330,6 +353,9 @@ const PoliciesStore = {
           const maxSessions = response;
           maxSessions.kvmMaxSession = commonValidation(
             response.data?.Oem?.Ami?.KvmMaxSession,
+          );
+          maxSessions.kvmMaxSession1 = commonValidation(
+            response.data?.Oem?.Ami?.KvmMaxSession1,
           );
           maxSessions.redfishMaxSession = commonValidation(
             response.data?.Oem?.Ami?.RedfishMaxSession,
@@ -340,12 +366,16 @@ const PoliciesStore = {
           maxSessions.vmMaxSession = commonValidation(
             response.data?.Oem?.Ami?.VmMaxSession,
           );
+          maxSessions.vmMaxSession1 = commonValidation(
+            response.data?.Oem?.Ami?.VmMaxSession1,
+          );
           maxSessions.webMaxSession = commonValidation(
             response.data?.Oem?.Ami?.WebMaxSession,
           );
           maxSessionsServiceInfo.push(maxSessions);
           commit('setSessionTimeoutValue', sessionTimeoutValue);
           commit('setKvmSessionTimeout', kvmSessionTimeoutValue);
+          commit('setKvmSessionTimeoutHost2', kvmSessionTimeoutHost2Value);
           commit('setKvmPortValue', kvmPortValue);
           commit('setKvmPortValueHost2', kvmPortValueHost2);
           commit('setWebPortValue', webPortValue);
@@ -367,6 +397,15 @@ const PoliciesStore = {
           commit('setPasswordHistory', passwordHistory);
         })
         .catch((error) => console.log(error));
+    },
+    async syncKvmMasked(_, { serviceEnabled, system }) {
+      return await api
+        .patch(`/redfish/v1/Systems/${system}`, {
+          Oem: { Ami: { GraphicalConsole: { Masked: !serviceEnabled } } },
+        })
+        .catch((error) => {
+          console.log('Failed to sync KVM Masked:', error);
+        });
     },
     async syncIpmiMasked(_, protocolEnabled) {
       const ipmi = {
@@ -491,8 +530,12 @@ const PoliciesStore = {
     async saveKvmState({ commit }, kvmServiceEnabled) {
       commit('setKvmServiceEnabled', kvmServiceEnabled);
       const kvm = {
-        GraphicalConsole: {
-          ServiceEnabled: kvmServiceEnabled,
+        Oem: {
+          Ami: {
+            GraphicalConsole: {
+              Masked: !kvmServiceEnabled,
+            },
+          },
         },
       };
       return await api
@@ -517,8 +560,12 @@ const PoliciesStore = {
     async saveKvmStateHost2({ commit }, kvmServiceEnabled) {
       commit('setKvmServiceEnabledHost2', kvmServiceEnabled);
       const kvm = {
-        GraphicalConsole: {
-          ServiceEnabled: kvmServiceEnabled,
+        Oem: {
+          Ami: {
+            GraphicalConsole: {
+              Masked: !kvmServiceEnabled,
+            },
+          },
         },
       };
       return await api
@@ -579,7 +626,7 @@ const PoliciesStore = {
     async saveVmcStateHost2({ commit }, virtualMediaServiceEnabled) {
       commit('setVirtualMediaServiceEnabledHost2', virtualMediaServiceEnabled);
       commit(
-        'global/setVirtualMediaServiceEnabledAccessHost2',
+        'global/setvirtualMediaServiceEnabledAccessHost1',
         virtualMediaServiceEnabled,
         { root: true },
       );
@@ -605,7 +652,7 @@ const PoliciesStore = {
             !virtualMediaServiceEnabled,
           );
           commit(
-            'global/setVirtualMediaServiceEnabledAccessHost2',
+            'global/setvirtualMediaServiceEnabledAccessHost1',
             !virtualMediaServiceEnabled,
             { root: true },
           );
@@ -955,6 +1002,103 @@ const PoliciesStore = {
           throw new Error(i18n.t('pagePolicies.toast.errorKVMSessionTimeout'));
         });
     },
+    async saveKVMSessionTimeoutHost2({ dispatch }, KVMSessionTimeout) {
+      const Oem = {
+        Oem: {
+          Ami: {
+            KVMSessionTimeout1: KVMSessionTimeout,
+          },
+        },
+      };
+      return await api
+        .patch('/redfish/v1/SessionService', Oem)
+        .then(() => dispatch('getSessionTimeout'))
+        .then(() => {
+          return i18n.t('pagePolicies.toast.successKVMSessionTimeoutHost2');
+        })
+        .catch((error) => {
+          console.log(error);
+          throw new Error(
+            i18n.t('pagePolicies.toast.errorKVMSessionTimeoutHost2'),
+          );
+        });
+    },
+    async saveKvmConfiguration({ dispatch }, { port, timeout }) {
+      const settings = { KVMPort: port };
+      if (timeout !== undefined) settings.KVMSessionTimeout = timeout;
+      try {
+        await api.patch('/redfish/v1/SessionService', {
+          Oem: { Ami: settings },
+        });
+        await dispatch('getSessionTimeout');
+        return [
+          i18n.t('pagePolicies.toast.successKVMPort'),
+          ...(timeout !== undefined
+            ? [i18n.t('pagePolicies.toast.successKVMSessionTimeout')]
+            : []),
+        ].join(' ');
+      } catch (error) {
+        console.log(error);
+        throw new Error(
+          [
+            i18n.t('pagePolicies.toast.errorKVMPort'),
+            ...(timeout !== undefined
+              ? [i18n.t('pagePolicies.toast.errorKVMSessionTimeout')]
+              : []),
+          ].join(' '),
+        );
+      }
+    },
+    async saveKvmConfigurationHost2({ dispatch }, { port, timeout }) {
+      const settings = { KVMPort1: port };
+      if (timeout !== undefined) settings.KVMSessionTimeout1 = timeout;
+      try {
+        await api.patch('/redfish/v1/SessionService', {
+          Oem: { Ami: settings },
+        });
+        await dispatch('getSessionTimeout');
+        return [
+          i18n.t('pagePolicies.toast.successKVMPortHost2'),
+          ...(timeout !== undefined
+            ? [i18n.t('pagePolicies.toast.successKVMSessionTimeoutHost2')]
+            : []),
+        ].join(' ');
+      } catch (error) {
+        console.log(error);
+        throw new Error(
+          [
+            i18n.t('pagePolicies.toast.errorKVMPortHost2'),
+            ...(timeout !== undefined
+              ? [i18n.t('pagePolicies.toast.errorKVMSessionTimeoutHost2')]
+              : []),
+          ].join(' '),
+        );
+      }
+    },
+    async saveWebConfiguration({ dispatch }, { port, timeout }) {
+      const settings = { SessionTimeout: timeout };
+      if (port !== undefined) settings.Oem = { Ami: { BMCwebPort: port } };
+      try {
+        await api.patch('/redfish/v1/SessionService', settings);
+        await dispatch('getSessionTimeout');
+        return [
+          i18n.t('pagePolicies.toast.successSessionTimeout'),
+          ...(port !== undefined
+            ? [i18n.t('pagePolicies.toast.successWebPort')]
+            : []),
+        ].join(' ');
+      } catch (error) {
+        console.log(error);
+        throw new Error(
+          [
+            i18n.t('pagePolicies.toast.errorSessionTimeout'),
+            ...(port !== undefined
+              ? [i18n.t('pagePolicies.toast.errorWebPort')]
+              : []),
+          ].join(' '),
+        );
+      }
+    },
     async saveKVMPortValue({ dispatch }, kvmPortValue) {
       const Oem = {
         Oem: {
@@ -978,7 +1122,7 @@ const PoliciesStore = {
       const Oem = {
         Oem: {
           Ami: {
-            KVM1Port: kvmPortValue,
+            KVMPort1: kvmPortValue,
           },
         },
       };

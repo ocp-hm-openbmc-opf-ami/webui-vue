@@ -1,36 +1,61 @@
 <template>
-  <div class="login-container">
-    <div class="py-5">
-      <b-card class="card-cont my-5">
-        <b-container
-          class="containers logo-pos pa-5 rounded-circle d-inline-block"
-        >
-          <img
-            class="imges"
-            width="100px"
-            src="@/assets/images/login_form_company_logo.svg"
-            :alt="altLogo"
-          />
-        </b-container>
-        <h1 v-if="customizableGuiName" class="h4 mt-3 mb-3">
-          <img
-            width="350px"
-            src="@/assets/images/login_form_product_logo.svg"
-            alt="MegaRAC OneTree"
-          />
-        </h1>
-        <div>
-          <b-form class="form" novalidate @submit.prevent="login">
+  <div>
+    <div class="login-root" data-test-id="login-container-page">
+      <div class="login-main-card" data-test-id="login-card-main">
+        <div class="login-illustration">
+          <div class="logo-stack">
+            <img
+              class="logo-illusion company"
+              src="../../assets/images/login_form_company_logo.svg"
+              alt="Company Logo"
+              data-test-id="login-icon-companyLogo"
+            />
+            <img
+              class="logo-illusion product xlarge"
+              src="../../assets/images/login_form_product_logo.svg"
+              alt="Product Logo"
+              data-test-id="login-icon-productLogo"
+            />
+            <div class="product-description-container">
+              <span
+                class="product-description subtitle"
+                data-test-id="login-text-productDescription"
+              >
+                {{
+                  isRackManager
+                    ? 'Next-Generation Rack Solution'
+                    : 'Next-Generation ' + deviceName + ' Solution'
+                }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="login-card-wrap">
+          <b-form
+            class="form"
+            novalidate
+            data-test-id="login-form-login"
+            @submit.prevent="login"
+          >
             <alert
               class="login-error mb-4"
               :show="authError"
               variant="danger"
               :dismissible="true"
+              data-test-id="login-alert-authError"
             >
-              <p v-if="authLocked" id="login-error-alert">
+              <p
+                v-if="authLocked"
+                id="login-error-alert"
+                data-test-id="login-text-authLockMessage"
+              >
                 {{ $t('pageLogin.alert.authLockmessage') }}
               </p>
-              <p v-else id="login-error-alert">
+              <p
+                v-else
+                id="login-error-alert"
+                data-test-id="login-text-authErrorMessage"
+              >
                 {{ $t('pageLogin.alert.message') }}
               </p>
             </alert>
@@ -51,13 +76,17 @@
               id="username-required"
               class="valid"
               role="alert"
+              data-test-id="login-text-usernameRequired"
             >
               <template v-if="!$v.userInfo.username.required">
                 {{ $t('global.form.usernameRequired') }}
               </template>
             </b-form-invalid-feedback>
             <div class="mb-4"></div>
-            <input-password-toggle :isloginpage="true">
+            <input-password-toggle
+              :isloginpage="true"
+              data-test-id="login-container-passwordToggle"
+            >
               <b-form-input
                 id="password"
                 v-model="userInfo.password"
@@ -75,13 +104,13 @@
                 id="password-required"
                 class="valid"
                 role="alert"
+                data-test-id="login-text-passwordRequired"
               >
                 <template v-if="!$v.userInfo.password.required">
                   {{ $t('global.form.passwordRequired') }}
                 </template>
               </b-form-invalid-feedback>
             </input-password-toggle>
-            <div class="mb-4"></div>
             <b-form-select
               id="language"
               v-model="$i18n.locale"
@@ -89,23 +118,30 @@
               :options="languages"
               data-test-id="login-select-language"
             ></b-form-select>
-            <b-button
-              class="mt-4 btns"
-              type="submit"
-              variant="primary"
-              data-test-id="login-button-submit"
-              :disabled="disableSubmitButton"
-              >{{ $t('pageLogin.logIn') }}</b-button
-            >
-            <div class="text-center mt-3">
-              <b-link
-                href="#"
-                data-test-id="login-link-forgot-password"
-                @click.prevent="handleForgotPassword"
-              >
-                {{ $t('pageLogin.forgotPassword.forgotPassword') }}
-              </b-link>
-            </div>
+            <b-row class="align-items-center">
+              <b-col cols="7"></b-col>
+              <b-col cols="5" class="d-flex justify-content-end">
+                <b-link
+                  href="#"
+                  data-test-id="login-link-forgot-password"
+                  class="forgot-password-link"
+                  @click.prevent="handleForgotPassword"
+                >
+                  {{ $t('pageLogin.forgotPassword.forgotPassword') }}
+                </b-link>
+              </b-col>
+              <b-col cols="12">
+                <b-button
+                  class="btns"
+                  type="submit"
+                  variant="primary"
+                  data-test-id="login-button-submit"
+                  :disabled="disableSubmitButton"
+                >
+                  {{ $t('pageLogin.logIn') }}
+                </b-button>
+              </b-col>
+            </b-row>
           </b-form>
 
           <forgot-password-modal
@@ -113,7 +149,15 @@
             :username="userInfo.username"
           />
         </div>
-      </b-card>
+      </div>
+      <!-- <div class="copyright-text">
+        <img
+          class="copyright-text-logo"
+          src="../../assets/images/open_bmc_logo.png"
+          alt="Company Logo"
+        />
+        Copyright © {{ new Date().getFullYear() }} AMI
+      </div> -->
     </div>
   </div>
 </template>
@@ -126,6 +170,9 @@ import Alert from '@/components/Global/Alert';
 import InputPasswordToggle from '@/components/Global/InputPasswordToggle';
 import Cookies from 'js-cookie';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
+import FeatureMixin from '@/components/Mixins/FeatureMixin';
+import { getDefaultLandingRoute } from '@/utilities/DefaultRoute';
+import { isFeatureEnabled } from '@/components/Mixins/FeatureMixin';
 
 export default {
   name: 'Login',
@@ -134,7 +181,7 @@ export default {
     InputPasswordToggle,
     ForgotPasswordModal: () => import('./ForgotPasswordModal'),
   },
-  mixins: [VuelidateMixin, BVToastMixin],
+  mixins: [VuelidateMixin, BVToastMixin, FeatureMixin],
   data() {
     return {
       userInfo: {
@@ -157,6 +204,9 @@ export default {
     };
   },
   computed: {
+    isRackManager() {
+      return isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED');
+    },
     authError() {
       return this.$store.getters['authentication/authError'];
     },
@@ -287,12 +337,38 @@ export default {
             this.$store.dispatch('global/getManagerinstance');
             return this.$store.dispatch('authentication/getUserInfo', username);
           })
-          .then(({ PasswordChangeRequired, Oem }) => {
+          .then(async ({ PasswordChangeRequired, Oem, isRemoteAccount }) => {
+            const tfaStatus = Oem?.Ami?.TwoFacEnableStatus;
+            const accountTfaEnabled =
+              tfaStatus === true || String(tfaStatus).toLowerCase() === 'true';
+            // /login may omit TwoFacEnableStatus, so the account status also forces OTP
+            const tfaEnabled =
+              !!this.$store.getters['authentication/tfaEnabled'] ||
+              accountTfaEnabled;
+            if (tfaStatus !== undefined && tfaStatus !== 'N/A') {
+              this.$store.commit('authentication/setTfaFeatureEnabled', true);
+              this.$store.commit('authentication/setTfaEnabled', tfaEnabled);
+            }
+            if (tfaEnabled) {
+              this.$store.commit('authentication/setTfaPending', true);
+            }
+            const isExternalUser =
+              this.$store.getters['authentication/isExternalUser'] ||
+              isRemoteAccount;
+            if (!isExternalUser && Oem?.Ami?.WebRoleId) {
+              this.$store.commit('global/setPrivilege', Oem.Ami.WebRoleId);
+            } else if (isExternalUser) {
+              const roleId = await this.$store.dispatch(
+                'authentication/getRemoteUserRole',
+              );
+              if (roleId) {
+                localStorage.setItem('loginRoleId', roleId);
+                this.$store.commit('global/setPrivilege', roleId);
+              }
+            }
             if (PasswordChangeRequired) {
               this.$router.push('/change-password');
             } else {
-              const tfaEnabled =
-                this.$store.getters['authentication/tfaEnabled'];
               if (tfaEnabled) {
                 this.$router.push('/two-factor-authentication');
               } else {
@@ -304,14 +380,11 @@ export default {
                     window.location.href = window.location.origin + match[0];
                   }
                 } else {
-                  this.$router.push('/');
+                  this.$router.push(getDefaultLandingRoute());
                 }
                 this.$store.dispatch('license/getUserAlertCount');
                 this.$store.commit('license/setisLicense', false);
               }
-            }
-            if (Oem.Ami?.WebRoleId) {
-              this.$store.commit('global/setPrivilege', Oem.Ami?.WebRoleId);
             }
           })
           .catch(({ message }) => {
@@ -343,7 +416,5 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.login-error {
-  max-width: 350px;
-}
+@import './Login.scss';
 </style>

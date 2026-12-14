@@ -1,0 +1,2296 @@
+$success-green: $success;
+$warning-orange: $warning;
+$danger-red: $danger; 
+$info-blue: $info;
+
+// Authentication Services Header styling
+.auth-header {
+  background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  color: #fff;
+
+  .auth-header-content {
+    h1 {
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      color: #fff !important;
+      line-height: 1.2 !important;
+    }
+
+    .header-description {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+      margin: 0.5rem 0 0 0;
+    }
+  }
+
+  .help-toggle-icon {
+    cursor: pointer;
+    font-size: 1.1rem;
+    opacity: 0.9;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+// Tab system styling for Authentication Services
+.consolidated-tabs-container {
+  .auth-tabs-row {
+    margin-bottom: 1rem;
+    border-radius: 2rem !important;
+    padding: 0;
+
+    .card-body {
+      flex: 1 1 auto;
+      padding: 3px 3px !important;
+    }
+  }
+
+  .tab-content-container {
+    padding: 3px !important;
+    .card-body {
+      padding: 3px !important;
+    }
+    .tab-content {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+  }
+
+  .auth-tabs-group {
+    display: flex;
+    gap: 0.5rem;
+    background: transparent;
+  }
+
+  .auth-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 2rem;
+    border: 1.5px solid #416f89;
+    background: #fff;
+    color: #416f89;
+    font-weight: 600;
+    font-size: 1.08rem;
+    padding: 0.07rem 1.02rem;
+    margin-right: 0.2rem;
+    box-shadow: 0 1px 4px rgba(44, 62, 80, 0.07);
+    transition: 
+      background 0.25s,
+      color 0.25s,
+      box-shadow 0.25s;
+    outline: none;
+    cursor: pointer;
+
+    &.active {
+      background: #416f89;
+      color: #fff;
+      border-color: #416f89;
+      box-shadow: 0 4px 12px rgba(65, 111, 137, 0.3);
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    &:hover:not(.active) {
+      background: rgba(65, 111, 137, 0.05);
+      box-shadow: 0 2px 8px rgba(44, 62, 80, 0.12);
+    }
+
+    .auth-tab-label {
+      font-weight: inherit;
+      font-size: 1.08rem;
+    }
+
+    .tab-icon {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.card {
+  border: none;
+}
+
+// Animation for tab content
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Overview Header Styles (matching Overview.scss)
+.overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 1rem 1.5rem;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  .overview-header-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    .overview-header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.3rem;
+
+      h1 {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        color: #fff !important;
+        line-height: 1.2 !important;
+      }
+
+      .help-toggle-icon {
+        cursor: pointer;
+        opacity: 0.8;
+        transition: all 0.3s ease;
+        color: #fff;
+
+        &:hover {
+          opacity: 1;
+          transform: scale(1.1);
+        }
+      }
+    }
+
+    .overview-header-desc {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+    }
+  }
+
+  .overview-header-actions {
+    display: flex;
+    align-items: center;
+    min-width: 280px;
+    max-width: 350px;
+
+    .header-placeholder {
+      min-width: 280px;
+      height: 60px; // Same height as status cards container
+    }
+  }
+
+  // Responsive styles
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .overview-header-content {
+      margin-bottom: 1rem;
+    }
+
+    .overview-header-actions {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+// Updated LDAP Status Cards for Overview Header
+.ldap-status-cards {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+
+  @media (max-width: 768px) {
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+// IPMI Event Logs Header styling - Matching exactly for LDAP
+.event-logs-header {
+  &.minimal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1rem 0rem 1.5rem 0;
+    padding: 2rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+    position: relative;
+    z-index: 99;
+    overflow: hidden;
+    min-height: 80px;
+
+    .header-content {
+      display: flex;
+      flex-direction: row;
+      flex: 1;
+
+      .header-left {
+        .header-text {
+          .header-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+            color: #fff;
+            margin-bottom: 0.25rem;
+
+            h1 {
+              font-size: 1.2rem;
+              font-weight: 700;
+              margin: 0;
+              color: #fff;
+              line-height: 1.2;
+            }
+
+            .help-toggle-icon {
+              margin-left: 0.5rem;
+              cursor: pointer;
+              color: rgba(255, 255, 255, 0.8);
+              transition: color 0.2s ease;
+              font-size: 1rem;
+
+              &:hover {
+                color: white;
+              }
+            }
+          }
+
+          .sub-heading {
+            font-size: 1rem;
+            font-weight: 400;
+            opacity: 0.95;
+            color: #eaf2fa;
+            margin: 0;
+            line-height: 1.3;
+          }
+        }
+      }
+    }
+
+    .header-stats {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      margin: 0;
+      padding: 0;
+
+      @media (max-width: 1200px) {
+        justify-content: flex-start;
+      }
+      @media (max-width: 768px) {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+        justify-content: flex-start;
+      }
+      @media (max-width: 480px) {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .stat-card-mini {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 75px;
+        height: 52px;
+        background: #f4f6ff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px 0 rgba(60, 60, 60, 0.08);
+        border: none;
+        padding: 6px 5px;
+        transition: all 0.18s ease;
+        text-align: center;
+        position: relative;
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-content {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          min-width: 0;
+          flex: 1;
+
+          .stat-value {
+            font-size: 0.9rem;
+            color: #1e293b;
+            line-height: 1.1;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin: 0 0 1px 0;
+            order: 1;
+          }
+
+          .stat-label {
+            font-size: 0.6rem;
+            font-weight: 500;
+            color: #64748b;
+            line-height: 1.0;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            order: 2;
+          }
+        }
+
+        // Status-specific styles matching IPMI Event Logs exactly
+        &.ok {
+          background: #e8faea;
+          .stat-content .stat-value, 
+          .stat-content .stat-label {
+            color: #1db00f;
+          }
+        }
+
+        &.warning {
+          background: #fffbe6;
+          .stat-content .stat-value,
+          .stat-content .stat-label {
+            color: #f59e0b;
+          }
+        }
+
+        &.critical {
+          background: #ffe8ec;
+          .stat-content .stat-value,
+          .stat-content .stat-label {
+            color: #e53935;
+          }
+        }
+
+        @media (max-width: 768px) {
+          width: 90px;
+          height: 40px;
+          padding: 6px 4px;
+          .stat-content .stat-value {
+            font-size: 0.7rem;
+          }
+          .stat-content .stat-label {
+            font-size: 0.6rem;
+          }
+        }
+        @media (max-width: 480px) {
+          width: 100%;
+          min-width: 0;
+          height: 38px;
+          padding: 4px 2px;
+          .stat-content .stat-value {
+            font-size: 0.65rem;
+          }
+          .stat-content .stat-label {
+            font-size: 0.55rem;
+          }
+        }
+      }
+    }
+
+    &:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: inherit;
+    }
+
+    // Responsive styles
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+
+      .header-stats {
+        width: 100%;
+        justify-content: space-between;
+        margin-top: 1rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .header-content .header-left .header-text .header-title {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-stats {
+        width: 100%;
+        justify-content: space-between;
+        margin-top: 1rem;
+      }
+    }
+  }
+}
+
+
+
+.ldap-table-batch-actions {
+  background: $primary;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px 0 rgba(0,0,0,0.06);
+  margin-bottom: 12px;
+  padding: 8px 18px 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+
+
+}
+
+.ldap-modal-btn-cancel {
+  background: #f7f8fa;
+  color: #2a3b5e;
+  border: 1.5px solid #d1d5db;
+  // border-radius: 7px;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 7px 22px 7px 16px;
+  transition: background 0.15s, color 0.15s, border 0.15s;
+  outline: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.ldap-modal-btn-cancel.hover,
+.ldap-modal-btn-cancel:hover,
+.ldap-modal-btn-cancel:focus {
+  background: #e3f0fd;
+  color: #1976d2;
+  border-color: #1976d2;
+}
+
+.ldap-table-batch-count {
+  font-size: 1rem;
+  color: #fff;
+  font-weight: 600;
+  margin-left: 18px;
+  letter-spacing: 0.01em;
+}
+// --- LDAP Status Cards Styles ---
+.ldap-status-cards {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 0;
+
+  @media (max-width: 1200px) {
+    justify-content: flex-start;
+  }
+
+  @media (max-width: 768px) {
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  @media (max-width: 480px) {
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+.ldap-status-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 85px;
+  max-width: 95px;
+  height: 70px;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 8px 10px;
+  transition: all 0.2s ease;
+  text-align: center;
+  position: relative;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    background: rgba(255, 255, 255, 1);
+  }
+
+  .ldap-status-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+
+    .ldap-status-desc {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      margin: 0;
+      color: #1e293b;
+    }
+
+    .ldap-status-title {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1.2;
+      margin: 0;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+
+      .status-help-icon {
+        font-size: 8px;
+        opacity: 0.6;
+        cursor: pointer;
+        
+        &:hover {
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  // Status color variants (with white background for better contrast in header)
+  &.enabled {
+    .ldap-status-desc { 
+      color: #16a34a; 
+    }
+    .ldap-status-title { 
+      color: #15803d; 
+    }
+  }
+
+  &.unsecured {
+    .ldap-status-desc { 
+      color: #ea580c; 
+    }
+    .ldap-status-title { 
+      color: #c2410c; 
+    }
+  }
+
+  &.openldap {
+    .ldap-status-desc { 
+      color: #2563eb; 
+    }
+    .ldap-status-title { 
+      color: #1d4ed8; 
+    }
+  }
+
+  &.missing {
+    .ldap-status-desc { 
+      color: #dc2626; 
+    }
+    .ldap-status-title { 
+      color: #b91c1c; 
+    }
+  }
+}
+
+  .ldap-status-desc {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    &.enabled {
+    background: #e8faea;
+    color: #1db00f;
+  }
+
+  &.unsecured {
+    background: #fffbe6;
+    color: #f59e0b;
+  }
+
+  &.openldap {
+    background: #f4f6ff;
+    color: #416f89;
+  }
+
+  &.missing {
+    background: #ffe8ec;
+    color: #e53935;
+  }
+}
+
+// --- LDAP Radio Button Group Styles (OpenLDAP/Active Directory) ---
+.ldap-radio-group {
+  display: flex;
+  gap: 12px;
+}
+
+.ldap-radio-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    color: #495057;
+    background: #f7f8fa;
+    border: 1.5px solid #d1d5db;
+    border-radius: 2rem;
+    cursor: pointer;
+    transition: background 0.15s, border 0.15s, color 0.15s;
+    box-shadow: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+}
+
+.ldap-radio-btn:hover,
+.ldap-radio-btn:focus {
+  border-color: #fff;
+  background: #e3f0fd;
+  color: #fff;
+}
+
+.ldap-radio-btn.active {
+  background: #ffffff;
+  padding: 5px;
+  color: #495057;
+}
+
+.ldap-radio-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #ffffff;
+  margin-right: 0.75rem;
+  box-shadow: 0 0 0 2px #ffffff;
+  transition: background 0.15s, border 0.15s;
+}
+
+.ldap-radio-btn.active .ldap-radio-dot {
+  background-color: #cb2026 !important;
+  border-color: #d99b51 !important;
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #d99b51;
+}
+// --- Stats Cards Styles ---
+.ldap-status-cards {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    justify-content: center;
+    min-width: 0;
+    /* max-width: 50%; */
+}
+
+.ldap-status-card {
+display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba($white, 0.15);
+    border: 1px solid rgba($white, 0.3);
+    border-radius: 0.5rem;;
+    padding: 6px 10px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);;
+    flex-shrink: 0;
+    min-width: 70px;
+    white-space: nowrap;
+}
+
+// --- Modal/Action Buttons Styles ---
+.ldap-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.5em 1.5em;
+  min-width: 110px;
+  border: 2px solid transparent;
+  box-shadow: none;
+  transition: background 0.15s, color 0.15s, border 0.15s;
+  cursor: pointer;
+  outline: none;
+}
+.ldap-modal-btn-cancel {
+  background: #fff;
+  color: #46608a;
+  border-color: #e0e0e0;
+}
+.ldap-modal-btn-cancel:hover:not(:disabled) {
+  background: #f8fafc;
+  color: #29405a;
+  border-color: #b0b7c3;
+}
+.ldap-modal-btn-primary {
+  background: linear-gradient(90deg, #46608a 0%, #46608a 100%);
+  color: #fff;
+  border-color: #46608a;
+}
+.ldap-modal-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(90deg, #29405a 0%, #46608a 100%);
+  color: #fff;
+  border-color: #29405a;
+}
+.ldap-modal-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.ldap-modal-btn svg {
+  width: 1.1em;
+  height: 1.1em;
+  display: inline-block;
+  vertical-align: middle;
+}
+// --- ModalAddRoleGroup Modern Modal Styles ---
+.ldap-modal-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(65, 111, 137, 0.10);
+  border: none;
+  overflow: hidden;
+  padding: 0;
+}
+.ldap-modal-header {
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  color: #fff;
+  font-size: 1.18rem;
+  font-weight: 700;
+  padding: 18px 28px 16px 28px;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  border-bottom: 1px solid #e5e9f2;
+}
+.ldap-modal-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.ldap-modal-body {
+  padding: 28px 28px 18px 28px;
+  background: #fff;
+}
+.ldap-modal-form-group {
+  margin-bottom: 1.2rem;
+}
+.ldap-modal-input {
+  border-radius: 8px;
+  border: 1px solid #e5e9f2;
+  background: #f8fafc;
+  color: #222b45;
+  font-size: 1rem;
+  box-shadow: none;
+  padding: 0.5em 1em;
+}
+.ldap-modal-label {
+  font-weight: 600;
+  color: #46608a;
+  margin-bottom: 0.2rem;
+  font-size: 1rem;
+}
+.ldap-modal-value {
+  font-size: 1rem;
+  color: #222b45;
+  font-weight: 500;
+  padding: 0.2rem 0 0.2rem 0;
+}
+
+.ldap-modal-btn {
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.5em 1.5em;
+  box-shadow: none;
+  min-width: 110px;
+}
+// Privilege Badges Styles
+.ldap-group-privilege {
+  display: inline-flex;
+  align-items: center;
+  min-width: 130px;
+  text-align: left;
+  padding: 3px 18px 3px 10px;
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 2px solid transparent;
+  background: #fff;
+  box-shadow: none;
+  gap: 10px;
+  margin: 0;
+}
+.ldap-group-privilege-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+}
+.ldap-group-privilege-label {
+  font-weight: 700;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  vertical-align: middle;
+}
+.ldap-group-privilege--operator {
+  border-color: #ffe066;
+  color: #b59f00;
+}
+.ldap-group-privilege--readonly {
+  border-color: #bfc9d1;
+  color: #4b5563;
+}
+.ldap-group-privilege--administrator {
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+// Action Buttons (outlined, square, icon color per reference)
+.ldap-table-action-btn {
+  background: #fff;
+  border: 2px solid #64748b;
+  border-radius: 8px;
+  padding: 4px 8px;
+  margin-left: 8px;
+  color: #334155;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  display: inline-flex;
+  align-items: center;
+  font-size: 1em;
+  min-width: 36px;
+  min-height: 36px;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.table-row-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+
+  .action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &.action-edit {
+      border-color: #416f89;
+      color: #416f89;
+
+      &:hover {
+        color: white;
+      }
+    }
+
+    &.action-delete {
+      border-color: #dc3545;
+      color: #dc3545;
+
+      &:hover {
+        background: #dc3545;
+        color: white;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+.btn {
+  border-radius: 8px !important;
+}
+.btn-add {
+  margin-left: 30px !important;
+}
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: white;
+
+    &.admin {
+      background: #416f89;
+    }
+
+    &.operator {
+      background: #fd7e14;
+    }
+
+    &.readonly {
+      background: #6c757d;
+    }
+  }
+
+  .user-details {
+    .username {
+      font-weight: 500;
+      color: #495057;
+      font-size: 0.875rem;
+    }
+
+    .user-type {
+      font-size: 0.75rem;
+      color: #6c757d;
+    }
+  }
+}
+
+.ldap-table-action-btn:first-child {
+  margin-left: 0;
+}
+.ldap-table-action-btn[title~="edit"] {
+  border-color: #64748b;
+  color: #334155;
+}
+.ldap-table-action-btn[title~="delete"] {
+  border-color: #f87171;
+  color: #e11d48;
+}
+.ldap-table-action-btn:disabled,
+.ldap-table-action-btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #fff;
+}
+.ldap-table-action-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #2563eb;
+  color: #2563eb;
+}
+.ldap-table-action-btn[title~="delete"]:hover:not(:disabled) {
+  border-color: #e11d48;
+  color: #e11d48;
+  background: #fff0f0;
+}
+.ldap-table-action-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+// Ensure b-table and custom slots are styled for user-friendly, modern, iconized look
+.ldap-table-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  padding: 16px 12px 12px 12px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.ldap-table {
+  width: 100%;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  border: 1px solid #E5E7EB;
+  overflow: hidden;
+}
+.ldap-table thead th {
+  background: #ffffff;
+  color: #6B7280;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 12px 16px;
+  border-bottom: 1px solid #E5E7EB;
+  text-align: left;
+}
+// Removed stray width/height/text-align properties that were outside any selector
+.ldap-table-actions-col {
+  width: 110px;
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  margin-right: 6px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  transition: background 0.15s;
+}
+.table tbody tr.selected, .ldap-table-row-selected {
+  background: #e0e7ff !important;
+}
+.table tbody td, .ldap-table td {
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
+  font-size: 1rem;
+}
+.ldap-table-loading, .ldap-table-empty {
+  text-align: center;
+  color: #64748b;
+  font-size: 1.05rem;
+  padding: 32px 0;
+}
+
+// Username with Avatar
+.ldap-table-username {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+.ldap-avatar {
+  width: 32px;
+    height: 32px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: white;
+    background: #416f89;
+    &.admin {
+      background: 416f89;
+    }
+
+    &.operator {
+      background: #fd7e14;
+    }
+
+    &.readonly {
+      background: #6c757d;
+    }
+}
+.ldap-username-text {
+  font-weight: 500;
+  color: #1e293b;
+  font-size: 1rem;
+}
+}
+// Privilege Badges Styles
+.ldap-group-privilege {
+  display: inline-block;
+  min-width: 90px;
+  text-align: center;
+  padding: 6px 16px;
+  border-radius: 16px;
+  font-size: 0.98rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  margin-right: 0;
+}
+.ldap-group-privilege--administrator {
+  background: linear-gradient(90deg, #f59e42 0%, #f97316 100%);
+}
+.ldap-group-privilege--operator {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+}
+.ldap-group-privilege--readonly {
+  background: linear-gradient(90deg, #64748b 0%, #334155 100%);
+}
+
+// --- Role Groups Table Styles ---
+.ldap-table-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px 0 rgba(60, 60, 60, 0.04);
+  margin-top: 24px;
+  overflow: hidden;
+}
+
+.ldap-table-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 20px 28px 18px 28px;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.ldap-table-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.ldap-btn-gradient {
+  background: linear-gradient(90deg, #f7b42c 0%, #fc575e 100%);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 8px 22px;
+  box-shadow: 0 2px 4px 0 rgba(0,0,0,0.08);
+  transition: box-shadow 0.2s;
+  cursor: pointer;
+}
+.ldap-btn-gradient:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.ldap-btn-gradient:hover:not(:disabled) {
+  box-shadow: 0 4px 12px 0 rgba(252,87,94,0.18);
+}
+
+.ldap-table-wrapper {
+  padding: 24px 28px 28px 28px;
+}
+.table .thead-light th {
+    /* vertical-align: middle; */
+    /* border-top: 1px solid #d8d8d8; */
+    /* border-bottom: 1px solid #d8d8d8; */
+    /* color: #161616; */
+    background: #f8fafc !important;
+    color: #416f89 !important;
+    font-weight: 600 !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+}
+
+.ldap-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 1rem;
+}
+.ldap-table thead tr {
+  background: #e5e7eb;
+}
+.ldap-table th {
+  font-weight: 700;
+  color: #222;
+  background: #e5e7eb;
+  padding: 14px 16px;
+  border-bottom: 2px solid #e0e0e0;
+  text-align: left;
+}
+.ldap-table-checkbox-col {
+  width: 48px;
+  text-align: center;
+}
+.ldap-table-actions-col {
+  width: 90px;
+  text-align: right;
+}
+.ldap-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #E5E7EB;
+  background: #fff;
+  vertical-align: middle;
+  color: #111827;
+  font-size: 0.875rem;
+}
+.ldap-table tr:nth-child(even) td {
+  background: #f7f8fa;
+}
+.ldap-table-row-disabled td {
+  opacity: 0.6;
+}
+
+// --- Group Name Cell (Avatar + Name + Subtext) ---
+.ldap-table-groupcell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+// --- Group Privilege Badge Styles ---
+.ldap-group-privilege {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: 16px;
+  padding: 4px 18px 4px 12px;
+  margin-right: 4px;
+  gap: 7px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border: 2px solid #e0e0e0;
+  color: #222b45;
+  background: #f5f7fa;
+  box-shadow: 0 1px 4px rgba(60, 60, 60, 0.04);
+  transition: border 0.2s, background 0.2s, color 0.2s;
+}
+.ldap-group-privilege.admin {
+  border-color: #d7263d;
+  color: #d7263d;
+  background: #fff0f3;
+}
+.ldap-group-privilege.operator {
+  border-color: #3bbd6b;
+  color: #3bbd6b;
+  background: #e6fff3;
+}
+.ldap-group-privilege.readonly {
+  border-color: #7b8190;
+  color: #7b8190;
+  background: #f5f7fa;
+}
+.ldap-group-privilege .ldap-badge-icon {
+  margin-right: 6px;
+  display: flex;
+  align-items: center;
+  font-size: 1.1em;
+}
+
+// --- Actions Column Styles ---
+.ldap-table-actions-col {
+  width: 90px;
+  text-align: right;
+}
+// --- Action Buttons Styles ---
+.ldap-table-action-btn {
+  background: #fff;
+  border: 2px solid #e0e0e0;
+  color: #46608a;
+  border-radius: 8px;
+  padding: 4px 10px;
+  margin-left: 6px;
+  font-size: 1.18rem;
+  transition: background 0.15s, border 0.15s, color 0.15s;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(60,60,60,0.06);
+}
+.ldap-table-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ldap-table-action-btn:hover:not(:disabled) {
+  background: #f0f7ff;
+  border-color: #3bbd6b;
+  color: #3bbd6b;
+}
+
+.ldap-badge {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 0.98rem;
+  border-radius: 20px;
+  padding: 4px 16px 4px 10px;
+  margin-right: 4px;
+  gap: 6px;
+}
+.ldap-badge-admin {
+  background: #fff0f3;
+  color: #e53935;
+  border: 1.5px solid #e53935;
+}
+.ldap-badge-operator {
+  background: #f0f7ff;
+  color: #1976d2;
+  border: 1.5px solid #1976d2;
+}
+.ldap-badge-icon {
+  margin-right: 4px;
+}
+
+.ldap-table-loading,
+.ldap-table-empty {
+  text-align: center;
+  color: #888;
+  font-size: 1.05rem;
+  padding: 32px 0;
+}
+// Role Groups Table Styles
+.role-groups-table-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px 0 rgba(60, 60, 60, 0.08);
+  padding: 0 0 1.5rem 0;
+  margin-bottom: 1.5rem;
+}
+.role-groups-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: none;
+}
+.role-groups-table thead tr {
+  background: #f5f7fa;
+}
+.role-groups-table th {
+  font-weight: 600;
+  color: #2a2a2a;
+  border: none;
+  padding: 1rem 0.75rem;
+  background: #f5f7fa;
+  font-size: 1rem;
+}
+.role-groups-table td {
+  border-top: 1px solid #e9ecef;
+  padding: 0.85rem 0.75rem;
+  vertical-align: middle;
+  font-size: 1rem;
+}
+.role-groups-table-row {
+  transition: background 0.15s;
+}
+.role-groups-table-row:hover {
+  background: #f0f6ff;
+}
+.privilege-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid transparent;
+
+
+
+  &.administrator {
+    background: linear-gradient(
+      135deg,
+      rgba($danger-red, 0.1) 0%,
+      rgba($danger-red, 0.2) 100%
+    );
+    color: $danger-red;
+    border-color: rgba($danger-red, 0.3);
+  }
+
+  &.operator {
+    background: linear-gradient(
+      135deg,
+      rgba($warning-orange, 0.1) 0%,
+      rgba($warning-orange, 0.2) 100%
+    );
+    color: darken($warning-orange, 20%);
+    border-color: rgba($warning-orange, 0.3);
+  }
+
+  &.readonly {
+    background: linear-gradient(
+      135deg,
+      rgba($info-blue, 0.1) 0%,
+      rgba($info-blue, 0.2) 100%
+    );
+    color: $info-blue;
+    border-color: rgba($info-blue, 0.3);
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.privilege-admin {
+  background: linear-gradient(
+      135deg,
+      rgba($danger, 0.1) 0%,
+      rgba($danger, 0.2) 100%
+    );
+    color: $danger;
+    border-color: rgba($danger, 0.3);
+
+}
+
+.privilege-user {
+  border-color: #3b6cb7;
+  color: #3b6cb7;
+  background: #f0f6ff;
+}
+.checkbox-col {
+  width: 40px;
+}
+.text-right {
+  text-align: right;
+}
+
+// ModalUser style card for LDAP and SSL/TLS settings modals (Modern) styles
+.ldap-modal-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  border: none;
+  overflow: hidden;
+}
+.ldap-modal-header {
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  color: #fff;
+  padding: 0.75rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  border-bottom: 1px solid #e5e5e5;
+}
+.ldap-modal-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+}
+.ldap-modal-title-sub {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #e0e6ed;
+  margin-right: 0.5rem;
+}
+.ldap-modal-body {
+  padding: 1.25rem 1.5rem 1.5rem 1.5rem;
+  background: #fff;
+}
+.ldap-modal-card .form-group,
+.ldap-modal-card .b-form-group {
+  margin-bottom: 0.75rem;
+}
+.ldap-modal-card .ssl-cert-card.card {
+  box-shadow: none;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  background: #fafbfc;
+  padding: 0.75rem 1rem;
+}
+.ldap-modal-card .ssl-cert-title {
+  font-size: 0.98rem;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+.ldap-modal-card .ssl-cert-status {
+  font-size: 0.97rem;
+  color: #333;
+}
+
+// Compact card for LDAP and SSL/TLS
+// Compact card for LDAP and SSL/TLS (smaller)
+.ldap-card-compact {
+  max-width: 540px;
+  min-width: 260px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  border-radius: 8px;
+  padding: 0;
+}
+.ldap-card-compact .card-header {
+  background: #f8f9fa;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.ldap-card-compact .card-body {
+  background: #fff;
+  padding: 0.75rem 1rem;
+}
+.ldap-card-compact .form-group,
+.ldap-card-compact .b-form-group {
+  margin-bottom: 0.5rem;
+}
+.ldap-card-compact .ssl-cert-card.card {
+  box-shadow: none;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  background: #fafbfc;
+  padding: 0.5rem 0.75rem;
+}
+.ldap-card-compact .ssl-cert-title {
+  font-size: 0.93rem;
+  font-weight: 500;
+  margin-bottom: 0.15rem;
+}
+.ldap-card-compact .ssl-cert-status {
+  font-size: 0.92rem;
+  color: #333;
+}
+
+// Header Card
+.ldap-header-modern {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 0.5rem;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+  position: relative;
+  overflow: hidden;
+
+  .overview-header-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    .overview-header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.3rem;
+
+      .page-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+        color: #fff;
+
+        .title-icon {
+          font-size: 1.2rem;
+          color: #ffd700;
+        }
+      }
+
+      .help-toggle-icon {
+        cursor: pointer;
+        opacity: 0.8;
+        transition: all 0.3s ease;
+        color: #fff;
+
+        &:hover {
+          opacity: 1;
+          transform: scale(1.1);
+        }
+      }
+    }
+
+    .overview-header-desc {
+      font-size: 1rem;
+      font-weight: 400;
+      opacity: 0.95;
+      color: #eaf2fa;
+      margin-left: 0;
+      line-height: 1.4;
+    }
+  }
+
+  .overview-header-actions {
+    display: flex;
+    align-items: center;
+    min-width: 280px;
+    max-width: 350px;
+  }
+
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: inherit;
+  }
+
+  // Responsive styles
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  @media (max-width: 576px) {
+    .overview-header-title {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .overview-header-actions {
+      width: 100%;
+      justify-content: space-between;
+      margin-top: 1rem;
+    }
+  }
+}
+
+.ldap-header-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 200px;
+  max-width: 50%;
+  padding: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.ldap-header-text {
+  h1 {
+    font-size: 1.2rem !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    color: #fff !important;
+    line-height: 1.2 !important;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+
+    .help-toggle-icon {
+      cursor: pointer;
+      opacity: 0.8;
+      transition: all 0.3s ease;
+      color: #fff;
+
+      &:hover {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+    }
+  }
+
+  h2, .page-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
+    color: #fff;
+  }
+  
+  .ldap-header-desc {
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+    opacity: 0.95 !important;
+    color: #eaf2fa !important;
+    margin-left: 0 !important;
+    line-height: 1.4 !important;
+    margin-bottom: 0;
+  }
+}
+.ldap-header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  position: relative;
+  z-index: 1;
+  
+  .header-action-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 0.6rem 1.25rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.9;
+    }
+  }
+}
+.ldap-status-cards {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0;
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+
+
+}
+.ldap-status-card {
+  background: #ffffff;
+  border-radius: 6px;
+  width: 0px;
+  height: 55px;
+  padding: 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+  .ldap-status-value {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1;
+    margin: 0;
+  }
+
+  .ldap-status-label {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1;
+    margin: 0;
+  }
+
+  // Status Variants for LDAP
+  &.enabled {
+    background: #ecfdf5;
+    .ldap-status-value { color: #059669; }
+    .ldap-status-label { color: #10b981; }
+  }
+
+  &.unsecured {
+    background: #fffbeb;
+    .ldap-status-value { color: #d97706; }
+    .ldap-status-label { color: #f59e0b; }
+  }
+
+  &.openldap {
+    background: #f3f4ff;
+    .ldap-status-value { color: #4338ca; }
+    .ldap-status-label { color: #6366f1; }
+  }
+
+  &.missing {
+    background: #fef2f2;
+    .ldap-status-value { color: #dc2626; }
+    .ldap-status-label { color: #ef4444; }
+  }
+
+.ldap-page-container {
+  padding: 32px 0 32px 0;
+  background: #f5f6fa;
+}
+
+.ldap-header-card.card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+  background: #fff;
+  margin-bottom: 32px;
+}
+
+.ldap-header-card .card-body {
+  padding: 32px 32px 24px 32px;
+}
+
+.ldap-header-card .text-muted {
+  color: #6c757d;
+}
+
+.ldap-status-card.card {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(44, 62, 80, 0.06);
+  background: #f8fafc;
+  margin-bottom: 0;
+}
+
+.ldap-status-card .card-body {
+  padding: 18px 0 12px 0;
+}
+
+.status-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  margin: 0 auto 8px auto;
+  display: block;
+}
+.status-icon.enabled {
+  background: #3bbd6b;
+}
+.status-icon.warning {
+  background: #cddc39;
+}
+.status-icon.info {
+  background: #ffb300;
+}
+.status-icon.danger {
+  background: #e53935;
+}
+
+.ldap-status-card .fw-bold {
+  font-size: 1.1rem;
+  color: #222b45;
+}
+.ldap-status-card .small.text-muted {
+  color: #7b8190;
+}
+
+.card-header {
+  background: #f5f6fa;
+  border-bottom: 1px solid #e5e9f2;
+  border-radius: 12px 12px 0 0;
+  font-weight: 600;
+  font-size: 1.08rem;
+  color: #222b45;
+  padding: 18px 32px;
+}
+
+.card-body {
+  padding: 28px 32px 24px 32px;
+}
+
+.ssl-cert-card.card {
+  border: none;
+  border-radius: 10px;
+  background: #f8fafc;
+  box-shadow: 0 1px 4px rgba(44, 62, 80, 0.06);
+  margin-bottom: 0;
+}
+.ssl-cert-title {
+  font-weight: 500;
+  color: #222b45;
+  margin-bottom: 6px;
+}
+.ssl-cert-status {
+  font-size: 1rem;
+  color: #3bbd6b;
+  font-weight: 600;
+}
+.ssl-cert-status.invalid {
+  color: #e53935;
+}
+
+.b-form-group > label,
+.b-form-group label {
+  font-weight: 500;
+  color: #222b45;
+}
+
+.b-form-input,
+.b-form-input:focus {
+  border-radius: 8px;
+  border: 1px solid #e5e9f2;
+  background: #fff;
+  color: #222b45;
+  box-shadow: none;
+}
+
+.b-form-radio-group .btn {
+  border-radius: 8px;
+  font-weight: 500;
+  margin-right: 8px;
+}
+.b-form-radio-group .btn.active {
+  background: #3b6b8e;
+  color: #fff;
+  border-color: #3b6b8e;
+}
+
+.b-badge {
+  font-size: 0.95rem;
+  padding: 0.4em 0.9em;
+  border-radius: 8px;
+}
+
+.d-flex.justify-content-end {
+  padding-top: 12px;
+}
+
+.b-button,
+.b-button:focus {
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 0.5em 1.5em;
+  font-size: 1rem;
+  box-shadow: none;
+}
+
+.card.mb-4 {
+  margin-bottom: 32px !important;
+}
+
+.card {
+  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+  border-radius: 12px;
+}
+
+.card-header.fw-bold {
+  font-weight: 600;
+  font-size: 1.08rem;
+}
+
+.table {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(44, 62, 80, 0.06);
+}
+
+.b-link {
+  color: #3b6b8e;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.b-link:hover {
+  color: #27496d;
+}
+  .ldap-header-left {
+    @extend .header-left !optional;
+    .ldap-header-icon {
+      @extend .header-icon !optional;
+      svg {
+        width: 2.1rem;
+        height: 2.1rem;
+        color: #fff;
+      }
+    }
+    .ldap-header-text {
+      @extend .header-text !optional;
+      h2, .page-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+        line-height: 1.1;
+      }
+      .ldap-header-desc {
+        font-size: 1.05rem;
+        font-weight: 400;
+        opacity: 0.98;
+        margin-bottom: 0;
+      }
+    }
+  }
+  .ldap-header-right {
+    display: flex;
+    gap: 1rem;
+    .ldap-role-btn,
+    .ldap-save-btn {
+      @extend .action-btn-primary !optional;
+      min-width: 120px;
+      padding: 0.6rem 1.3rem;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      justify-content: center;
+    }
+  }
+
+
+
+.ldap-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// Card
+.ldap-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 16px rgba(65, 111, 137, 0.10);
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+  .ldap-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #29405a;
+    margin-bottom: 1rem;
+    svg {
+      color: #416f89;
+    }
+  }
+  .ldap-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+}
+
+.ldap-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.ldap-cert-grid {
+  display: flex;
+  gap: 1.2rem;
+  margin: 1.2rem 0;
+  .ldap-cert-card {
+    background: #f4f6fa;
+    border-radius: 8px;
+    padding: 1rem 1.3rem;
+    min-width: 130px;
+    .ldap-cert-title {
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: #29405a;
+      font-size: 1.02rem;
+    }
+    .ldap-cert-status {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #3bbd6b;
+      &.invalid {
+        color: #e53935;
+      }
+    }
+  }
+}
+
+.ldap-cert-btn {
+  @extend .action-btn-primary !optional;
+  min-width: 120px;
+  padding: 0.6rem 1.3rem;
+  font-size: 1.05rem;
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+// Responsive Table Styles
+.table-responsive {
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  overflow-x: hidden !important;
+
+  @media (max-width: 768px) {
+    border: 0;
+    box-shadow: none;
+  }
+
+  table {
+    margin-bottom: 0;
+    width: 100%;
+    
+    th, td {
+      white-space: nowrap;
+      padding: 1rem;
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: #f8f9fa;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      
+      // Add fade indicator for scrollable content
+      background: linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)),
+                 linear-gradient(to right, rgba(255, 255, 255, 0), #fff 70%) 100% 0,
+                 radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, .2), rgba(0, 0, 0, 0)),
+                 radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .2), rgba(0, 0, 0, 0)) 100% 0;
+      background-repeat: no-repeat;
+      background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+      background-attachment: local, local, scroll, scroll;
+    }
+  }
+}
+
+// Ensure table content is readable on mobile
+.ldap-modal-body {
+  .table-responsive {
+    @media (max-width: 576px) {
+      margin-left: -1rem;
+      margin-right: -1rem;
+      width: calc(100% + 2rem);
+    }
+  }
+}
+}
+
+@media screen and (max-width: 992px) {
+  .small-s-p {
+    padding: 0 !important;
+  }
+  .col-lg-4{
+    position: relative;
+    width: 100%;
+    padding-right: 0px !important;
+    padding-left: 0px!important;
+  }
+}
+
+.label-c {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  margin-bottom: 0.25rem !important;
+  color: #416f89 !important;
+}
+
+// Alert Section Styling for LDAP components - matching PamOrder design with higher specificity
+.ldap-alert-section,
+div[class*="ldap"] {
+  .alert {
+    border-left-color: #fec91b !important;
+    background-color: #fffae9 !important;
+    border-radius: 6px !important;
+    padding: 0.875rem 1rem !important;
+    margin-bottom: 1.25rem !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.625rem !important;
+    border: 1px solid #fec91b !important;
+    
+    &.alert-warning {
+      border-left-color: #fec91b !important;
+      background-color: #fffae9 !important;
+      fill: #fec91b !important;
+    }
+
+    &.alert-info {
+      border-left-color: #fec91b !important;
+      background-color: #fffae9 !important;
+      border: 1px solid #fec91b !important;
+      
+      svg {
+        background-color: #fffae9 !important;
+        fill: #fec91b !important;
+      }
+
+      .alert-text {
+        font-size: 0.85rem !important;
+        color: #3f3f3f !important;
+        line-height: 1.4 !important;
+      }
+    }
+
+    .alert-text {
+      font-size: 0.85rem !important;
+      color: #3f3f3f !important;
+      line-height: 1.4 !important;
+    }
+
+    svg {
+      background-color: #fffae9 !important;
+      fill: #fec91b !important;
+    }
+  }
+}
+
+// Global alert styling for LDAP tables and components with maximum specificity
+.ldap-table,
+table[class*="ldap"],
+div[class*="table"] {
+  .alert {
+    border-left-color: #fec91b !important;
+    background-color: #fffae9 !important;
+    border-radius: 6px !important;
+    padding: 0.875rem 1rem !important;
+    margin-bottom: 1.25rem !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.625rem !important;
+    border: 1px solid #fec91b !important;
+    
+    &.alert-warning {
+      border-left-color: #fec91b !important;
+      background-color: #fffae9 !important;
+      fill: #fec91b !important;
+    }
+
+    &.alert-info {
+      border-left-color: #2196f3 !important;
+      background-color: #e3f2fd !important;
+      border: 1px solid #2196f3 !important;
+    }
+
+    .alert-text {
+      font-size: 0.85rem !important;
+      color: #3f3f3f !important;
+      line-height: 1.4 !important;
+    }
+
+    svg {
+      background-color: #fffae9 !important;
+      fill: #fec91b !important;
+    }
+  }
+}
+
+// Universal alert override for all alert components in LDAP context
+div[class*="ldap"] .alert,
+.b-alert,
+.alert.alert-info,
+.alert.alert-warning,
+.alert.show {
+  border-left-color: #fec91b !important;
+  background-color: #fffae9 !important;
+  border-radius: 6px !important;
+  padding: 0.875rem 1rem !important;
+  margin-bottom: 1.25rem !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.625rem !important;
+  border: 1px solid #fec91b !important;
+  color: #3f3f3f !important;
+  font-size: 0.85rem !important;
+  line-height: 1.4 !important;
+}

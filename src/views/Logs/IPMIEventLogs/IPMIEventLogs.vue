@@ -1,289 +1,665 @@
 <template>
-  <b-container fluid="xl">
-    <page-title
-      :custom-title="
-        isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
-          ? $t('appPageTitle.psuAndPowerShelfSensorsEventLogs')
-          : $t('appPageTitle.ipmiEventLog')
-      "
-    />
-    <b-row class="align-items-start">
-      <b-col sm="8" xl="6" class="d-sm-flex align-items-end mb-4">
-        <search
-          :placeholder="$t('pageIpmiEventLogs.table.searchLogs')"
-          data-test-id="eventLogs-input-searchLogs"
-          @change-search="onChangeSearchInput"
-          @clear-search="onClearSearchInput"
-        />
-        <div class="ml-sm-4">
-          <table-cell-count
-            :filtered-items-count="filteredRows"
-            :total-number-of-cells="allLogs.length"
-            :is-search-active="!!searchFilter"
-          ></table-cell-count>
+  <b-container fluid="xl" data-test-id="iPMIEventLogs-container-page">
+    <!-- Redesigned Header Card -->
+    <div
+      class="page-header-card event-logs-header minimal"
+      data-test-id="iPMIEventLogs-header-page"
+    >
+      <div class="header-content">
+        <div class="header-left">
+          <h1 data-test-id="iPMIEventLogs-title-page">
+            {{ $t('appPageTitle.ipmiEventLogs') }}
+          </h1>
+          <div class="page-subtitle" data-test-id="iPMIEventLogs-text-subtitle">
+            {{ $t('pageIpmiEventLogs.pageDescription') }}
+          </div>
         </div>
-      </b-col>
-      <b-col sm="8" md="7" xl="6">
-        <table-date-filter @change="onChangeDateTimeFilter" />
-      </b-col>
-    </b-row>
-    <b-row>
-      <b-col class="text-right">
-        <table-filter :filters="tableFilters" @filter-change="onFilterChange" />
-        <b-button
-          variant="link"
-          :disabled="allLogs.length === 0 || isButtonDisable"
-          @click="deleteAllLogs"
-        >
-          <icon-delete /> {{ $t('global.action.deleteAll') }}
-        </b-button>
-        <b-button
-          variant="primary"
-          :disabled="allLogs.length === 0 || isButtonDisable"
-          :class="{ disabled: allLogs.length === 0 }"
-          :download="exportFileNameByDate()"
-          :href="href"
-        >
-          <icon-export /> {{ $t('global.action.exportAll') }}
-        </b-button>
-      </b-col>
-    </b-row>
-    <b-row>
-      <b-col>
-        <table-toolbar
-          ref="toolbar"
-          :selected-items-count="selectedRows.length"
-          :actions="batchActions"
-          @clear-selected="clearSelectedRows($refs.table)"
-          @batch-action="onBatchAction"
-        >
-          <template #toolbar-buttons>
-            <b-button v-if="!hideToggle" variant="primary" @click="resolveLogs">
-              {{ $t('pageIpmiEventLogs.resolve') }}
-            </b-button>
-            <b-button
-              v-if="!hideToggle"
-              variant="primary"
-              @click="unresolveLogs"
-            >
-              {{ $t('pageIpmiEventLogs.unresolve') }}
-            </b-button>
-            <table-toolbar-export
-              :data="batchExportData"
-              :file-name="exportFileNameByDate()"
-            />
-          </template>
-        </table-toolbar>
-        <b-table
-          id="table-event-logs"
-          ref="table"
-          responsive="md"
-          selectable
-          no-select-on-click
-          sort-icon-left
-          hover
-          no-sort-reset
-          sort-desc
-          show-empty
-          sort-by="id"
-          :fields="fields"
-          :items="searchableDisplayLogs"
-          :sort-compare="onSortCompare"
-          :empty-text="$t('global.table.emptyMessage')"
-          :empty-filtered-text="$t('global.table.emptySearchMessage')"
-          :per-page="perPage"
-          :current-page="currentPage"
-          :filter="searchFilter"
-          :filter-function="customTableFilter"
-          :busy="isBusy"
-          @filtered="onFiltered"
-          @row-selected="onRowSelected($event, searchableDisplayLogs.length)"
-        >
-          <!-- Checkbox column -->
-          <template #head(checkbox)>
-            <b-form-checkbox
-              v-model="tableHeaderCheckboxModel"
-              data-test-id="eventLogs-checkbox-selectAll"
-              :disabled="isButtonDisable"
-              :indeterminate="tableHeaderCheckboxIndeterminate"
-              @change="onChangeHeaderCheckbox($refs.table)"
-            >
-              <span class="sr-only">{{ $t('global.table.selectAll') }}</span>
-            </b-form-checkbox>
-          </template>
-          <template #cell(checkbox)="row">
-            <b-form-checkbox
-              v-model="row.rowSelected"
-              :disabled="isButtonDisable"
-              :data-test-id="`eventLogs-checkbox-selectRow-${row.index}`"
-              @change="toggleSelectRow($refs.table, row.index)"
-            >
-              <span class="sr-only">{{ $t('global.table.selectItem') }}</span>
-            </b-form-checkbox>
-          </template>
-
-          <!-- Expand chevron icon -->
-          <template #cell(expandRow)="row">
-            <b-button
-              variant="link"
-              :aria-label="expandRowLabel"
-              :title="expandRowLabel"
-              class="btn-icon-only"
-              @click="toggleRowDetails(row)"
-            >
-              <icon-chevron />
-            </b-button>
-          </template>
-
-          <template #row-details="{ item }">
-            <b-container fluid>
-              <b-row>
-                <b-col>
-                  <dl>
-                    <!-- Name -->
-                    <dt>{{ $t('pageIpmiEventLogs.table.name') }}:</dt>
-                    <dd>{{ dataFormatter(item.name) }}</dd>
-                  </dl>
-                  <dl>
-                    <!-- Type -->
-                    <dt>{{ $t('pageIpmiEventLogs.table.type') }}:</dt>
-                    <dd>{{ dataFormatter(item.type) }}</dd>
-                  </dl>
-                </b-col>
-                <b-col>
-                  <dl>
-                    <!-- Modified date -->
-                    <dt>{{ $t('pageIpmiEventLogs.table.modifiedDate') }}:</dt>
-                    <dd v-if="item.modifiedDate">
-                      {{ item.modifiedDate | formatDate }}
-                      {{ item.modifiedDate | formatTime }}
-                    </dd>
-                    <dd v-else>--</dd>
-                  </dl>
-                </b-col>
-                <b-col class="text-nowrap">
-                  <b-button
-                    v-if="item.additionalDataUri"
-                    :disabled="isButtonDisable"
-                    @click="downloadEntry(item.additionalDataUri)"
-                  >
-                    <icon-download />{{
-                      $t('pageIpmiEventLogs.additionalDataUri')
-                    }}
-                  </b-button>
-                </b-col>
-              </b-row>
-            </b-container>
-          </template>
-
-          <!-- Severity column -->
-          <template #cell(severity)="{ value }">
-            <status-icon v-if="value" :status="statusIcon(value)" />
-            <span v-if="value === 'OK'">
-              {{ $t('global.action.ok') }}
-            </span>
-            <span v-else-if="value === 'Warning'">
-              {{ $t('global.action.warning') }}
-            </span>
-            <span v-else-if="value === 'Critical'">
-              {{ $t('global.action.critical') }}
-            </span>
-            <span v-else>
-              {{ value }}
-            </span>
-          </template>
-          <!-- Date column -->
-          <template #cell(date)="{ value }">
-            <p class="mb-0">{{ value | formatDate }}</p>
-            <p class="mb-0">{{ value | formatTime }}</p>
-          </template>
-
-          <!-- Status column -->
-          <template #cell(status)="row">
-            <b-form-checkbox
-              v-model="row.item.status"
-              name="switch"
-              switch
-              :disabled="isButtonDisable"
-              @change="changelogStatus(row.item)"
-            >
-              <span v-if="row.item.status">
+        <div class="header-stats" data-test-id="iPMIEventLogs-container-stats">
+          <div
+            class="stat-card-mini ok"
+            data-test-id="iPMIEventLogs-statCard-ok"
+          >
+            <!-- <div class="stat-icon">
+              <icon-checkmark-filled />
+            </div> -->
+            <div class="stat-content">
+              <div
+                class="stat-value"
+                data-test-id="iPMIEventLogs-value-okCount"
+              >
+                {{ okLogsCount }}
+              </div>
+              <div class="stat-label" data-test-id="iPMIEventLogs-label-ok">
+                {{ $t('global.action.ok') }}
+              </div>
+            </div>
+          </div>
+          <div
+            class="stat-card-mini warning"
+            data-test-id="iPMIEventLogs-statCard-warning"
+          >
+            <!-- <div class="stat-icon">
+              <icon-warning />
+            </div> -->
+            <div class="stat-content">
+              <div
+                class="stat-value"
+                data-test-id="iPMIEventLogs-value-warningCount"
+              >
+                {{ warningLogsCount }}
+              </div>
+              <div
+                class="stat-label"
+                data-test-id="iPMIEventLogs-label-warning"
+              >
+                {{ $t('global.action.warning') }}
+              </div>
+            </div>
+          </div>
+          <div
+            class="stat-card-mini critical"
+            data-test-id="iPMIEventLogs-statCard-critical"
+          >
+            <!-- <div class="stat-icon">
+              <icon-error />
+            </div> -->
+            <div class="stat-content">
+              <div
+                class="stat-value"
+                data-test-id="iPMIEventLogs-value-criticalCount"
+              >
+                {{ criticalLogsCount }}
+              </div>
+              <div
+                class="stat-label"
+                data-test-id="iPMIEventLogs-label-critical"
+              >
+                {{ $t('global.action.critical') }}
+              </div>
+            </div>
+          </div>
+          <div
+            class="stat-card-mini resolved"
+            data-test-id="iPMIEventLogs-statCard-resolved"
+          >
+            <!-- <div class="stat-icon">
+              <icon-checkmark-outline />
+            </div> -->
+            <div class="stat-content">
+              <div
+                class="stat-value"
+                data-test-id="iPMIEventLogs-value-resolvedCount"
+              >
+                {{ resolvedLogsCount }}
+              </div>
+              <div
+                class="stat-label"
+                data-test-id="iPMIEventLogs-label-resolved"
+              >
                 {{ $t('pageIpmiEventLogs.resolved') }}
-              </span>
-              <span v-else> {{ $t('pageIpmiEventLogs.unresolved') }} </span>
-            </b-form-checkbox>
-          </template>
+              </div>
+            </div>
+          </div>
+          <div
+            class="stat-card-mini unresolved"
+            data-test-id="iPMIEventLogs-statCard-unresolved"
+          >
+            <!-- <div class="stat-icon">
+              <icon-close />
+            </div> -->
+            <div class="stat-content">
+              <div
+                class="stat-value"
+                data-test-id="iPMIEventLogs-value-unresolvedCount"
+              >
+                {{ unresolvedLogsCount }}
+              </div>
+              <div
+                class="stat-label"
+                data-test-id="iPMIEventLogs-label-unresolved"
+              >
+                {{ $t('pageIpmiEventLogs.unresolved') }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-          <!-- Actions column -->
-          <template #cell(actions)="row">
-            <table-row-action
-              v-for="(action, index) in row.item.actions"
-              :key="index"
-              :value="action.value"
-              :title="action.title"
-              :row-data="row.item"
-              :enabled="action.enabled"
-              :export-name="exportFileNameByDate('export')"
-              :data-test-id="`eventLogs-button-deleteRow-${row.index}`"
-              @click-table-action="onTableRowAction($event, row.item)"
-            >
-              <template #icon>
-                <icon-export v-if="action.value === 'export'" />
-                <icon-trashcan v-if="action.value === 'delete'" />
-              </template>
-            </table-row-action>
-          </template>
-        </b-table>
-      </b-col>
-    </b-row>
-
-    <!-- Table pagination -->
-    <b-row>
-      <b-col sm="6">
-        <b-form-group
-          class="table-pagination-select"
-          :label="$t('global.table.itemsPerPage')"
-          label-for="pagination-items-per-page"
+    <!-- Event Logs List Section -->
+    <div class="dumps-main-layout">
+      <div class="dumps-content">
+        <div
+          class="dumps-card mb-4"
+          data-test-id="iPMIEventLogs-card-eventLogsAvailableOnBmc"
         >
-          <b-form-select
-            id="pagination-items-per-page"
-            v-model="perPage"
-            :options="itemsPerPageOptions"
-          />
-        </b-form-group>
-      </b-col>
-      <b-col sm="6">
-        <b-pagination
-          v-model="currentPage"
-          first-number
-          last-number
-          :per-page="perPage"
-          :total-rows="getTotalRowCount(filteredRows)"
-          aria-controls="table-event-logs"
-          :limit="limit"
-        />
-      </b-col>
-    </b-row>
+          <div
+            class="dumps-card-header"
+            data-test-id="iPMIEventLogs-header-eventLogsAvailableOnBmc"
+          >
+            <div
+              class="dumps-card-header-title d-flex align-items-center"
+              data-test-id="iPMIEventLogs-title-eventLogsAvailableOnBmc"
+            >
+              <icon-list data-test-id="iPMIEventLogs-icon-list" />
+              <span data-test-id="iPMIEventLogs-text-eventLogsAvailableOnBmc">{{
+                $t('pageIpmiEventLogs.eventLogsAvailableOnBmc')
+              }}</span>
+            </div>
+            <div class="header-actions">
+              <b-button
+                data-test-id="iPMIEventLogs-button-deleteAllLogs"
+                variant="primary"
+                size="sm"
+                :disabled="allLogs.length === 0 || isButtonDisable"
+                @click="deleteAllLogs"
+              >
+                <icon-trashcan />
+                {{ $t('global.action.deleteAll') }}
+              </b-button>
+              <b-button
+                data-test-id="iPMIEventLogs-button-export"
+                variant="primary"
+                size="sm"
+                :disabled="allLogs.length === 0 || isButtonDisable"
+                :download="exportFileNameByDate()"
+                :href="href"
+              >
+                <icon-export />
+                {{ $t('global.action.exportAll') }}
+              </b-button>
+            </div>
+          </div>
+          <div class="dumps-card-content">
+            <div class="d-flex align-items-center">
+              <div class="flex-grow-1">
+                <b-row class="align-items-start">
+                  <b-col sm="8" xl="6" class="d-sm-flex align-items-end">
+                    <search
+                      :placeholder="$t('pageIpmiEventLogs.table.searchLogs')"
+                      class="mt-4"
+                      data-test-id="eventLogs-input-searchLogs"
+                      @change-search="onChangeSearchInput"
+                      @clear-search="onClearSearchInput"
+                    />
+                    <div class="ml-sm-4">
+                      <table-cell-count
+                        :filtered-items-count="filteredRows"
+                        :total-number-of-cells="allLogs.length"
+                        :is-search-active="!!searchFilter"
+                      ></table-cell-count>
+                    </div>
+                  </b-col>
+                  <b-col sm="8" md="7" xl="6">
+                    <table-date-filter
+                      data-test-id="iPMIEventLogs-datepicker-tableDateFilter"
+                      @change="onChangeDateTimeFilter"
+                    />
+                  </b-col>
+                </b-row>
+              </div>
+            </div>
+            <b-row>
+              <b-col class="text-right pr-3">
+                <table-filter
+                  data-test-id="iPMIEventLogs-dropdown-tableFilter"
+                  :filters="tableFilters"
+                  @filter-change="onFilterChange"
+                />
+              </b-col>
+            </b-row>
+            <div
+              v-if="selectedRows.length > 0"
+              class="selected-actions-bar mb-2"
+              data-test-id="iPMIEventLogs-container-selectedActions"
+            >
+              <span
+                class="selected-count"
+                data-test-id="iPMIEventLogs-text-selectedCount"
+                >{{
+                  $t('global.table.selectedCount', {
+                    count: selectedRows.length,
+                  })
+                }}</span
+              >
+              <div class="selected-actions">
+                <!-- Resolve Button -->
+                <b-button
+                  v-if="!hideToggle"
+                  data-test-id="iPMIEventLogs-button-resolveLogs"
+                  variant="success"
+                  size="sm"
+                  class="action-btn success-btn"
+                  :disabled="isButtonDisable"
+                  @click="resolveLogs"
+                >
+                  <icon-checkmark />
+                  {{ $t('pageIpmiEventLogs.resolve') }}
+                </b-button>
+
+                <!-- Unresolve Button -->
+                <b-button
+                  v-if="!hideToggle"
+                  data-test-id="iPMIEventLogs-button-unresolveLogs"
+                  variant="warning"
+                  size="sm"
+                  class="action-btn warning-btn"
+                  :disabled="isButtonDisable"
+                  @click="unresolveLogs"
+                >
+                  <icon-close />
+                  {{ $t('pageIpmiEventLogs.unresolve') }}
+                </b-button>
+
+                <!-- Export Selected Button -->
+                <table-toolbar-export
+                  :data="batchExportData"
+                  :file-name="exportFileNameByDate()"
+                  class="export-selected-btn"
+                />
+
+                <!-- Delete Button -->
+                <b-button
+                  v-if="!hideDelete"
+                  data-test-id="iPMIEventLogs-button-onTableBatchAction"
+                  variant="outline-danger"
+                  class="icon-action-btn"
+                  :title="$t('global.action.delete')"
+                  :disabled="isButtonDisable"
+                  @click="onTableBatchAction('delete')"
+                >
+                  <icon-trashcan />
+                </b-button>
+                <b-button
+                  data-test-id="iPMIEventLogs-button-clearSelectedRows"
+                  variant="outline-secondary"
+                  class="icon-action-btn"
+                  :title="$t('global.action.cancel')"
+                  @click="clearSelectedRows($refs.table)"
+                >
+                  <icon-close />
+                </b-button>
+              </div>
+            </div>
+            <div class="table-container">
+              <b-table
+                id="table-event-logs"
+                ref="table"
+                data-test-id="iPMIEventLogs-table-eventLogs"
+                show-empty
+                hover
+                sort-icon-left
+                no-sort-reset
+                sort-desc
+                selectable
+                no-select-on-click
+                responsive="md"
+                sort-by="id"
+                :busy="isBusy"
+                :fields="fields"
+                :items="searchableDisplayLogs"
+                :filter="searchFilter"
+                :filter-function="customTableFilter"
+                :sort-compare="onSortCompare"
+                :empty-text="$t('global.table.emptyMessage')"
+                :empty-filtered-text="$t('global.table.emptySearchMessage')"
+                :per-page="perPage"
+                :current-page="currentPage"
+                class="event-logs-table"
+                @filtered="onFiltered"
+                @row-selected="
+                  onRowSelected($event, searchableDisplayLogs.length)
+                "
+              >
+                <!-- Checkbox column -->
+                <template #head(checkbox)>
+                  <b-form-checkbox
+                    v-model="tableHeaderCheckboxModel"
+                    data-test-id="iPMIEventLogs-checkbox-tableHeaderCheckboxModel"
+                    :indeterminate="tableHeaderCheckboxIndeterminate"
+                    :disabled="isButtonDisable"
+                    @change="onChangeHeaderCheckbox($refs.table)"
+                  >
+                    <span class="sr-only">{{
+                      $t('global.table.selectAll')
+                    }}</span>
+                  </b-form-checkbox>
+                </template>
+                <template #cell(checkbox)="row">
+                  <b-form-checkbox
+                    v-model="row.rowSelected"
+                    :data-test-id="`iPMIEventLogs-checkbox-rowSelected-${row.index}`"
+                    :disabled="isButtonDisable"
+                    @change="toggleSelectRow($refs.table, row.index)"
+                  >
+                    <span class="sr-only">{{
+                      $t('global.table.selectItem')
+                    }}</span>
+                  </b-form-checkbox>
+                </template>
+
+                <!-- Expand chevron icon -->
+                <template #cell(expandRow)="row">
+                  <b-button
+                    :data-test-id="`iPMIEventLogs-button-expandRowLabel-${row.index}`"
+                    variant="link"
+                    :aria-label="expandRowLabel"
+                    :title="expandRowLabel"
+                    class="btn-icon-only expand-btn"
+                    @click="toggleRowDetails(row)"
+                  >
+                    <icon-chevron :class="{ rotated: row.detailsShowing }" />
+                  </b-button>
+                </template>
+
+                <!-- Log ID with modern styling -->
+                <template #cell(id)="data">
+                  <div class="log-id-cell">
+                    <div
+                      class="log-avatar"
+                      :data-test-id="`iPMIEventLogs-text-id-${data.index}`"
+                    >
+                      {{ data.value.toString().slice(-2) }}
+                    </div>
+                  </div>
+                </template>
+
+                <template #row-details="{ item, index }">
+                  <div
+                    class="log-details-container"
+                    :data-test-id="`iPMIEventLogs-container-rowDetails-${index}`"
+                  >
+                    <b-container fluid>
+                      <b-row>
+                        <b-col>
+                          <dl class="detail-item">
+                            <!-- Name -->
+                            <dt
+                              :data-test-id="`iPMIEventLogs-label-name-${index}`"
+                            >
+                              {{ $t('pageIpmiEventLogs.table.name') }}:
+                            </dt>
+                            <dd
+                              :data-test-id="`iPMIEventLogs-value-name-${index}`"
+                            >
+                              {{ dataFormatter(item.name) }}
+                            </dd>
+                          </dl>
+                          <dl class="detail-item">
+                            <!-- Type -->
+                            <dt
+                              :data-test-id="`iPMIEventLogs-label-type-${index}`"
+                            >
+                              {{ $t('pageIpmiEventLogs.table.type') }}:
+                            </dt>
+                            <dd
+                              :data-test-id="`iPMIEventLogs-value-type-${index}`"
+                            >
+                              {{ dataFormatter(item.type) }}
+                            </dd>
+                          </dl>
+                        </b-col>
+                        <b-col>
+                          <dl class="detail-item">
+                            <!-- Modified date -->
+                            <dt
+                              :data-test-id="`iPMIEventLogs-label-modifiedDate-${index}`"
+                            >
+                              {{ $t('pageIpmiEventLogs.table.modifiedDate') }}:
+                            </dt>
+                            <dd
+                              v-if="item.modifiedDate"
+                              :data-test-id="`iPMIEventLogs-value-modifiedDate-${index}`"
+                            >
+                              {{ item.modifiedDate | formatDate }}
+                              {{ item.modifiedDate | formatTime }}
+                            </dd>
+                            <dd
+                              v-else
+                              :data-test-id="`iPMIEventLogs-value-modifiedDate-${index}`"
+                            >
+                              --
+                            </dd>
+                          </dl>
+                        </b-col>
+                        <div class="d-flex align-items-end">
+                          <b-button
+                            v-if="item.additionalDataUri"
+                            :data-test-id="`iPMIEventLogs-button-downloadEntry-${index}`"
+                            variant="primary"
+                            size="sm"
+                            style="margin-left: 2rem"
+                            @click="downloadEntry(item.additionalDataUri)"
+                          >
+                            <icon-download />
+                            {{ $t('pageIpmiEventLogs.additionalDataUri') }}
+                          </b-button>
+                        </div>
+                      </b-row>
+                    </b-container>
+                  </div>
+                </template>
+
+                <!-- Severity column with enhanced styling -->
+                <template #cell(severity)="{ value, index }">
+                  <div
+                    class="severity-cell"
+                    :data-test-id="`iPMIEventLogs-cell-severity-${index}`"
+                  >
+                    <status-icon
+                      v-if="value"
+                      :status="statusIcon(value)"
+                      class="severity-icon"
+                      :data-test-id="`iPMIEventLogs-status-severity-${index}`"
+                    />
+                    <span
+                      :class="['severity-text', getSeverityClass(value)]"
+                      :data-test-id="`iPMIEventLogs-text-severity-${index}`"
+                    >
+                      <span v-if="value === 'OK'">
+                        {{ $t('global.action.ok') }}
+                      </span>
+                      <span v-else-if="value === 'Warning'">
+                        {{ $t('global.action.warning') }}
+                      </span>
+                      <span v-else-if="value === 'Critical'">
+                        {{ $t('global.action.critical') }}
+                      </span>
+                      <span v-else>
+                        {{ value }}
+                      </span>
+                    </span>
+                  </div>
+                </template>
+
+                <!-- Date column with enhanced formatting -->
+                <template #cell(date)="{ value, index }">
+                  <div class="date-cell">
+                    <p
+                      class="mb-0"
+                      :data-test-id="`iPMIEventLogs-text-date-${index}`"
+                    >
+                      {{ value | formatDate }}
+                    </p>
+                    <p
+                      class="mb-0"
+                      :data-test-id="`iPMIEventLogs-text-time-${index}`"
+                    >
+                      {{ value | formatTime }}
+                    </p>
+                  </div>
+                </template>
+
+                <!-- Status column with modern toggle -->
+                <template #cell(status)="row">
+                  <div class="status-toggle-container">
+                    <b-form-checkbox
+                      v-model="row.item.status"
+                      :data-test-id="`iPMIEventLogs-checkbox-status-${row.index}`"
+                      name="switch"
+                      switch
+                      :disabled="isButtonDisable"
+                      class="status-switch"
+                      @change="changelogStatus(row.item)"
+                    >
+                      <span
+                        :class="[
+                          'status-label',
+                          row.item.status ? 'resolved' : 'unresolved',
+                        ]"
+                        :data-test-id="`iPMIEventLogs-status-label-${row.index}`"
+                      >
+                        <span
+                          v-if="row.item.status"
+                          :data-test-id="`iPMIEventLogs-status-resolved-${row.index}`"
+                        >
+                          {{ $t('pageIpmiEventLogs.resolved') }}
+                        </span>
+                        <span
+                          v-else
+                          :data-test-id="`iPMIEventLogs-status-unresolved-${row.index}`"
+                        >
+                          {{ $t('pageIpmiEventLogs.unresolved') }}
+                        </span>
+                      </span>
+                    </b-form-checkbox>
+                  </div>
+                </template>
+
+                <template #cell(filterByStatus)="{ value, index }">
+                  <span
+                    class="filter-status"
+                    :data-test-id="`iPMIEventLogs-text-filterByStatus-${index}`"
+                    >{{ value }}</span
+                  >
+                </template>
+
+                <!-- Actions column with modern styling -->
+                <template #cell(actions)="row">
+                  <div class="actions-cell">
+                    <table-row-action
+                      v-for="(action, index) in row.item.actions"
+                      :key="index"
+                      :value="action.value"
+                      :title="action.title"
+                      :row-data="row.item"
+                      :enabled="action.enabled"
+                      :export-name="exportFileNameByDate('export')"
+                      :data-test-id="`eventLogs-button-${action.value}Row-${row.index}`"
+                      class="action-btn-modern"
+                      @click-table-action="onTableRowAction($event, row.item)"
+                    >
+                      <template #icon>
+                        <icon-export
+                          v-if="action.value === 'export'"
+                          :data-test-id="`iPMIEventLogs-icon-export-${row.index}`"
+                        />
+                        <icon-trashcan
+                          v-if="action.value === 'delete'"
+                          :data-test-id="`iPMIEventLogs-icon-delete-${row.index}`"
+                        />
+                      </template>
+                    </table-row-action>
+                  </div>
+                </template>
+              </b-table>
+            </div>
+            <div
+              class="dumps-pagination-row d-flex flex-row align-items-center justify-content-between mt-3"
+            >
+              <div>
+                <!-- <div class="table-pagination-container"> -->
+                <div class="pagination-controls">
+                  <b-pagination
+                    v-model="currentPage"
+                    data-test-id="iPMIEventLogs-pagination"
+                    first-number
+                    last-number
+                    :per-page="getPaginationPerPage(filteredRows)"
+                    :limit="limit"
+                    :total-rows="getTotalRowCount(filteredRows)"
+                    aria-controls="table-event-logs"
+                  >
+                    <template #first-text>
+                      <span data-test-id="iPMIEventLogs-pagination-firstPage"
+                        >&laquo;</span
+                      >
+                    </template>
+                    <template #prev-text>
+                      <span data-test-id="iPMIEventLogs-pagination-prevPage"
+                        >&lsaquo;</span
+                      >
+                    </template>
+                    <template #page="{ page }">
+                      <span
+                        :data-test-id="`iPMIEventLogs-pagination-page-${page}`"
+                        >{{ page }}</span
+                      >
+                    </template>
+                    <template #ellipsis-text>
+                      <span data-test-id="iPMIEventLogs-pagination-ellipsis"
+                        >&hellip;</span
+                      >
+                    </template>
+                    <template #next-text>
+                      <span data-test-id="iPMIEventLogs-pagination-nextPage"
+                        >&rsaquo;</span
+                      >
+                    </template>
+                    <template #last-text>
+                      <span data-test-id="iPMIEventLogs-pagination-lastPage"
+                        >&raquo;</span
+                      >
+                    </template>
+                  </b-pagination>
+                </div>
+                <!-- </div> -->
+              </div>
+              <div class="d-flex align-items-center">
+                <b-form-group
+                  data-test-id="iPMIEventLogs-label-itemsPerPage"
+                  class="table-pagination-select mb-0"
+                  :label="$t('global.table.itemsPerPage')"
+                  label-for="pagination-items-per-page"
+                >
+                  <b-form-select
+                    id="pagination-items-per-page"
+                    v-model="perPage"
+                    data-test-id="iPMIEventLogs-select-paginationItemsPerPage"
+                    :options="itemsPerPageOptions"
+                  />
+                </b-form-group>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </b-container>
 </template>
 
 <script>
-import IconDelete from '@carbon/icons-vue/es/trash-can/20';
 import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
 import IconExport from '@carbon/icons-vue/es/document--export/20';
 import IconChevron from '@carbon/icons-vue/es/chevron--down/20';
 import IconDownload from '@carbon/icons-vue/es/download/20';
+import IconList from '@carbon/icons-vue/es/list/20';
+// import IconWarning from '@carbon/icons-vue/es/warning/20';
+// import IconCheckmarkFilled from '@carbon/icons-vue/es/checkmark--filled/20';
+// import IconCheckmarkOutline from '@carbon/icons-vue/es/checkmark--outline/20';
+import IconCheckmark from '@carbon/icons-vue/es/checkmark/20';
+import IconClose from '@carbon/icons-vue/es/close/20';
+// import IconError from '@carbon/icons-vue/es/error/20';
 import { omit } from 'lodash';
 
-import PageTitle from '@/components/Global/PageTitle';
 import StatusIcon from '@/components/Global/StatusIcon';
 import Search from '@/components/Global/Search';
-import TableCellCount from '@/components/Global/TableCellCount';
-import TableDateFilter from '@/components/Global/TableDateFilter';
 import TableFilter from '@/components/Global/TableFilter';
 import TableRowAction from '@/components/Global/TableRowAction';
-import TableToolbar from '@/components/Global/TableToolbar';
 import TableToolbarExport from '@/components/Global/TableToolbarExport';
+import TableDateFilter from '@/components/Global/TableDateFilter';
+import TableCellCount from '@/components/Global/TableCellCount';
+// import PageTitle from '@/components/Global/PageTitle';
 
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import TableFilterMixin from '@/components/Mixins/TableFilterMixin';
@@ -311,20 +687,25 @@ import { mapGetters } from 'vuex';
 
 export default {
   components: {
-    IconDelete,
     IconExport,
     IconTrashcan,
     IconChevron,
     IconDownload,
-    PageTitle,
-    Search,
+    IconList,
+    // IconWarning,
+    // IconCheckmarkFilled,
+    // IconCheckmarkOutline,
+    IconCheckmark,
+    IconClose,
+    // IconError,
     StatusIcon,
-    TableCellCount,
+    Search,
     TableFilter,
     TableRowAction,
-    TableToolbar,
     TableToolbarExport,
     TableDateFilter,
+    TableCellCount,
+    // PageTitle,
   },
   mixins: [
     BVPaginationMixin,
@@ -427,15 +808,6 @@ export default {
               },
             ],
       activeFilters: [],
-      batchActions:
-        process.env.VUE_APP_EVENT_LOGS_DELETE_BUTTON_DISABLED === 'true'
-          ? []
-          : [
-              {
-                value: 'delete',
-                label: this.$t('global.action.delete'),
-              },
-            ],
       currentPage: currentPage,
       filterStartDate: null,
       filterEndDate: null,
@@ -446,6 +818,7 @@ export default {
       selectedRows: selectedRows,
       tableHeaderCheckboxModel: tableHeaderCheckboxModel,
       tableHeaderCheckboxIndeterminate: tableHeaderCheckboxIndeterminate,
+      allSelectedRows: [],
       hideToggle:
         process.env.VUE_APP_EVENT_LOGS_TOGGLE_BUTTON_DISABLED === 'true',
       hideDelete:
@@ -532,6 +905,28 @@ export default {
           .toLowerCase(),
       }));
     },
+    criticalLogsCount() {
+      return this.allLogs.filter((log) => log.severity === 'Critical').length;
+    },
+    okLogsCount() {
+      return this.allLogs.filter((log) => log.severity === 'OK').length;
+    },
+    warningLogsCount() {
+      return this.allLogs.filter((log) => log.severity === 'Warning').length;
+    },
+    resolvedLogsCount() {
+      return this.allLogs.filter((log) => log.status === true).length;
+    },
+    unresolvedLogsCount() {
+      return this.allLogs.filter((log) => log.status !== true).length;
+    },
+    resolvedPercentage() {
+      if (this.allLogs.length === 0) return 100;
+      const resolvedCount = this.allLogs.filter(
+        (log) => log.status === true,
+      ).length;
+      return Math.round((resolvedCount / this.allLogs.length) * 100);
+    },
   },
   created() {
     this.startLoader();
@@ -588,9 +983,11 @@ export default {
         .msgBoxConfirm(this.$t('pageIpmiEventLogs.modal.deleteAllMessage'), {
           title: this.$t('pageIpmiEventLogs.modal.deleteAllTitle'),
           okTitle: this.$t('global.action.delete'),
-          okVariant: 'danger',
           cancelTitle: this.$t('global.action.cancel'),
-          autoFocusButton: 'cancel',
+          autoFocusButton: 'ok',
+          modalClass: 'delete-confirmation-modal',
+          okClass: 'btn-delete-rectangular',
+          cancelClass: 'btn-cancel-rectangular',
         })
         .then((deleteConfirmed) => {
           if (deleteConfirmed) {
@@ -629,12 +1026,20 @@ export default {
     onTableRowAction(action, { uri }) {
       if (action === 'delete') {
         this.$bvModal
-          .msgBoxConfirm(this.$tc('pageIpmiEventLogs.modal.deleteMessage'), {
-            title: this.$tc('pageIpmiEventLogs.modal.deleteTitle'),
-            okTitle: this.$t('global.action.delete'),
-            cancelTitle: this.$t('global.action.cancel'),
-            autoFocusButton: 'cancel',
-          })
+          .msgBoxConfirm(
+            this.$tc('pageIpmiEventLogs.modal.deleteMessage', 1, { count: 1 }),
+            {
+              title: this.$tc('pageIpmiEventLogs.modal.deleteTitle', 1, {
+                count: 1,
+              }),
+              okTitle: this.$t('global.action.delete'),
+              cancelTitle: this.$t('global.action.cancel'),
+              autoFocusButton: 'ok',
+              modalClass: 'delete-confirmation-modal',
+              okClass: 'btn-delete-rectangular',
+              cancelClass: 'btn-cancel-rectangular',
+            },
+          )
           .then((deleteConfirmed) => {
             if (deleteConfirmed) this.deleteLogs([uri]);
           });
@@ -643,20 +1048,20 @@ export default {
     onBatchAction(action) {
       if (action === 'delete') {
         const uris = this.selectedRows.map((row) => row.uri);
+        const count = this.selectedRows.length;
         this.$bvModal
           .msgBoxConfirm(
-            this.$tc(
-              'pageIpmiEventLogs.modal.deleteMessage',
-              this.selectedRows.length,
-            ),
+            this.$tc('pageIpmiEventLogs.modal.deleteMessage', count, { count }),
             {
-              title: this.$tc(
-                'pageIpmiEventLogs.modal.deleteTitle',
-                this.selectedRows.length,
-              ),
+              title: this.$tc('pageIpmiEventLogs.modal.deleteTitle', count, {
+                count,
+              }),
               okTitle: this.$t('global.action.delete'),
               cancelTitle: this.$t('global.action.cancel'),
-              autoFocusButton: 'cancel',
+              autoFocusButton: 'ok',
+              modalClass: 'delete-confirmation-modal',
+              okClass: 'btn-delete-rectangular',
+              cancelClass: 'btn-cancel-rectangular',
             },
           )
           .then((deleteConfirmed) => {
@@ -737,6 +1142,100 @@ export default {
           });
         });
     },
+    getSeverityClass(severity) {
+      switch (severity) {
+        case 'Critical':
+          return 'severity-critical';
+        case 'Warning':
+          return 'severity-warning';
+        case 'OK':
+          return 'severity-ok';
+        default:
+          return 'severity-default';
+      }
+    },
+    getTotalRowCount(filteredRows) {
+      return filteredRows;
+    },
+    onChangeSearchInput(event) {
+      if (!event) {
+        this.onClearSearchInput();
+        return;
+      }
+      this.searchFilter = event;
+    },
+    clearAllFilters() {
+      // Clear active filters
+      this.activeFilters = [];
+      // Clear search filter
+      this.searchFilter = '';
+      // Clear date filters
+      this.filterStartDate = null;
+      this.filterEndDate = null;
+      // Reset pagination to first page
+      this.currentPage = 1;
+
+      // Show success message
+      this.successToast('All filters have been cleared');
+    },
+    clearSelection() {
+      // Clear all selected rows
+      this.clearSelectedRows(this.$refs.table);
+      // Reset table header checkbox state
+      this.tableHeaderCheckboxModel = false;
+      this.tableHeaderCheckboxIndeterminate = false;
+    },
+    onTableBatchAction(action) {
+      this.onBatchAction(action);
+    },
+    // Override mixin: select all items across all pages, not just current page
+    onChangeHeaderCheckbox(tableRef) {
+      if (tableRef) {
+        if (this.tableHeaderCheckboxModel) {
+          this.allSelectedRows = [...this.searchableDisplayLogs];
+          tableRef.selectAllRows();
+        } else {
+          this.allSelectedRows = [];
+          tableRef.clearSelected();
+          this.selectedRows = [];
+          this.tableHeaderCheckboxIndeterminate = false;
+          this.tableHeaderCheckboxModel = false;
+        }
+      }
+    },
+    // Override mixin: if all-select is active, keep full set regardless of b-table's pagination event
+    onRowSelected(rows, totalRowsCount) {
+      if (this.allSelectedRows.length > 0 && rows.length > 0) {
+        this.selectedRows = this.allSelectedRows;
+        this.tableHeaderCheckboxModel = true;
+        this.tableHeaderCheckboxIndeterminate = false;
+      } else {
+        this.selectedRows = rows;
+        if (rows.length === 0) {
+          this.allSelectedRows = [];
+          this.tableHeaderCheckboxIndeterminate = false;
+          this.tableHeaderCheckboxModel = false;
+        } else if (rows.length === totalRowsCount) {
+          this.tableHeaderCheckboxIndeterminate = false;
+          this.tableHeaderCheckboxModel = true;
+        } else {
+          this.tableHeaderCheckboxIndeterminate = true;
+          this.tableHeaderCheckboxModel = true;
+        }
+      }
+    },
+    toggleSelectRow(tableRef, rowIndex) {
+      this.allSelectedRows = [];
+      if (tableRef && rowIndex !== undefined) {
+        tableRef.isRowSelected(rowIndex)
+          ? tableRef.unselectRow(rowIndex)
+          : tableRef.selectRow(rowIndex);
+      }
+    },
   },
 };
 </script>
+
+<style lang="scss" scoped>
+@import './IPMIEventLogs-styles';
+</style>

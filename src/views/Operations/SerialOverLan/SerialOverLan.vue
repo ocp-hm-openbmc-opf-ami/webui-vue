@@ -1,16 +1,29 @@
 <template>
   <b-container fluid="xl">
-    <page-title class="mb-4" :description="$t('pageSerialOverLan.subTitle')" />
+    <!-- Header Section -->
+    <div class="S-Lan-header" data-test-id="serialOverLan-container-header">
+      <div class="S-Lan-header-content">
+        <div class="d-flex align-items-center">
+          <h1 data-test-id="serialOverLan-title-page">
+            {{ $t('appPageTitle.serialOverLan') }}
+          </h1>
+        </div>
+        <p
+          class="header-description"
+          data-test-id="serialOverLan-text-subTitle"
+        >
+          {{ $t('pageSerialOverLan.subTitle') }}
+        </p>
+      </div>
+    </div>
 
-    <page-section class="mb-0">
+    <b-card class="mb-0" data-test-id="serialOverLan-card-console">
       <serial-over-lan-console :is-full-window="false" />
-    </page-section>
+    </b-card>
   </b-container>
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
-import PageSection from '@/components/Global/PageSection';
 import SerialOverLanConsole from './SerialOverLanConsole';
 
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
@@ -18,8 +31,6 @@ import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 export default {
   name: 'SerialOverLan',
   components: {
-    PageSection,
-    PageTitle,
     SerialOverLanConsole,
   },
   mixins: [LoadingBarMixin],
@@ -31,3 +42,6 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+@import './SerialOverLan.scss';
+</style>

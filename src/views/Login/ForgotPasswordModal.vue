@@ -4,26 +4,39 @@
     id="modal-forgot-password"
     ref="modal"
     :title="$t('pageLogin.forgotPassword.title')"
+    data-test-id="forgotPasswordModal-modal-forgotPassword"
     @hidden="resetForm"
   >
-    <b-form id="form-forgot-password" novalidate @submit.prevent="handleSubmit">
-      <b-alert show variant="success">
+    <b-form
+      id="form-forgot-password"
+      novalidate
+      data-test-id="forgotPasswordModal-form-forgotPassword"
+      @submit.prevent="handleSubmit"
+    >
+      <b-alert
+        show
+        variant="success"
+        data-test-id="forgotPasswordModal-alert-otpSent"
+      >
         {{ $t('pageLogin.forgotPassword.otpSentMessage') }} <br />
         {{ $t('pageLogin.forgotPassword.otpExpiryNote') }}
       </b-alert>
       <b-form-group
         :label="$t('pageLogin.forgotPassword.verificationCode')"
         label-for="verification-code"
+        data-test-id="forgotPasswordModal-label-verificationCode"
       >
         <b-form-input
           id="verification-code"
           v-model="form.verificationCode"
+          data-test-id="forgotPasswordModal-input-verificationCode"
           type="text"
           :state="getValidationState($v.form.verificationCode)"
           @input="$v.form.verificationCode.$touch()"
         />
         <b-form-invalid-feedback
           :state="getValidationState($v.form.verificationCode)"
+          data-test-id="forgotPasswordModal-text-verificationCodeError"
         >
           <template v-if="!$v.form.verificationCode.required">
             {{ $t('global.form.fieldRequired') }}
@@ -37,20 +50,28 @@
       <b-form-group
         :label="$t('pageLogin.forgotPassword.newPassword')"
         label-for="new-password"
+        data-test-id="forgotPasswordModal-label-newPassword"
       >
-        <p class="text-muted small">
+        <p
+          class="text-muted small"
+          data-test-id="forgotPasswordModal-text-passwordRequirements"
+        >
           {{ $t('pageLogin.forgotPassword.passwordRequirements') }}
         </p>
-        <input-password-toggle>
+        <input-password-toggle
+          data-test-id="forgotPasswordModal-container-newPasswordToggle"
+        >
           <b-form-input
             id="new-password"
             v-model="form.password"
+            data-test-id="forgotPasswordModal-input-newPassword"
             type="password"
             :state="getValidationState($v.form.password)"
             @input="$v.form.password.$touch()"
           />
           <b-form-invalid-feedback
             :state="getValidationState($v.form.password)"
+            data-test-id="forgotPasswordModal-text-newPasswordError"
           >
             <template v-if="!$v.form.password.required">
               {{ $t('global.form.fieldRequired') }}
@@ -65,17 +86,22 @@
       <b-form-group
         :label="$t('pageLogin.forgotPassword.confirmPassword')"
         label-for="confirm-password"
+        data-test-id="forgotPasswordModal-label-confirmPassword"
       >
-        <input-password-toggle>
+        <input-password-toggle
+          data-test-id="forgotPasswordModal-container-confirmPasswordToggle"
+        >
           <b-form-input
             id="confirm-password"
             v-model="form.confirmPassword"
+            data-test-id="forgotPasswordModal-input-confirmPassword"
             type="password"
             :state="getValidationState($v.form.confirmPassword)"
             @input="$v.form.confirmPassword.$touch()"
           />
           <b-form-invalid-feedback
             :state="getValidationState($v.form.confirmPassword)"
+            data-test-id="forgotPasswordModal-text-confirmPasswordError"
           >
             <template v-if="!$v.form.confirmPassword.required">
               {{ $t('global.form.fieldRequired') }}
@@ -88,10 +114,15 @@
       </b-form-group>
     </b-form>
     <template #modal-footer>
-      <b-button variant="secondary" @click="$refs.modal.hide()">
+      <b-button
+        data-test-id="forgotPasswordModal-button-refs"
+        variant="secondary"
+        @click="$refs.modal.hide()"
+      >
         {{ $t('global.action.cancel') }}
       </b-button>
       <b-button
+        data-test-id="forgotPasswordModal-button-handleSubmit"
         variant="primary"
         :disabled="$v.form.$invalid"
         @click="handleSubmit"

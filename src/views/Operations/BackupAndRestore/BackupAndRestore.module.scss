@@ -1,0 +1,1229 @@
+// BackupAndRestore.consolidated.scss
+// Consolidated styling for the entire Backup and Restore page
+// Combines BackupAndRestore.module.scss, Backup.module.scss, and Restore.module.scss
+
+// ============================================================
+// Main Container and Tab Navigation Styling
+// From BackupAndRestore.module.scss
+// ============================================================
+
+.backup-restore-container {
+  background: transparent;
+  min-height: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Modern Header Styling - Similar to Overview */
+.maintenance-header {
+  display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  .maintenance-header-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    .maintenance-header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0px !important;
+
+      h1 {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        color: #fff !important;
+        line-height: 1.2 !important;
+      }
+
+      .page-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+        color: #fff;
+      }
+    }
+
+    .maintenance-header-desc {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      margin-bottom: 0px !important;
+      line-height: 1.4 !important;
+    }
+  }
+}
+
+/* Custom Tab Buttons - SNMP Style */
+.maintenance-tabs-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 0.4rem;
+  border-radius: 2rem !important;
+
+  :global(.card-body) {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding: 3px 3px !important;
+  }
+}
+.card-body {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding: 3px !important;
+}
+.maintenance-tabs-group {
+  display: flex;
+  gap: 0.5rem;
+  background: transparent;
+}
+
+.maintenance-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 2rem;
+  border: 1.5px solid #416f89;
+  background: #fff;
+  color: #416f89;
+  font-weight: 600;
+  font-size: 1.08rem;
+  // padding: 0.7rem 1rem;
+  margin-right: 0.2rem;
+  box-shadow: 0 1px 4px rgba(44, 62, 80, 0.07);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+  outline: none;
+  cursor: pointer;
+
+  &:hover {
+    background: #f7f8fa;
+    color: #416f89;
+    border-color: #416f89;
+  }
+}
+
+.active {
+  background: #416f89 !important;
+  color: #fff !important;
+  border-color: #416f89 !important;
+  box-shadow: 0 4px 16px rgba(44, 62, 80, 0.13) !important;
+  font-weight: 700 !important;
+  z-index: 2;
+
+  &:hover {
+    background: #416f89 !important;
+    color: #fff !important;
+    border-color: #416f89 !important;
+  }
+}
+
+.maintenance-tab-label {
+  font-weight: 600;
+  font-size: 1.08rem;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.maintenance-content-card {
+  .card-body {
+    padding: 3px !important;
+  }
+  margin-top: 0.4rem;
+}
+
+// Dumps-style header components
+.dumps-card-header {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  justify-content: space-between;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.5rem 0.875rem;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  gap: 0.35rem;
+}
+
+.dumps-card-header-title {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.5rem;
+    width: 20px;
+    height: 20px;
+  }
+
+  span {
+    color: #fff;
+  }
+}
+
+.dumps-card-content {
+  padding: 1.5rem;
+  background: #fff;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.backup-restore-card {
+  background: #fff;
+  box-shadow: 4px 6px 12px 0 rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+  // max-width: 600px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.backup-restore-title {
+  color: #fff;
+  background-color: #416f89;
+  border-radius: 10px 10px 0 0;
+  padding: 6px 16px;
+
+  :global(.page-title) {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #fff;
+  }
+}
+
+.backup-restore-header-desc {
+  font-size: 1rem;
+  color: #e0eaf3;
+  opacity: 0.9;
+}
+
+.backup-restore-content {
+  padding: 16px;
+}
+
+.modern-tabs {
+  :global(.nav-tabs) {
+    border-bottom: none;
+    margin-bottom: 16px;
+
+    .nav-item {
+      .nav-link {
+        color: #2c5e83;
+        border: 1px solid #dee2e6;
+        border-radius: 6px 6px 0 0;
+        font-weight: 500;
+        
+        &.active {
+          background-color: #f8f9fa;
+          border-color: #dee2e6;
+          color: #2c5e83;
+          font-weight: 600;
+        }
+        
+        &:hover {
+          border-color: #b6d4f1;
+          color: #2c5e83;
+        }
+      }
+    }
+  }
+
+  :global(.tab-content) {
+    border: 1px solid #dee2e6;
+    border-radius: 0 6px 6px 6px;
+    background-color: #f8f9fa;
+    min-height: 200px;
+    padding: 0;
+  }
+}
+
+// ============================================================
+// Backup Component Styling
+// ============================================================
+
+.backup-container {
+  margin: 0;
+  padding: 0;
+  max-width: 600px;
+  
+  .unified-card {
+    margin-top: 0;
+    margin-bottom: 0;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background: white;
+    transition: box-shadow 0.3s ease;
+    
+    &:hover {
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-header {
+      padding: 0.5rem 1rem;
+      background: white;
+      border-bottom: 1px solid #dee2e6;
+      border-radius: 8px 8px 0 0;
+    }
+    
+    .card-body {
+      padding: 0.5rem;
+      background: white;
+    }
+  }
+
+  .component-item {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    
+    &:hover {
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+      transform: translateY(-1px);
+      border-color: #dee2e6;
+    }
+    
+    h6 {
+      color: #495057;
+      font-weight: 600;
+    }
+  }
+
+  .btn-modern {
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+    transition: all 0.3s ease;
+    
+    &:hover:not(:disabled) {
+      box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+      transform: translateY(-1px);
+    }
+    
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+// Responsive design for backup
+@media (max-width: 768px) {
+  .backup-container {
+    max-width: 100%;
+    padding: 0.5rem;
+    
+    .component-item {
+      margin-bottom: 1rem;
+    }
+    
+    .btn-modern {
+      width: 100%;
+      text-align: center;
+    }
+  }
+}
+
+// ============================================================
+// Restore Component Styling
+// ============================================================
+
+.restore-tab-content {
+  padding: 0rem;
+  background: #ffffff;
+}
+
+// Unified card styling for restore section matching Radius design
+.unified-card {
+  margin-top: 0;
+  margin-bottom: 0;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background: white;
+  transition: box-shadow 0.3s ease;
+  
+  &:hover {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .card-header {
+    padding: 0.5rem 1rem;
+    background: #4d6c82;
+    color: #ffffff;
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 8px 8px 0 0;
+    
+    .font-weight-bold {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+      fill: currentColor;
+    }
+  }
+  
+  .card-body {
+    padding: 1rem;
+    background: white;
+  }
+}
+
+.file-help-text {
+  color: #6c757d;
+  font-size: 0.813rem;
+  margin-bottom: 1rem;
+  font-style: italic;
+}
+
+// Upload title styling matching Radius component
+.restore-form-group {
+  ::v-deep label {
+    font-weight: 800;
+    color: #2d5c88;
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+}
+
+// Custom file input styling with Browse button enhanced with high specificity
+.restore-tab-content ::v-deep .custom-file {
+  height: 40px;
+  max-width: 400px;
+
+  .custom-file-input {
+    height: 40px;
+    cursor: pointer;
+
+    &:focus ~ .custom-file-label {
+      border-color: #2d5c88 !important;
+      box-shadow: 0 0 0 0.2rem rgba(45, 92, 136, 0.25) !important;
+    }
+
+    &:disabled ~ .custom-file-label {
+      background-color: #e9ecef !important;
+      opacity: 0.65 !important;
+      cursor: not-allowed !important;
+    }
+  }
+
+  .custom-file-label {
+    height: 40px !important;
+    padding: 0.5rem 0.75rem !important;
+    line-height: 1.5 !important;
+    background-color: #f8f9fa !important;
+    border: 1px solid #dee2e6 !important;
+    color: #2d5c88 !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    padding-right: 90px !important;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+  }
+}
+
+// Enhanced ::v-deep selector for maximum compatibility
+::v-deep .custom-file {
+  height: 40px;
+  max-width: 400px;
+
+  .custom-file-input {
+    height: 40px;
+    cursor: pointer;
+
+    &:focus ~ .custom-file-label {
+      border-color: #2d5c88;
+      box-shadow: 0 0 0 0.2rem rgba(45, 92, 136, 0.25);
+    }
+
+    &:disabled ~ .custom-file-label {
+      background-color: #e9ecef;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  }
+
+  .custom-file-label {
+    height: 40px !important;
+    padding: 0.5rem 0.75rem !important;
+    line-height: 1.5 !important;
+    background-color: #f8f9fa !important;
+    border: 1px solid #dee2e6 !important;
+    color: #2d5c88 !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    padding-right: 90px !important;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+  }
+}
+
+// Browse button styling with orange/red gradient
+::v-deep .custom-file-label::after {
+  content: "Browse" !important;
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 3 !important;
+  display: block !important;
+  height: 100% !important;
+  padding: 0.375rem 0.75rem !important;
+  line-height: 1.5 !important;
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%) !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+  border-left: 1px solid #dee2e6 !important;
+  border-radius: 0 0.375rem 0.375rem 0 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+}
+
+::v-deep .custom-file-input:disabled ~ .custom-file-label::after {
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%) !important;
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+}
+
+// Global overrides to ensure Browse button styling is applied
+:global(.custom-file-label::after) {
+  content: "Browse" !important;
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 3 !important;
+  display: block !important;
+  height: 100% !important;
+  padding: 0.375rem 0.75rem !important;
+  line-height: 1.5 !important;
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%) !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+  border-left: 1px solid #dee2e6 !important;
+  border-radius: 0 0.375rem 0.375rem 0 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+}
+
+:global(.custom-file-input:disabled ~ .custom-file-label::after) {
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%) !important;
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+}
+
+// ============================================================
+// Global Layout Overrides and Additional File Input Styling
+// ============================================================
+
+// Remove tab panel padding
+:global(.tab-content .tab-pane) {
+  padding: 0rem;
+}
+
+// Global overrides for custom file label to ensure proper styling
+:global(.custom-file-label) {
+  color: #2d5c88 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  background-color: #f8f9fa !important;
+  border: 1px solid #dee2e6 !important;
+  height: 40px !important;
+  padding: 0.5rem 0.75rem !important;
+  line-height: 1.5 !important;
+}
+
+// Additional specificity for restore tab
+:global(.restore-tab-content .custom-file-label) {
+  color: #2d5c88 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  background-color: #f8f9fa !important;
+  border: 1px solid #dee2e6 !important;
+}
+
+// Bootstrap override for file input styling
+:global(.custom-file .custom-file-label) {
+  color: #2d5c88 !important;
+  font-weight: 500 !important;
+}
+
+// ============================================================
+// Responsive Design
+// ============================================================
+
+@media (max-width: 768px) {
+  .backup-restore-container {
+    padding: 16px 8px;
+  }
+
+  .backup-restore-card {
+    max-width: 100%;
+    gap: 12px;
+  }
+
+  .backup-restore-content {
+    padding: 12px;
+  }
+
+  .restore-tab-content {
+    padding: 1rem;
+  }
+
+  .modern-tabs {
+    :global(.nav-tabs) {
+      .nav-item {
+        .nav-link {
+          padding: 0.5rem 1rem;
+          font-size: 0.875rem;
+        }
+      }
+    }
+  }
+}// BackupAndRestore.consolidated.scss
+// Consolidated styling for the entire Backup and Restore page
+// Combines BackupAndRestore.module.scss, Backup.module.scss, and Restore.module.scss
+
+// ============================================================
+// Main Container and Tab Navigation Styling
+// From BackupAndRestore.module.scss
+// ============================================================
+
+.backup-restore-container {
+  background: transparent;
+  min-height: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Modern Header Styling - Similar to Overview */
+.maintenance-header {
+  display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  .maintenance-header-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    .maintenance-header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0px !important;
+
+      h1 {
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        color: #fff !important;
+        line-height: 1.2 !important;
+      }
+
+      .page-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+        color: #fff;
+      }
+    }
+
+    .maintenance-header-desc {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      margin-bottom: 0px !important;
+      line-height: 1.4 !important;
+    }
+  }
+}
+
+/* Custom Tab Buttons - SNMP Style */
+.maintenance-tabs-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 0.4rem;
+  border-radius: 2rem !important;
+
+  :global(.card-body) {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding: 3px 3px !important;
+  }
+}
+.card-body {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding: 3px !important;
+}
+.maintenance-tabs-group {
+  display: flex;
+  gap: 0.5rem;
+  background: transparent;
+}
+
+.maintenance-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 2rem;
+  border: 1.5px solid #416f89;
+  background: #fff;
+  color: #416f89;
+  font-weight: 600;
+  font-size: 1.08rem;
+  // padding: 0.7rem 1rem;
+  margin-right: 0.2rem;
+  box-shadow: 0 1px 4px rgba(44, 62, 80, 0.07);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+  outline: none;
+  cursor: pointer;
+
+  &:hover {
+    background: #f7f8fa;
+    color: #416f89;
+    border-color: #416f89;
+  }
+}
+
+.active {
+  background: #416f89 !important;
+  color: #fff !important;
+  border-color: #416f89 !important;
+  box-shadow: 0 4px 16px rgba(44, 62, 80, 0.13) !important;
+  font-weight: 700 !important;
+  z-index: 2;
+
+  &:hover {
+    background: #416f89 !important;
+    color: #fff !important;
+    border-color: #416f89 !important;
+  }
+}
+
+.maintenance-tab-label {
+  font-weight: 600;
+  font-size: 1.08rem;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.maintenance-content-card {
+  .card-body {
+    padding: 3px !important;
+  }
+  margin-top: 0.4rem;
+}
+
+// Dumps-style header components
+.dumps-card-header {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+  justify-content: space-between;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.5rem 0.875rem;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  gap: 0.35rem;
+}
+
+.dumps-card-header-title {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.5rem;
+    width: 20px;
+    height: 20px;
+  }
+
+  span {
+    color: #fff;
+  }
+}
+
+.dumps-card-content {
+  padding: 1.5rem;
+  background: #fff;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.backup-restore-card {
+  background: #fff;
+  box-shadow: 4px 6px 12px 0 rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+  // max-width: 600px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.backup-restore-title {
+  color: #fff;
+  background-color: #416f89;
+  border-radius: 10px 10px 0 0;
+  padding: 6px 16px;
+
+  :global(.page-title) {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #fff;
+  }
+}
+
+.backup-restore-header-desc {
+  font-size: 1rem;
+  color: #e0eaf3;
+  opacity: 0.9;
+}
+
+.backup-restore-content {
+  padding: 16px;
+}
+
+.modern-tabs {
+  :global(.nav-tabs) {
+    border-bottom: none;
+    margin-bottom: 16px;
+
+    .nav-item {
+      .nav-link {
+        color: #2c5e83;
+        border: 1px solid #dee2e6;
+        border-radius: 6px 6px 0 0;
+        font-weight: 500;
+        
+        &.active {
+          background-color: #f8f9fa;
+          border-color: #dee2e6;
+          color: #2c5e83;
+          font-weight: 600;
+        }
+        
+        &:hover {
+          border-color: #b6d4f1;
+          color: #2c5e83;
+        }
+      }
+    }
+  }
+
+  :global(.tab-content) {
+    border: 1px solid #dee2e6;
+    border-radius: 0 6px 6px 6px;
+    background-color: #f8f9fa;
+    min-height: 200px;
+    padding: 0;
+  }
+}
+
+// ============================================================
+// Backup Component Styling
+// ============================================================
+
+.backup-container {
+  margin: 0;
+  padding: 0;
+  max-width: 600px;
+  
+  .unified-card {
+    margin-top: 0;
+    margin-bottom: 0;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background: white;
+    transition: box-shadow 0.3s ease;
+    
+    &:hover {
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-header {
+      padding: 0.5rem 1rem;
+      background: white;
+      border-bottom: 1px solid #dee2e6;
+      border-radius: 8px 8px 0 0;
+    }
+    
+    .card-body {
+      padding: 0.5rem;
+      background: white;
+    }
+  }
+
+  .component-item {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    
+    &:hover {
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+      transform: translateY(-1px);
+      border-color: #dee2e6;
+    }
+    
+    h6 {
+      color: #495057;
+      font-weight: 600;
+    }
+  }
+
+  .btn-modern {
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+    transition: all 0.3s ease;
+    
+    &:hover:not(:disabled) {
+      box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+      transform: translateY(-1px);
+    }
+    
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+// Responsive design for backup
+@media (max-width: 768px) {
+  .backup-container {
+    max-width: 100%;
+    padding: 0.5rem;
+    
+    .component-item {
+      margin-bottom: 1rem;
+    }
+    
+    .btn-modern {
+      width: 100%;
+      text-align: center;
+    }
+  }
+}
+
+// ============================================================
+// Restore Component Styling
+// ============================================================
+
+.restore-tab-content {
+  padding: 0rem;
+  background: #ffffff;
+}
+
+// Unified card styling for restore section matching Radius design
+.unified-card {
+  margin-top: 0;
+  margin-bottom: 0;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background: white;
+  transition: box-shadow 0.3s ease;
+  
+  &:hover {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .card-header {
+    padding: 0.5rem 1rem;
+    background: #4d6c82;
+    color: #ffffff;
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 8px 8px 0 0;
+    
+    .font-weight-bold {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+      fill: currentColor;
+    }
+  }
+  
+  .card-body {
+    padding: 1rem;
+    background: white;
+  }
+}
+
+.file-help-text {
+  color: #6c757d;
+  font-size: 0.813rem;
+  margin-bottom: 1rem;
+  font-style: italic;
+}
+
+// Upload title styling matching Radius component
+.restore-form-group {
+  ::v-deep label {
+    font-weight: 800;
+    color: #2d5c88;
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+}
+
+// Custom file input styling with Browse button enhanced with high specificity
+.restore-tab-content ::v-deep .custom-file {
+  height: 40px;
+  max-width: 400px;
+
+  .custom-file-input {
+    height: 40px;
+    cursor: pointer;
+
+    &:focus ~ .custom-file-label {
+      border-color: #2d5c88 !important;
+      box-shadow: 0 0 0 0.2rem rgba(45, 92, 136, 0.25) !important;
+    }
+
+    &:disabled ~ .custom-file-label {
+      background-color: #e9ecef !important;
+      opacity: 0.65 !important;
+      cursor: not-allowed !important;
+    }
+  }
+
+  .custom-file-label {
+    height: 40px !important;
+    padding: 0.5rem 0.75rem !important;
+    line-height: 1.5 !important;
+    background-color: #f8f9fa !important;
+    border: 1px solid #dee2e6 !important;
+    color: #2d5c88 !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    padding-right: 90px !important;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+  }
+}
+
+// Enhanced ::v-deep selector for maximum compatibility
+::v-deep .custom-file {
+  height: 40px;
+  max-width: 400px;
+
+  .custom-file-input {
+    height: 40px;
+    cursor: pointer;
+
+    &:focus ~ .custom-file-label {
+      border-color: #2d5c88;
+      box-shadow: 0 0 0 0.2rem rgba(45, 92, 136, 0.25);
+    }
+
+    &:disabled ~ .custom-file-label {
+      background-color: #e9ecef;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  }
+
+  .custom-file-label {
+    height: 40px !important;
+    padding: 0.5rem 0.75rem !important;
+    line-height: 1.5 !important;
+    background-color: #f8f9fa !important;
+    border: 1px solid #dee2e6 !important;
+    color: #2d5c88 !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    padding-right: 90px !important;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+  }
+}
+
+// Browse button styling with orange/red gradient
+::v-deep .custom-file-label::after {
+  content: "Browse" !important;
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 3 !important;
+  display: block !important;
+  height: 100% !important;
+  padding: 0.375rem 0.75rem !important;
+  line-height: 1.5 !important;
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%) !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+  border-left: 1px solid #dee2e6 !important;
+  border-radius: 0 0.375rem 0.375rem 0 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+}
+
+::v-deep .custom-file-input:disabled ~ .custom-file-label::after {
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%) !important;
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+}
+
+// Global overrides to ensure Browse button styling is applied
+:global(.custom-file-label::after) {
+  content: "Browse" !important;
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 3 !important;
+  display: block !important;
+  height: 100% !important;
+  padding: 0.375rem 0.75rem !important;
+  line-height: 1.5 !important;
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%) !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+  border-left: 1px solid #dee2e6 !important;
+  border-radius: 0 0.375rem 0.375rem 0 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+}
+
+:global(.custom-file-input:disabled ~ .custom-file-label::after) {
+  background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%) !important;
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+}
+
+// ============================================================
+// Global Layout Overrides and Additional File Input Styling
+// ============================================================
+
+// Remove tab panel padding
+:global(.tab-content .tab-pane) {
+  padding: 0rem;
+}
+
+// Global overrides for custom file label to ensure proper styling
+:global(.custom-file-label) {
+  color: #2d5c88 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  background-color: #f8f9fa !important;
+  border: 1px solid #dee2e6 !important;
+  height: 40px !important;
+  padding: 0.5rem 0.75rem !important;
+  line-height: 1.5 !important;
+}
+
+// Additional specificity for restore tab
+:global(.restore-tab-content .custom-file-label) {
+  color: #2d5c88 !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  background-color: #f8f9fa !important;
+  border: 1px solid #dee2e6 !important;
+}
+
+// Bootstrap override for file input styling
+:global(.custom-file .custom-file-label) {
+  color: #2d5c88 !important;
+  font-weight: 500 !important;
+}
+
+// ============================================================
+// Responsive Design
+// ============================================================
+
+@media (max-width: 768px) {
+  .backup-restore-container {
+    padding: 16px 8px;
+  }
+
+  .backup-restore-card {
+    max-width: 100%;
+    gap: 12px;
+  }
+
+  .backup-restore-content {
+    padding: 12px;
+  }
+
+  .restore-tab-content {
+    padding: 1rem;
+  }
+
+  .modern-tabs {
+    :global(.nav-tabs) {
+      .nav-item {
+        .nav-link {
+          padding: 0.5rem 1rem;
+          font-size: 0.875rem;
+        }
+      }
+    }
+  }
+}

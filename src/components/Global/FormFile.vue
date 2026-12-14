@@ -4,6 +4,7 @@
       <b-form-file
         :id="id"
         v-model="file"
+        :data-test-id="testId('formFile-file-id')"
         :accept="accept"
         :disabled="disabled"
         :state="state"
@@ -26,6 +27,7 @@
     <div v-if="file" class="clear-selected-file text-break px-3 py-2 mt-2">
       {{ file ? file.name : '' }}
       <b-button
+        :data-test-id="testId('formFile-button-file')"
         variant="light"
         class="px-2 ml-auto"
         :disabled="disabled"
@@ -42,10 +44,12 @@
 <script>
 import { BFormFile } from 'bootstrap-vue';
 import IconClose from '@carbon/icons-vue/es/close/20';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 export default {
   name: 'FormFile',
   components: { BFormFile, IconClose },
+  mixins: [DataTestIdMixin],
   props: {
     id: {
       type: String,

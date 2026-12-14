@@ -2,7 +2,7 @@ import api from '@/store/api';
 import i18n from '@/i18n';
 import store from '@/store';
 
-const NetworkStore = {
+const VlanStore = {
   namespaced: true,
   state: {
     vlanTableData: [],
@@ -77,7 +77,8 @@ const NetworkStore = {
           `/redfish/v1/Managers/${store.getters['global/managerInstance']}/EthernetInterfaces`,
           data,
         )
-        .then(() => dispatch('getEthernetData'))
+        .then(() => dispatch('getEthernetData')) // vlan module
+        .then(() => dispatch('network/getEthernetData', null, { root: true })) // Network page (already open)
         .then(() => i18n.tc('pageVlan.toast.successAddedVlan'))
         .catch((error) => {
           console.log(error);
@@ -89,7 +90,8 @@ const NetworkStore = {
         .delete(
           `/redfish/v1/Managers/${store.getters['global/managerInstance']}/EthernetInterfaces/${VirtualInterface}`,
         )
-        .then(() => dispatch('getEthernetData'))
+        .then(() => dispatch('getEthernetData')) // vlan module
+        .then(() => dispatch('network/getEthernetData', null, { root: true })) // Network page (already open)
         .then(() => i18n.t('pageVlan.toast.successDeleteVlan'))
         .catch((error) => {
           console.log(error);
@@ -100,4 +102,4 @@ const NetworkStore = {
   },
 };
 
-export default NetworkStore;
+export default VlanStore;

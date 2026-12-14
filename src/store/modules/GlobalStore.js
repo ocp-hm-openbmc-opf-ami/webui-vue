@@ -54,9 +54,10 @@ const GlobalStore = {
     isAuthorized: true,
     userPrivilege: null,
     virtualMediaServiceEnabledAccess: true,
-    virtualMediaServiceEnabledAccessHost2: true,
+    virtualMediaServiceEnabledAccessHost1: true,
     kvmServiceEnabledAccess: true,
     sessionId: null, // Store Session_ID from login
+    isProcessingActive: false,
   },
   getters: {
     managerInstance: (state) => state.managerInstance,
@@ -75,10 +76,11 @@ const GlobalStore = {
     userPrivilege: (state) => state.userPrivilege,
     virtualMediaServiceEnabledAccess: (state) =>
       state.virtualMediaServiceEnabledAccess,
-    virtualMediaServiceEnabledAccessHost2: (state) =>
-      state.virtualMediaServiceEnabledAccessHost2,
+    virtualMediaServiceEnabledAccessHost1: (state) =>
+      state.virtualMediaServiceEnabledAccessHost1,
     kvmServiceEnabledAccess: (state) => state.kvmServiceEnabledAccess,
     sessionId: (state) => state.sessionId,
+    isProcessingActive: (state) => state.isProcessingActive,
   },
   mutations: {
     setManagerInstance: (state, managerInstance) =>
@@ -113,17 +115,20 @@ const GlobalStore = {
     ) => {
       state.virtualMediaServiceEnabledAccess = virtualMediaServiceEnabledAccess;
     },
-    setVirtualMediaServiceEnabledAccessHost2: (
+    setvirtualMediaServiceEnabledAccessHost1: (
       state,
-      virtualMediaServiceEnabledAccessHost2,
+      virtualMediaServiceEnabledAccessHost1,
     ) => {
-      state.virtualMediaServiceEnabledAccessHost2 =
-        virtualMediaServiceEnabledAccessHost2;
+      state.virtualMediaServiceEnabledAccessHost1 =
+        virtualMediaServiceEnabledAccessHost1;
     },
     setkvmServiceEnabledAccess: (state, kvmServiceEnabledAccess) => {
       state.kvmServiceEnabledAccess = kvmServiceEnabledAccess;
     },
     setSessionId: (state, sessionId) => (state.sessionId = sessionId),
+    setProcessingActive: (state, isProcessingActive) => {
+      state.isProcessingActive = isProcessingActive;
+    },
   },
   actions: {
     async getManagerinstance({ commit, state }) {
@@ -191,7 +196,7 @@ const GlobalStore = {
             commit('setModelType', Model);
             if (isHost2) {
               commit(
-                'setVirtualMediaServiceEnabledAccessHost2',
+                'setvirtualMediaServiceEnabledAccessHost1',
                 VirtualMediaConfig.ServiceEnabled,
               );
             } else {

@@ -28,12 +28,39 @@ const AppNavigationMixin = {
   data() {
     return {
       navigationItems: [
-        {
-          id: 'overview',
-          label: this.$t('appNavigation.overview'),
-          route: '/',
-          icon: 'iconOverview',
-        },
+        ...(isFeatureEnabled('VUE_APP_ONETREE_RM_ENABLED')
+          ? [
+              {
+                id: 'overview',
+                label: this.$t('appNavigation.overview'),
+                icon: 'iconOverview',
+                children: [
+                  {
+                    id: 'rack-overview',
+                    label: this.$t('appNavigation.rackOverview'),
+                    route: '/',
+                  },
+                  {
+                    id: 'rack-inventory',
+                    label: this.$t('appNavigation.rackInventory'),
+                    route: '/rack-manager/rack-inventory',
+                  },
+                  {
+                    id: 'rack-power-control',
+                    label: this.$t('appNavigation.rackPowerControl'),
+                    route: '/rack-manager/rack-power-control',
+                  },
+                ],
+              },
+            ]
+          : [
+              {
+                id: 'overview',
+                label: this.$t('appNavigation.overview'),
+                route: '/',
+                icon: 'iconOverview',
+              },
+            ]),
         {
           id: 'logs',
           label: this.$t('appNavigation.logs'),
@@ -83,11 +110,11 @@ const AppNavigationMixin = {
               label: this.$t('appNavigation.kvm'),
               route: '/operations/kvm',
             },
-            {
-              id: 'factory-default',
-              label: this.$t('appNavigation.factoryDefault'),
-              route: '/operations/factory-default',
-            },
+            // {
+            //   id: 'factory-default',
+            //   label: this.$t('appNavigation.factoryDefault'),
+            //   route: '/operations/factory-default',
+            // },
             {
               id: 'key-clear',
               label: this.$t('appNavigation.keyClear'),
@@ -98,15 +125,15 @@ const AppNavigationMixin = {
               label: this.$t('appNavigation.firmware'),
               route: '/operations/firmware',
             },
-            {
-              id: 'reboot-bmc',
-              label: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
-                ? this.$t('appNavigation.rebootPmc')
-                : this.$t('appNavigation.rebootBmc'),
-              route: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
-                ? '/operations/reboot-pmc'
-                : '/operations/reboot-bmc',
-            },
+            // {
+            //   id: 'reboot-bmc',
+            //   label: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+            //     ? this.$t('appNavigation.rebootPmc')
+            //     : this.$t('appNavigation.rebootBmc'),
+            //   route: isFeatureEnabled('VUE_APP_ONETREE_PSM_ENABLED')
+            //     ? '/operations/reboot-pmc'
+            //     : '/operations/reboot-bmc',
+            // },
             {
               id: 'serial-over-lan',
               label: this.$t('appNavigation.serialOverLan'),
@@ -137,14 +164,15 @@ const AppNavigationMixin = {
             },
             {
               id: 'network',
-              label: this.$t('appNavigation.network'),
+              label: this.$t('pageNetwork.network'),
               route: '/settings/network',
             },
-            {
-              id: 'vlan',
-              label: this.$t('appNavigation.vlan'),
-              route: '/settings/vlan',
-            },
+            // VLAN is now a tab inside Network Settings
+            // {
+            //   id: 'vlan',
+            //   label: this.$t('appNavigation.vlan'),
+            //   route: '/settings/vlan',
+            // },
             {
               id: 'smtp',
               label: this.$t('appNavigation.smtpSettings'),

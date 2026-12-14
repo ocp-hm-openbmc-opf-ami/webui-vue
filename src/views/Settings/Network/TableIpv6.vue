@@ -1,141 +1,191 @@
 <template>
-  <page-section
-    :section-title="$t('pageNetwork.ipv6')"
-    class="network_header_block"
-  >
-    <span>
-      <b-form-checkbox
-        v-if="getOemAmiActions"
-        v-model="enableIpv6Network"
-        data-test-id="enableIpv6-network"
-        switch
-        class="network_header_enable"
-        :disabled="interfaceId === 'hostusb0' || isButtonDisable"
-        @change="ipv6StatusUpdate"
-      >
-      </b-form-checkbox>
-    </span>
-    <span v-if="enableIpv6InterfaceChecking">
-      <b-col xl="6" class="p0 inline_block_element">
-        <b-alert show variant="warning">{{
-          $t('pageNetwork.ipv4ipv6statusinfo')
-        }}</b-alert>
+  <div>
+    <!-- Warning Alert -->
+    <b-alert
+      v-if="enableIpv6InterfaceChecking"
+      data-test-id="tableIpv6-alert-ipv4ipv6StatusInfo"
+      show
+      variant="warning"
+      class="mb-3"
+    >
+      {{ $t('pageNetwork.ipv4ipv6statusinfo') }}
+    </b-alert>
+
+    <!-- IPv6 Configuration Options -->
+    <b-row class="mb-4">
+      <b-col md="4">
+        <dl>
+          <dt data-test-id="tableIpv6-label-useDomainName">
+            {{ $t('pageNetwork.useDomainName') }}
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="tableIpv6-icon-useDomainNameHelp"
+              class="ml-1"
+              :title="$t('pageNetwork.modal.useDomainNameHelp')"
+            />
+          </dt>
+          <dd data-test-id="tableIpv6-value-useDomainName">
+            <b-form-checkbox
+              v-model="useDomainNameState"
+              data-test-id="DHCPv6-switch-useDomainName"
+              switch
+              :disabled="
+                interfaceId === 'hostusb0' ||
+                !ipv6SettingsStatus ||
+                isButtonDisable
+              "
+              @change="changeDhcpv6DomainNameState"
+            >
+              <span
+                v-if="useDomainNameState"
+                data-test-id="tableIpv6-status-useDomainNameEnabled"
+              >
+                {{ $t('global.status.enabled') }}
+              </span>
+              <span
+                v-else
+                data-test-id="tableIpv6-status-useDomainNameDisabled"
+                >{{ $t('global.status.disabled') }}</span
+              >
+            </b-form-checkbox>
+          </dd>
+        </dl>
       </b-col>
-    </span>
-    <div>
-      <b-row>
-        <b-col md="3">
-          <dl>
-            <dt>{{ $t('pageNetwork.useDomainName') }}</dt>
-            <dd>
-              <b-form-checkbox
-                v-model="useDomainNameState"
-                data-test-id="DHCPv6-switch-useDomainName"
-                switch
-                :disabled="
-                  interfaceId === 'hostusb0' ||
-                  !ipv6SettingsStatus ||
-                  isButtonDisable
-                "
-                @change="changeDhcpv6DomainNameState"
+      <b-col md="4">
+        <dl>
+          <dt data-test-id="tableIpv6-label-useDns">
+            {{ $t('pageNetwork.useDns') }}
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="tableIpv6-icon-useDnsHelp"
+              class="ml-1"
+              :title="$t('pageNetwork.modal.useDnsHelp')"
+            />
+          </dt>
+          <dd data-test-id="tableIpv6-value-useDns">
+            <b-form-checkbox
+              v-model="useDnsState"
+              data-test-id="tableIpv6-checkbox-useDnsState"
+              switch
+              :disabled="
+                interfaceId === 'hostusb0' ||
+                !ipv6SettingsStatus ||
+                isButtonDisable
+              "
+              @change="changeDhcpv6DnsState"
+            >
+              <span
+                v-if="useDnsState"
+                data-test-id="tableIpv6-status-useDnsEnabled"
               >
-                <span v-if="useDomainNameState">
-                  {{ $t('global.status.enabled') }}
-                </span>
-                <span v-else>{{ $t('global.status.disabled') }}</span>
-              </b-form-checkbox>
-            </dd>
-          </dl>
-        </b-col>
-        <b-col md="3">
-          <dl>
-            <dt>{{ $t('pageNetwork.useDns') }}</dt>
-            <dd>
-              <b-form-checkbox
-                v-model="useDnsState"
-                switch
-                :disabled="
-                  interfaceId === 'hostusb0' ||
-                  !ipv6SettingsStatus ||
-                  isButtonDisable
-                "
-                @change="changeDhcpv6DnsState"
+                {{ $t('global.status.enabled') }}
+              </span>
+              <span v-else data-test-id="tableIpv6-status-useDnsDisabled">{{
+                $t('global.status.disabled')
+              }}</span>
+            </b-form-checkbox>
+          </dd>
+        </dl>
+      </b-col>
+      <b-col md="4">
+        <dl>
+          <dt data-test-id="tableIpv6-label-useNtp">
+            {{ $t('pageNetwork.useNtp') }}
+            <b-icon-question-circle
+              v-if="showFieldHelp"
+              v-b-tooltip.hover
+              data-test-id="tableIpv6-icon-useNtpHelp"
+              class="ml-1"
+              :title="$t('pageNetwork.modal.useNtpHelp')"
+            />
+          </dt>
+          <dd data-test-id="tableIpv6-value-useNtp">
+            <b-form-checkbox
+              v-model="useNtpState"
+              data-test-id="tableIpv6-checkbox-useNtpState"
+              switch
+              :disabled="
+                interfaceId === 'hostusb0' ||
+                !ipv6SettingsStatus ||
+                isButtonDisable
+              "
+              @change="changeDhcpv6NtpState"
+            >
+              <span
+                v-if="useNtpState"
+                data-test-id="tableIpv6-status-useNtpEnabled"
               >
-                <span v-if="useDnsState">
-                  {{ $t('global.status.enabled') }}
-                </span>
-                <span v-else>{{ $t('global.status.disabled') }}</span>
-              </b-form-checkbox>
-            </dd>
-          </dl>
-        </b-col>
-        <b-col md="3">
-          <dl>
-            <dt>{{ $t('pageNetwork.useNtp') }}</dt>
-            <dd>
-              <b-form-checkbox
-                v-model="useNtpState"
-                switch
-                :disabled="
-                  interfaceId === 'hostusb0' ||
-                  !ipv6SettingsStatus ||
-                  isButtonDisable
-                "
-                @change="changeDhcpv6NtpState"
-              >
-                <span v-if="useNtpState">
-                  {{ $t('global.status.enabled') }}
-                </span>
-                <span v-else>{{ $t('global.status.disabled') }}</span>
-              </b-form-checkbox>
-            </dd>
-          </dl>
-        </b-col>
-      </b-row>
-      <b-row>
+                {{ $t('global.status.enabled') }}
+              </span>
+              <span v-else data-test-id="tableIpv6-status-useNtpDisabled">{{
+                $t('global.status.disabled')
+              }}</span>
+            </b-form-checkbox>
+          </dd>
+        </dl>
+      </b-col>
+    </b-row>
+
+    <!-- IPv6 Addresses Section -->
+    <div class="mt-4">
+      <b-row class="mb-3">
         <b-col>
-          <h3 class="h5">
+          <h5 class="mb-0" data-test-id="tableIpv6-title-ipv6Addresses">
             {{ $t('pageNetwork.ipv6Addresses') }}
-          </h3>
+          </h5>
         </b-col>
-        <b-col class="text-right">
-          <b-button
+        <b-col class="text-right" md="auto">
+          <span
+            v-b-tooltip.hover
+            data-test-id="tableIpv6-container-addIpv6Tooltip"
+            :title="
+              ipv6BtnDisable
+                ? $t('pageNetwork.tooltip.disableDhcpToAddStatic') ||
+                  'Disable DHCP to add static IPv6 addresses'
+                : ''
+            "
+          >
+            <b-button
+              data-test-id="tableIpv6-button-initAddIpv6Address"
+              :disabled="
+                ipv6BtnDisable ||
+                interfaceId === 'hostusb0' ||
+                !ipv6SettingsStatus ||
+                form.ipv6TableItems.length >= 16 ||
+                isButtonDisable
+              "
+              variant="primary"
+              class="mr-2"
+              @click="initAddIpv6Address()"
+            >
+              <icon-add />
+              {{ $t('pageNetwork.table.addIpv6Address') }}
+            </b-button>
+          </span>
+          <b-form-checkbox
+            v-model="globalNetworkSettings[tabIndex].ipv6DhcpEnabled"
+            data-test-id="tableIpv6-checkbox-ipv6DhcpEnabled"
+            switch
+            class="d-inline-block"
             :disabled="
-              ipv6BtnDisable ||
               interfaceId === 'hostusb0' ||
               !ipv6SettingsStatus ||
-              form.ipv6TableItems.length >= 16 ||
               isButtonDisable
             "
-            variant="primary"
-            @click="initAddIpv6Address()"
+            @change="changeDhcpIpv6State"
           >
-            <icon-add />
-            {{ $t('pageNetwork.table.addIpv6Address') }}
-          </b-button>
-        </b-col>
-        <b-col class="text-right" md="3">
-          <dl>
-            <dd>
-              <b-form-checkbox
-                v-model="globalNetworkSettings[tabIndex].ipv6DhcpEnabled"
-                switch
-                :disabled="
-                  interfaceId === 'hostusb0' ||
-                  !ipv6SettingsStatus ||
-                  isButtonDisable
-                "
-                @change="changeDhcpIpv6State"
-              >
-                <span>
-                  {{ $t('pageNetwork.dhcp') }}
-                </span>
-              </b-form-checkbox>
-            </dd>
-          </dl>
+            <span data-test-id="tableIpv6-label-dhcp">
+              {{ $t('pageNetwork.dhcp') }}
+            </span>
+          </b-form-checkbox>
         </b-col>
       </b-row>
+
+      <!-- IPv6 Table -->
       <b-table
+        data-test-id="tableIpv6-table-ipv6"
         responsive="md"
         hover
         :fields="ipv6TableFields"
@@ -144,10 +194,12 @@
         show-empty
       >
         <template #empty>
-          <div class="text-center">
+          <div class="text-center" data-test-id="tableIpv6-text-emptyMessage">
             {{ $t('global.table.emptyMessage') }}
-            <info-tooltip
-              v-if="ipv6GatewayWithoutIp"
+            <b-icon-question-circle
+              v-if="showFieldHelp && ipv6GatewayWithoutIp"
+              v-b-tooltip.hover
+              data-test-id="tableIpv6-icon-ipv6GatewayWithoutIpHelp"
               :title="$t('pageNetwork.ipv6GatewayWithoutIp')"
             />
           </div>
@@ -156,6 +208,7 @@
           <table-row-action
             v-for="(action, actionIndex) in item.actions"
             :key="actionIndex"
+            :data-test-id="`tableIpv6-button-${action.value}Row-${index}`"
             :value="action.value"
             :title="action.title"
             :enabled="action.enabled && ipv6SettingsStatus"
@@ -169,7 +222,7 @@
         </template>
       </b-table>
     </div>
-  </page-section>
+  </div>
 </template>
 
 <script>
@@ -177,9 +230,7 @@ import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
 import IconEdit from '@carbon/icons-vue/es/edit/20';
 import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
-import InfoTooltip from '@/components/Global/InfoTooltip';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
-import PageSection from '@/components/Global/PageSection';
 import TableRowAction from '@/components/Global/TableRowAction';
 import { mapState } from 'vuex';
 import _ from 'lodash';
@@ -190,8 +241,6 @@ export default {
     IconAdd,
     IconEdit,
     IconTrashcan,
-    InfoTooltip,
-    PageSection,
     TableRowAction,
   },
   mixins: [BVToastMixin, LoadingBarMixin],
@@ -206,6 +255,10 @@ export default {
     },
     isButtonDisable: {
       required: true,
+      type: Boolean,
+      default: false,
+    },
+    showFieldHelp: {
       type: Boolean,
       default: false,
     },
@@ -553,20 +606,27 @@ export default {
                   IPv6IPv6Configuration,
                 )
                 .then(() => {
-                  // this.successToast(success);
+                  this.successToast(
+                    this.$t('pageNetwork.toast.ipv6StatusUpdated') ||
+                      'IPv6 status updated successfully.',
+                  );
                   this.endLoader();
-                  this.$store.dispatch('authentication/customizedResetLogout');
                   setTimeout(() => {
+                    this.$store.dispatch(
+                      'authentication/customizedResetLogout',
+                    );
                     window.location.reload();
                   }, 2000); // wait to load the session
                 })
                 .catch(({ message }) => this.errorToast(message));
             } else {
               this.enableIpv6Network = !this.enableIpv6Network;
+              this.$emit('revertIpv6Toggle');
             }
           });
       } else {
         this.enableIpv6Network = !this.enableIpv6Network;
+        this.$emit('revertIpv6Toggle');
         this.enableIpv6InterfaceChecking = true;
         setTimeout(() => {
           this.enableIpv6InterfaceChecking = false;

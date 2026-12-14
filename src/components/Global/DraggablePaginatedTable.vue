@@ -4,7 +4,14 @@
       <table class="table b-table table-hover">
         <thead role="rowgroup" class="thead-light">
           <tr>
-            <th v-for="field in fields" :key="field.key" :class="field.class">
+            <th
+              v-for="field in fields"
+              :key="field.key"
+              :class="field.class"
+              :data-test-id="
+                testId(`draggablePaginatedTable-header-${field.key}`)
+              "
+            >
               {{ field.label }}
             </th>
             <th class="text-center"></th>
@@ -23,8 +30,16 @@
             v-for="(item, index) in paginatedItems"
             :key="item.id || index"
             class="draggable-row"
+            :data-test-id="testId(`draggablePaginatedTable-row-${index}`)"
           >
-            <td v-for="field in fields" :key="field.key" :class="field.class">
+            <td
+              v-for="field in fields"
+              :key="field.key"
+              :class="field.class"
+              :data-test-id="
+                testId(`draggablePaginatedTable-cell-${field.key}-${index}`)
+              "
+            >
               {{ item[field.key] }}
             </td>
             <td class="text-center">
@@ -33,6 +48,9 @@
                   <button
                     v-for="(action, actionIndex) in item.actions"
                     :key="actionIndex"
+                    :data-test-id="
+                      testId(`draggablePaginatedTable-button-emit-${index}`)
+                    "
                     class="btn btn-link p-0"
                     :title="action.title"
                     :disabled="!action.enabled"
@@ -64,6 +82,9 @@
           <b-form-select
             id="pagination-items-per-page"
             v-model="localPerPage"
+            :data-test-id="
+              testId('draggablePaginatedTable-select-paginationItemsPerPage')
+            "
             :options="itemsPerPageOptions"
           />
         </b-form-group>
@@ -76,8 +97,58 @@
           :per-page="localPerPage === 0 ? totalRows : localPerPage"
           :total-rows="totalRows"
           aria-controls="table-session-logs"
+          :data-test-id="testId('draggablePaginatedTable-pagination')"
           :limit="limit"
-        />
+        >
+          <template #first-text>
+            <span
+              :data-test-id="
+                testId('draggablePaginatedTable-pagination-firstPage')
+              "
+              >&laquo;</span
+            >
+          </template>
+          <template #prev-text>
+            <span
+              :data-test-id="
+                testId('draggablePaginatedTable-pagination-prevPage')
+              "
+              >&lsaquo;</span
+            >
+          </template>
+          <template #page="{ page }">
+            <span
+              :data-test-id="
+                testId(`draggablePaginatedTable-pagination-page-${page}`)
+              "
+              >{{ page }}</span
+            >
+          </template>
+          <template #ellipsis-text>
+            <span
+              :data-test-id="
+                testId('draggablePaginatedTable-pagination-ellipsis')
+              "
+              >&hellip;</span
+            >
+          </template>
+          <template #next-text>
+            <span
+              :data-test-id="
+                testId('draggablePaginatedTable-pagination-nextPage')
+              "
+              >&rsaquo;</span
+            >
+          </template>
+          <template #last-text>
+            <span
+              :data-test-id="
+                testId('draggablePaginatedTable-pagination-lastPage')
+              "
+              >&raquo;</span
+            >
+          </template>
+        </b-pagination>
       </b-col>
     </b-row>
   </div>
@@ -86,10 +157,12 @@
 <script>
 import draggable from 'vuedraggable';
 import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 export default {
   name: 'DraggablePaginatedTable',
   components: { draggable, IconTrashcan },
+  mixins: [DataTestIdMixin],
   props: {
     fields: { type: Array, required: true },
     items: { type: Array, required: true },

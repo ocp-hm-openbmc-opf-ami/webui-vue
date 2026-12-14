@@ -1,84 +1,173 @@
 <template>
-  <b-modal id="modal-role-group" ref="modal" @ok="onOk" @hidden="resetForm">
+  <b-modal
+    id="modal-role-group"
+    ref="modal"
+    data-test-id="modalAddRoleGroup-modal-roleGroup"
+    hide-footer
+    size="md"
+    content-class="ldap-modal-card"
+    @ok="onOk"
+    @hidden="resetForm"
+  >
     <template #modal-title>
-      <template v-if="roleGroup">
-        {{ $t('pageLdap.modal.editRoleGroup') }}
-      </template>
-      <template v-else>
-        {{ $t('pageLdap.modal.addNewRoleGroup') }}
-      </template>
+      <span
+        class="d-flex align-items-center"
+        data-test-id="modalAddRoleGroup-title-modal"
+      >
+        <span
+          v-if="roleGroup"
+          data-test-id="modalAddRoleGroup-text-editRoleGroup"
+          >{{ $t('pageLdap.modal.editRoleGroup') }}</span
+        >
+        <span v-else data-test-id="modalAddRoleGroup-text-addNewRoleGroup">{{
+          $t('pageLdap.modal.addNewRoleGroup')
+        }}</span>
+
+        <b-icon-question-circle
+          v-b-tooltip.click
+          data-test-id="modalAddRoleGroup-icon-helpToggle"
+          :title="$t('pageLdap.addRoleGroupHelpToggle')"
+          class="help-toggle-icon ml-2"
+          style="cursor: pointer; vertical-align: middle"
+          @click.stop="showHelp = !showHelp"
+        />
+      </span>
     </template>
-    <b-container>
-      <b-row>
-        <b-col sm="8">
-          <b-form id="role-group" @submit.prevent="handleSubmit">
-            <!-- Edit role group -->
-            <template v-if="roleGroup !== null">
-              <dl class="mb-4">
-                <dt>{{ $t('pageLdap.modal.groupName') }}</dt>
-                <dd>{{ form.groupName }}</dd>
-              </dl>
-            </template>
-
-            <!-- Add new role group -->
-            <template v-else>
-              <b-form-group
-                :label="$t('pageLdap.modal.groupName')"
-                label-for="role-group-name"
+    <div class="ldap-modal-body">
+      <b-form
+        id="role-group"
+        data-test-id="modalAddRoleGroup-container-roleGroupForm"
+        @submit.prevent="handleSubmit"
+      >
+        <div class="mb-3">
+          <template v-if="roleGroup !== null">
+            <div class="ldap-modal-field">
+              <label
+                class="ldap-modal-label"
+                data-test-id="modalAddRoleGroup-label-groupName"
+                >{{ $t('pageLdap.modal.groupName') }}</label
               >
-                <b-form-input
-                  id="role-group-name"
-                  v-model="form.groupName"
-                  :state="getValidationState($v.form.groupName)"
-                  @input="$v.form.groupName.$touch()"
-                />
-                <b-form-invalid-feedback role="alert">
-                  {{ $t('global.form.fieldRequired') }}
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </template>
-
+              <div
+                class="ldap-modal-value"
+                data-test-id="modalAddRoleGroup-value-groupName"
+              >
+                {{ form.groupName }}
+              </div>
+            </div>
+          </template>
+          <template v-else>
             <b-form-group
-              :label="$t('pageLdap.modal.groupPrivilege')"
-              label-for="privilege"
+              label-for="role-group-name"
+              class="ldap-modal-form-group"
+              data-test-id="modalAddRoleGroup-group-groupName"
             >
-              <b-form-select
-                id="privilege"
-                v-model="form.groupPrivilege"
-                :options="accountRoles"
-                :state="getValidationState($v.form.groupPrivilege)"
-                @input="$v.form.groupPrivilege.$touch()"
+              <template #label>
+                <span
+                  class="d-flex align-items-center"
+                  data-test-id="modalAddRoleGroup-label-groupName"
+                >
+                  {{ $t('pageLdap.modal.groupName') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalAddRoleGroup-icon-groupNameHelp"
+                    :title="$t('pageLdap.groupNameHelp')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
+              <b-form-input
+                id="role-group-name"
+                v-model="form.groupName"
+                data-test-id="modalAddRoleGroup-input-roleGroupName"
+                :state="getValidationState($v.form.groupName)"
+                class="ldap-modal-input"
+                @input="$v.form.groupName.$touch()"
+              />
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalAddRoleGroup-text-groupNameInvalid"
               >
-                <template v-if="!roleGroup" #first>
-                  <b-form-select-option :value="null" disabled>
-                    {{ $t('global.form.selectAnOption') }}
-                  </b-form-select-option>
-                </template>
-              </b-form-select>
-              <b-form-invalid-feedback role="alert">
                 {{ $t('global.form.fieldRequired') }}
               </b-form-invalid-feedback>
             </b-form-group>
-          </b-form>
-        </b-col>
-      </b-row>
-    </b-container>
-    <template #modal-footer="{ cancel }">
-      <b-button variant="secondary" @click="cancel()">
-        <icon-cancel />
-        {{ $t('global.action.cancel') }}
-      </b-button>
-      <b-button form="role-group" type="submit" variant="primary" @click="onOk">
-        <template v-if="roleGroup">
-          <icon-save />
-          {{ $t('global.action.save') }}
-        </template>
-        <template v-else>
-          <icon-add />
-          {{ $t('global.action.add') }}
-        </template>
-      </b-button>
-    </template>
+          </template>
+        </div>
+        <div class="mb-3">
+          <b-form-group
+            label-for="privilege"
+            class="ldap-modal-form-group"
+            data-test-id="modalAddRoleGroup-group-groupPrivilege"
+          >
+            <template #label>
+              <span
+                class="d-flex align-items-center"
+                data-test-id="modalAddRoleGroup-label-groupPrivilege"
+              >
+                {{ $t('pageLdap.modal.groupPrivilege') }}
+                <b-icon-question-circle
+                  v-if="showHelp"
+                  v-b-tooltip.hover
+                  data-test-id="modalAddRoleGroup-icon-groupPrivilegeHelp"
+                  :title="$t('pageLdap.groupPrivilegeHelp')"
+                  class="ml-1"
+                />
+              </span>
+            </template>
+            <b-form-select
+              id="privilege"
+              v-model="form.groupPrivilege"
+              data-test-id="modalAddRoleGroup-select-privilege"
+              :options="accountRoles"
+              :state="getValidationState($v.form.groupPrivilege)"
+              class="ldap-modal-input"
+              @input="$v.form.groupPrivilege.$touch()"
+            >
+              <template v-if="!roleGroup" #first>
+                <b-form-select-option :value="null" disabled>
+                  {{ $t('global.form.selectAnOption') }}
+                </b-form-select-option>
+              </template>
+            </b-form-select>
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="modalAddRoleGroup-text-groupPrivilegeInvalid"
+            >
+              {{ $t('global.form.fieldRequired') }}
+            </b-form-invalid-feedback>
+          </b-form-group>
+        </div>
+        <div class="ldap-modal-footer">
+          <div class="d-flex justify-content-end gap-2">
+            <button
+              data-test-id="modalAddRoleGroup-button-closeModal"
+              type="button"
+              class="ldap-modal-btn ldap-modal-btn-cancel"
+              @click="closeModal"
+            >
+              <icon-cancel class="me-1" />
+              <span>{{ $t('global.action.cancel') }}</span>
+            </button>
+            <b-button
+              data-test-id="modalAddRoleGroup-button-submit"
+              variant="primary"
+              form="role-group"
+              type="submit"
+              class="ldap-modal-btn ldap-modal-btn-primary btn-add"
+            >
+              <template v-if="roleGroup">
+                <icon-save class="me-1" />
+                <span>{{ $t('global.action.save') }}</span>
+              </template>
+              <template v-else>
+                <icon-add class="me-1" />
+                <span>{{ $t('global.action.add') }}</span>
+              </template>
+            </b-button>
+          </div>
+        </div>
+      </b-form>
+    </div>
   </b-modal>
 </template>
 
@@ -111,6 +200,7 @@ export default {
         groupName: null,
         groupPrivilege: null,
       },
+      showHelp: false,
     };
   },
   computed: {
@@ -169,3 +259,5 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" src="./Ldap.scss"></style>

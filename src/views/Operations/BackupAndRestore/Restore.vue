@@ -1,62 +1,132 @@
-<template>
-  <b-container fluid="xl">
-    <div class="form-background p-5">
-      <b-form @submit.prevent="onSubmitUpload">
-        <b-row sm="3">
-          <b-col sm="4">
-            <b-form-group
-              :label="$t('pageBackupAndRestore.uploadRestoreFiles')"
-              label-for="image-file"
-            >
-              <b-form-text id="username-help-block">
-                {{ $t('pageBackupAndRestore.tarFileOnly') }}
-              </b-form-text>
-              <form-file
-                id="image-file"
+﻿<template>
+  <div class="restore-tab-content" :class="$style['restore-tab-content']">
+    <!-- Card Header like Backup Configuration -->
+    <div
+      class="dumps-card-header"
+      data-test-id="restore-header-restoreComponents"
+      :class="$style['dumps-card-header']"
+    >
+      <div
+        class="dumps-card-header-title d-flex align-items-center"
+        data-test-id="restore-title-restoreComponents"
+        :class="$style['dumps-card-header-title']"
+      >
+        <icon-upload data-test-id="restore-icon-restoreComponents" />
+        <span data-test-id="restore-text-restoreComponents">{{
+          $t('pageBackupAndRestore.restoreComponents')
+        }}</span>
+      </div>
+    </div>
+    <b-card
+      class="border-0 shadow-sm"
+      data-test-id="restore-card-restoreComponents"
+      :class="$style['unified-card']"
+    >
+      <!-- <b-card-header class="bg-white border-bottom">
+        <div class="d-flex align-items-center">
+          <b-icon-upload class="mr-2 text-primary" />
+          <span class="font-weight-bold">
+            {{ $t('pageBackupAndRestore.uploadRestoreFiles') }}
+          </span>
+        </div>
+      </b-card-header> -->
+      <b-card-body class="p-3">
+        <b-form>
+          <div v-if="modules.length">
+            <div :class="$style['restore-select-all']">
+              <b-form-checkbox
+                v-model="allSelected"
+                :disabled="isButtonDisable"
+                data-test-id="restore-checkbox-checkAll"
+              >
+                {{ $t('pageBackupAndRestore.checkAll') }}
+              </b-form-checkbox>
+            </div>
+            <div :class="$style['restore-options-grid']">
+              <div
+                v-for="option in modules"
+                :key="option.value"
+                :class="$style['restore-option-item']"
+              >
+                <b-form-checkbox
+                  v-model="selectedModules"
+                  :value="option.value"
+                  :disabled="isButtonDisable"
+                  :data-test-id="`restore-checkbox-${option.id}`"
+                >
+                  {{ option.label }}
+                </b-form-checkbox>
+              </div>
+            </div>
+            <b-form-text class="mb-3" data-test-id="restore-text-modulesHelp">
+              {{ $t('pageBackupAndRestore.restoreModulesHelp') }}
+            </b-form-text>
+          </div>
+          <b-form-text
+            class="file-help-text mb-2"
+            data-test-id="restore-text-tarFileOnly"
+          >
+            {{ $t('pageBackupAndRestore.tarFileOnly') }}
+          </b-form-text>
+          <div class="d-flex align-items-center" style="gap: 0.75rem">
+            <div class="custom-file" style="flex: 1; max-width: 420px">
+              <b-form-file
+                id="restore-file"
                 ref="formFile"
                 v-model="file"
+                data-test-id="restore-file-restoreFile"
                 accept=".tar"
                 :disabled="isButtonDisable"
                 :state="getValidationState($v.file)"
-                aria-describedby="image-file-help-block"
-                @input="onFileUpload($event)"
+                class="custom-file-input"
+                :placeholder="$t('pageBackupAndRestore.chooseFile')"
+                @change="onFileChange($event)"
+              ></b-form-file>
+              <label
+                for="restore-file"
+                class="custom-file-label"
+                data-test-id="restore-label-restoreFile"
               >
-                <template #invalid>
-                  <b-form-invalid-feedback role="alert">
-                    {{ $t('global.form.required') }}
-                  </b-form-invalid-feedback>
-                </template>
-              </form-file>
-            </b-form-group>
-          </b-col>
-          <b-col sm="3">
+                {{ file ? file.name : $t('pageBackupAndRestore.chooseFile') }}
+              </label>
+            </div>
             <b-button
-              class="upload-button"
-              type="submit"
+              data-test-id="restore-button-onUploadClick"
               variant="primary"
-              :disabled="isButtonDisable"
+              :disabled="!file || isButtonDisable"
+              @click="onUploadClick"
             >
-              <icon-upload />
+              <icon-upload class="mr-1" />
               {{ $t('global.action.upload') }}
             </b-button>
-          </b-col>
-        </b-row>
-      </b-form>
-    </div>
-  </b-container>
+          </div>
+          <b-form-invalid-feedback
+            v-if="getValidationState($v.file) === false"
+            :state="getValidationState($v.file)"
+            role="alert"
+            data-test-id="restore-text-fileRequiredFeedback"
+          >
+            {{ $t('global.form.required') }}
+          </b-form-invalid-feedback>
+        </b-form>
+      </b-card-body>
+    </b-card>
+  </div>
 </template>
 <script>
-import FormFile from '@/components/Global/FormFile';
 import { required } from 'vuelidate/lib/validators';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import IconUpload from '@carbon/icons-vue/es/upload/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
+
 export default {
   name: 'Restore',
-  components: { FormFile, IconUpload },
+  components: {
+    IconUpload,
+  },
   mixins: [BVToastMixin, LoadingBarMixin, VuelidateMixin],
   props: {
     tabIndex: {
@@ -67,12 +137,41 @@ export default {
   data() {
     return {
       file: null,
+      selectedModules: [],
     };
   },
   computed: {
     ...mapGetters('global', ['userPrivilege']),
+    ...mapState('backupAndRestore', ['backupConfigValues']),
     isButtonDisable() {
       return this.userPrivilege !== privilegesId.admin;
+    },
+    // Only the modules advertised by the BMC are shown, as on the Backup tab
+    modules() {
+      return [
+        { id: 'smtp', key: 'SMTP', value: 'SMTP' },
+        { id: 'virtualMedia', key: 'VirtualMedia', value: 'Virtual-media' },
+        { id: 'network', key: 'Network', value: 'Network' },
+        { id: 'ntp', key: 'NTP', value: 'NTP' },
+      ]
+        .filter(({ key }) => this.backupConfigValues[key] !== undefined)
+        .map((option) => ({
+          ...option,
+          label: this.$t(`pageBackupAndRestore.${option.id}`),
+        }));
+    },
+    allSelected: {
+      get() {
+        return (
+          this.modules.length > 0 &&
+          this.selectedModules.length === this.modules.length
+        );
+      },
+      set(checked) {
+        this.selectedModules = checked
+          ? this.modules.map(({ value }) => value)
+          : [];
+      },
     },
   },
   validations() {
@@ -83,13 +182,15 @@ export default {
     };
   },
   methods: {
-    onFileUpload(file) {
-      this.file = file;
-      this.$v.file.$touch();
+    onFileChange(event) {
+      const selected = event.target?.files?.[0] || event;
+      if (selected) {
+        this.file = selected;
+        this.$v.file.$touch();
+      }
     },
-    onSubmitUpload() {
-      this.$v.$touch();
-      if (this.$v.$invalid) return;
+    onUploadClick() {
+      if (!this.file) return;
       this.$bvModal
         .msgBoxConfirm(
           this.$tc('pageBackupAndRestore.toast.restoreConfirmation'),
@@ -102,8 +203,12 @@ export default {
         )
         .then((confirmed) => {
           if (confirmed) {
+            this.startLoader();
             this.$store
-              .dispatch('backupAndRestore/uploadRestoreFiles', this.file)
+              .dispatch('backupAndRestore/uploadRestoreFiles', {
+                file: this.file,
+                restoreFeatures: this.selectedModules,
+              })
               .then((message) => {
                 this.successToast(message);
                 this.clearFile();
@@ -113,27 +218,59 @@ export default {
                 this.clearFile();
               })
               .finally(() => {
-                this.reset();
                 this.endLoader();
               });
+          } else {
+            this.clearFile();
           }
         });
     },
-    reset() {
-      this.file = null;
-      this.$v.$reset();
-    },
     clearFile() {
-      const formFileComponent = this.$refs.formFile;
-      if (formFileComponent) {
-        formFileComponent.clearSelectedFile();
+      this.file = null;
+      this.$v.file.$reset();
+      // Clear the input element
+      const fileInput = this.$refs.formFile;
+      if (fileInput) {
+        fileInput.reset();
       }
     },
   },
 };
 </script>
-<style scoped>
-.upload-button {
-  margin-top: 54px;
+
+<style lang="scss" module>
+@import './BackupAndRestore.module.scss';
+
+// Same look as the module checkboxes on the Backup tab
+.restore-select-all {
+  background: #eaf6fb;
+  border: 1px solid #d6edfa;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  padding: 12px 20px;
+  color: #2c5e83;
+  font-weight: 500;
+}
+
+.restore-options-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.restore-option-item {
+  background: #fff;
+  border-radius: 6px;
+  padding: 12px 20px;
+  box-shadow: 2px 4px 8px 0 rgba(65, 111, 137, 0.5);
+  color: #495057;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .restore-options-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>

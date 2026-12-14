@@ -1,0 +1,364 @@
+﻿// VideoRemoteStorage component - Using License.vue color scheme
+
+$license-primary: #416f89;
+$license-secondary: #3b5d6b;
+$header-gradient: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+$card-header-gradient: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+
+.video-remote-container {
+  .video-remote-card {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    
+    .video-remote-card-header {
+      background: $card-header-gradient;
+      color: #ffffff;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid #dee2e6;
+      
+      .video-remote-card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        
+        svg {
+          margin-right: 0.5rem;
+          width: 1.25rem;
+          height: 1.25rem;
+        }
+      }
+    }
+    
+    .video-remote-card-body {
+      padding: 0.5rem;
+    }
+  }
+  
+  .remote-enable-section {
+    display: flex;
+    justify-content: flex-start;
+    background: #e7f3ff;
+    border: 1px solid #b8daff;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    margin-right: 1rem;
+    
+    .remote-enable-label {
+      font-weight: 600;
+      color: #495057;
+      display: flex;
+      align-items: center;
+      margin-right: 1.5rem;
+      
+      .help-icon {
+        color: #6c757d;
+        cursor: pointer;
+        transition: color 0.15s ease-in-out;
+        
+        &:hover {
+          color: #6f42c1;
+        }
+      }
+    }
+    
+    .form-check-switch {
+      .form-check-input {
+        width: 3rem;
+        height: 1.5rem;
+        
+        &:checked {
+          background-color: #6f42c1;
+          border-color: #6f42c1;
+        }
+      }
+      
+      .form-check-label {
+        font-weight: 500;
+        font-size: 1.1rem;
+        color: #495057;
+      }
+    }
+  }
+  
+  .remote-settings-grid {
+    .remote-setting-item {
+      margin-bottom: 0.5rem;
+      padding: 0.5rem;
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 0.375rem;
+      transition: all 0.15s ease-in-out;
+      
+      &:hover {
+        border-color: #6f42c1;
+        box-shadow: 0 0.125rem 0.25rem rgba(111, 66, 193, 0.075);
+      }
+      
+      &.disabled {
+        background: #f1f3f4;
+        border-color: #e9ecef;
+        opacity: 0.6;
+        
+        &:hover {
+          border-color: #e9ecef;
+          box-shadow: none;
+        }
+      }
+      
+      .remote-setting-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        
+        .help-icon {
+          color: #6c757d;
+          cursor: pointer;
+          transition: color 0.15s ease-in-out;
+          
+          &:hover {
+            color: #6f42c1;
+          }
+        }
+      }
+      
+      .form-control,
+      .form-select {
+        border-color: #ced4da;
+        border-radius: 0.375rem;
+        
+        &:focus {
+          border-color: #6f42c1;
+          box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
+        }
+        
+        &:disabled {
+          background-color: #e9ecef;
+          opacity: 1;
+        }
+      }
+      
+      .invalid-feedback {
+        display: none;
+        width: 100%;
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        color: #dc3545;
+      }
+    }
+  }
+  
+  .share-type-section {
+    display: flex;
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+
+    
+    .share-type-title {
+      font-weight: 600;
+      color: #856404;
+      margin: 0.5rem;
+      display: flex;
+      align-items: center;
+      
+      svg {
+        margin-right: 0.5rem;
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+    }
+    
+    .share-type-options {
+      .form-check {
+        margin: 0.5rem;
+        
+        .form-check-input {
+          &:checked {
+            background-color: #6f42c1;
+            border-color: #6f42c1;
+          }
+        }
+        
+        .form-check-label {
+          font-weight: 500;
+          color: #495057;
+        }
+      }
+    }
+  }
+  
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    padding: 0.25rem;
+    
+    .btn {
+      min-width: 120px;
+      font-weight: 500;
+      
+      &.btn-secondary {
+        background: #fff;
+        color: #416f89;
+        border: 1.5px solid #416f89;
+
+        &:hover:not(:disabled) {
+          background: #fff !important;
+          color: #416f89 !important;
+          border: 1.5px solid #416f89 !important;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(60, 60, 60, 0.12) !important;
+        }
+
+        &:focus {
+          background: #fff !important;
+          color: #416f89 !important;
+          border: 1.5px solid #416f89 !important;
+          box-shadow: 0 4px 12px rgba(60, 60, 60, 0.12) !important;
+        }
+
+        &:active {
+          background: #fff !important;
+          color: #416f89 !important;
+          border: 1.5px solid #416f89 !important;
+          box-shadow: 0 4px 12px rgba(60, 60, 60, 0.12) !important;
+        }
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 992px) {
+  .video-remote-container {
+    .remote-settings-grid {
+      .row {
+        .col-lg-6 {
+          margin-bottom: 1rem;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .video-remote-container {
+    .video-remote-card {
+      .video-remote-card-header {
+        padding: 1rem;
+        
+        .video-remote-card-title {
+          font-size: 1.1rem;
+        }
+      }
+      
+      .video-remote-card-body {
+        padding: 1.5rem;
+      }
+    }
+    
+    .remote-enable-section {
+      padding: 1rem;
+    }
+    
+    .remote-settings-grid {
+      .remote-setting-item {
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+    }
+    
+    .share-type-section {
+      padding: 1rem;
+    }
+    
+    .action-buttons {
+      flex-direction: column;
+      
+      .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .video-remote-container {
+    .video-remote-card {
+      .video-remote-card-header {
+        padding: 0.75rem;
+        
+        .video-remote-card-title {
+          font-size: 1rem;
+          flex-direction: column;
+          align-items: flex-start;
+          
+          svg {
+            margin-bottom: 0.25rem;
+          }
+        }
+      }
+      
+      .video-remote-card-body {
+        padding: 1rem;
+      }
+    }
+    
+    .remote-enable-section {
+      padding: 0.75rem;
+      
+      .remote-enable-label {
+        font-size: 0.9rem;
+        flex-direction: column;
+        align-items: flex-start;
+        
+        .help-icon {
+          margin-left: 0;
+          margin-top: 0.25rem;
+        }
+      }
+    }
+    
+    .remote-settings-grid {
+      .remote-setting-item {
+        padding: 0.75rem;
+        
+        .remote-setting-label {
+          font-size: 0.9rem;
+          flex-direction: column;
+          align-items: flex-start;
+          
+          .help-icon {
+            margin-left: 0;
+            margin-top: 0.25rem;
+          }
+        }
+      }
+    }
+    
+    .share-type-section {
+      padding: 0.75rem;
+      
+      .share-type-title {
+        font-size: 0.9rem;
+        flex-direction: column;
+        align-items: flex-start;
+        
+        svg {
+          margin-bottom: 0.25rem;
+        }
+      }
+    }
+  }
+}

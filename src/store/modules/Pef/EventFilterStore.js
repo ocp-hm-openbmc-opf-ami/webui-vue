@@ -308,7 +308,6 @@ const EventFilterStore = {
           EventData3ANDMask: data.EventData3ANDMask,
           EventData3Cmp1: data.EventData3Cmp1,
           EventData3Cmp2: data.EventData3Cmp2,
-          EventFilterTableEntry: data.EventFilterTableEntry,
           EventSeverity: data.EventSeverity,
           EventTrigger: data.EventTrigger,
           EvtFilterAction: data.EvtFilterAction,

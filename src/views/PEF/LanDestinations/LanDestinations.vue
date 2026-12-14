@@ -1,179 +1,272 @@
 <template>
   <b-container fluid="xl">
-    <page-title :description="$t('pageLanDestinations.pageDescription')" />
-
-    <!-- Header Section with Interface Selector -->
-    <div class="mb-4">
-      <b-row class="align-items-center">
-        <b-col cols="12" md="4" class="mt-3 mt-md-0">
-          <b-form-group
-            :label="$t('pageLanDestinations.ethernetInterface')"
-            label-for="interface-select"
-            class="mb-0"
-          >
-            <b-form-select
-              id="interface-select"
-              v-model="selectedInterface"
-              :options="interfaceOptions"
-              @change="handleInterfaceChange"
-            >
-            </b-form-select>
-          </b-form-group>
-        </b-col>
-      </b-row>
+    <!-- Page Header -->
+    <div
+      class="lan-destinations-header"
+      data-test-id="lanDestinations-header-page"
+    >
+      <h1 data-test-id="lanDestinations-title-page">
+        {{ $t('appPageTitle.lanDestinations') }}
+      </h1>
+      <p
+        class="header-description"
+        data-test-id="lanDestinations-text-pageDescription"
+      >
+        {{ $t('pageLanDestinations.pageDescription') }}
+      </p>
     </div>
 
-    <!-- Subscriptions Table -->
-    <div class="table-section">
-      <b-table
-        responsive
-        hover
-        :busy="loading"
-        :fields="fields"
-        :items="subscriptions"
-        :per-page="perPage"
-        :current-page="currentPage"
-        show-empty
-        :empty-text="$t('global.table.emptyMessage')"
+    <!-- Table Card -->
+    <div
+      class="lan-destinations-card"
+      data-test-id="lanDestinations-card-activeSlots"
+    >
+      <div
+        class="lan-destinations-card-header"
+        data-test-id="lanDestinations-header-activeSlots"
       >
-        <!-- Loading slot -->
-        <template #table-busy>
-          <div class="text-center my-2">
-            <b-spinner class="align-middle mr-2"></b-spinner>
-            <strong>{{ $t('global.status.loading') }}</strong>
-          </div>
-        </template>
-
-        <!-- Index column -->
-        <template #cell(index)="data">
-          <span>{{ data.item.slotNumber }}</span>
-        </template>
-
-        <!-- Id column -->
-        <template #cell(id)="data">
-          <span>{{ data.item.id }}</span>
-        </template>
-
-        <!-- Status column -->
-        <template #cell(status)="data">
-          <span :class="{ 'text-muted': !data.item.configured }">
-            {{
-              getStatus(data.item.protocol, data.item.destination)
-                ? 'Configured'
-                : 'Not Configured'
-            }}
-          </span>
-        </template>
-
-        <!-- Protocol column -->
-        <template #cell(protocol)="data">
-          <span>{{ data.item.protocol }}</span>
-        </template>
-
-        <!-- Destination URL column -->
-        <template #cell(destination)="data">
-          <div v-if="data.item.configured">
-            <div class="destination-url">{{ data.item.destination }}</div>
-          </div>
-          <span v-else class="text-muted">--</span>
-        </template>
-
-        <!-- Username column -->
-        <template #cell(username)="data">
-          <div v-if="data.item.configured">
-            <div class="username">{{ data.item.username }}</div>
-          </div>
-          <span v-else class="text-muted">--</span>
-        </template>
-
-        <!-- Actions column -->
-        <template #cell(actions)="data">
-          <table-row-action
-            v-if="data.item.configured"
-            :value="data.item"
-            :title="$t('pageLanDestinations.sendTestAlert')"
-            :enabled="
-              !isButtonDisabled &&
-              getStatus(data.item.protocol, data.item.destination)
-            "
-            @click-table-action="onSendTestAlert(data.item)"
+        <div class="header-title">
+          <icon-network data-test-id="lanDestinations-icon-activeSlots" />
+          <h3 data-test-id="lanDestinations-title-activeSlots">
+            {{ $t('pageLanDestinations.activeSlots') }}
+          </h3>
+        </div>
+        <div class="interface-selector">
+          <label
+            for="interface-select"
+            data-test-id="lanDestinations-label-ethernetInterface"
+            >{{ $t('pageLanDestinations.ethernetInterface') }}:</label
           >
-            <template #icon>
-              <icon-email />
-            </template>
-          </table-row-action>
-          <table-row-action
-            v-if="data.item.configured"
-            :value="data.item"
-            :title="$t('pageLanDestinations.editSubscription')"
-            :enabled="!isButtonDisabled"
-            @click-table-action="onEditSubscription(data.item)"
+          <b-form-select
+            id="interface-select"
+            v-model="selectedInterface"
+            data-test-id="lanDestinations-select-interfaceSelect"
+            :options="interfaceOptions"
+            size="sm"
+            @change="handleInterfaceChange"
+          />
+        </div>
+      </div>
+      <div class="table-container-wrapper">
+        <div class="table-scroll-container">
+          <b-table
+            data-test-id="lanDestinations-table-subscriptions"
+            responsive="md"
+            hover
+            show-empty
+            :busy="loading"
+            :fields="fields"
+            :items="subscriptions"
+            :per-page="perPage"
+            :current-page="currentPage"
+            :empty-text="$t('global.table.emptyMessage')"
           >
-            <template #icon>
-              <icon-edit />
+            <template #table-busy>
+              <div
+                class="text-center my-2"
+                data-test-id="lanDestinations-container-tableBusy"
+              >
+                <b-spinner
+                  class="align-middle mr-2"
+                  data-test-id="lanDestinations-icon-loadingSpinner"
+                ></b-spinner>
+                <strong data-test-id="lanDestinations-text-loading">
+                  {{ $t('global.status.loading') }}
+                </strong>
+              </div>
             </template>
-          </table-row-action>
-          <table-row-action
-            v-if="data.item.configured"
-            :value="data.item"
-            :title="$t('pageLanDestinations.deleteSubscription')"
-            :enabled="
-              !isButtonDisabled &&
-              getStatus(data.item.protocol, data.item.destination)
-            "
-            @click-table-action="onDeleteSubscription(data.item)"
-          >
-            <template #icon>
-              <icon-trashcan />
-            </template>
-          </table-row-action>
-          <table-row-action
-            v-if="!data.item.configured"
-            :value="data.item"
-            :title="$t('pageLanDestinations.addSubscription')"
-            :enabled="!isButtonDisabled"
-            @click-table-action="onAddSubscription(data.item)"
-          >
-            <template #icon>
-              <icon-add />
-            </template>
-          </table-row-action>
-        </template>
-      </b-table>
 
-      <!-- Pagination -->
-      <b-row>
+            <template #cell(index)="{ item, index }">
+              <span :data-test-id="`lanDestinations-value-slotNumber-${index}`">
+                {{ item.slotNumber }}
+              </span>
+            </template>
+
+            <template #cell(ID)="{ item, index }">
+              <span :data-test-id="`lanDestinations-value-id-${index}`">
+                {{ item.id }}
+              </span>
+            </template>
+
+            <template #cell(status)="{ item, index }">
+              <span
+                class="status-badge"
+                :class="
+                  getStatus(item.protocol, item.destination)
+                    ? 'badge-configured'
+                    : 'badge-not-configured'
+                "
+                :data-test-id="`lanDestinations-status-status-${index}`"
+              >
+                <span :data-test-id="`lanDestinations-icon-statusDot-${index}`"
+                  >●</span
+                >
+                {{
+                  getStatus(item.protocol, item.destination)
+                    ? $t('pageLanDestinations.active')
+                    : $t('pageLanDestinations.available')
+                }}
+              </span>
+            </template>
+
+            <template #cell(protocol)="{ item, index }">
+              <span :data-test-id="`lanDestinations-value-protocol-${index}`">
+                {{ item.protocol }}
+              </span>
+            </template>
+
+            <template #cell(destination)="{ item, index }">
+              <span
+                v-if="item.configured"
+                class="destination-url"
+                :data-test-id="`lanDestinations-value-destination-${index}`"
+                >{{ item.destination }}</span
+              >
+              <span
+                v-else
+                class="text-muted"
+                :data-test-id="`lanDestinations-value-destination-${index}`"
+                >--</span
+              >
+            </template>
+
+            <template #cell(username)="{ item, index }">
+              <span
+                v-if="item.configured"
+                :data-test-id="`lanDestinations-value-username-${index}`"
+                >{{ item.username }}</span
+              >
+              <span
+                v-else
+                class="text-muted"
+                :data-test-id="`lanDestinations-value-username-${index}`"
+                >--</span
+              >
+            </template>
+
+            <template #cell(actions)="{ item, index }">
+              <div
+                class="table-row-actions"
+                :data-test-id="`lanDestinations-container-rowActions-${index}`"
+              >
+                <button
+                  v-if="item.configured"
+                  :data-test-id="`lanDestinations-button-onSendTestAlert-${index}`"
+                  class="action-btn action-test"
+                  :disabled="
+                    isButtonDisabled ||
+                    !getStatus(item.protocol, item.destination)
+                  "
+                  :title="$t('pageLanDestinations.sendTestAlert')"
+                  @click="onSendTestAlert(item)"
+                >
+                  <icon-email />
+                </button>
+                <button
+                  v-if="item.configured"
+                  :data-test-id="`lanDestinations-button-onEditSubscription-${index}`"
+                  class="action-btn action-edit"
+                  :disabled="isButtonDisabled"
+                  :title="$t('pageLanDestinations.editSubscription')"
+                  @click="onEditSubscription(item)"
+                >
+                  <icon-edit />
+                </button>
+                <button
+                  v-if="item.configured"
+                  :data-test-id="`lanDestinations-button-onDeleteSubscription-${index}`"
+                  class="action-btn action-delete"
+                  :disabled="
+                    isButtonDisabled ||
+                    !getStatus(item.protocol, item.destination)
+                  "
+                  :title="$t('pageLanDestinations.deleteSubscription')"
+                  @click="onDeleteSubscription(item)"
+                >
+                  <icon-trashcan />
+                </button>
+                <button
+                  v-if="!item.configured"
+                  :data-test-id="`lanDestinations-button-onAddSubscription-${index}`"
+                  class="action-btn action-add"
+                  :disabled="isButtonDisabled"
+                  :title="$t('pageLanDestinations.addSubscription')"
+                  @click="onAddSubscription(item)"
+                >
+                  <icon-add />
+                </button>
+              </div>
+            </template>
+          </b-table>
+        </div>
+      </div>
+      <b-row v-if="!loading && subscriptions.length" class="px-3 pb-2">
         <b-col>
           <b-pagination
             v-model="currentPage"
+            data-test-id="lanDestinations-pagination"
             :total-rows="subscriptions.length"
             :per-page="perPage"
             aria-controls="subscriptions-table"
             first-number
             last-number
-          ></b-pagination>
+          >
+            <template #first-text>
+              <span data-test-id="lanDestinations-pagination-firstPage"
+                >&laquo;</span
+              >
+            </template>
+            <template #prev-text>
+              <span data-test-id="lanDestinations-pagination-prevPage"
+                >&lsaquo;</span
+              >
+            </template>
+            <template #page="{ page }">
+              <span :data-test-id="`lanDestinations-pagination-page-${page}`">{{
+                page
+              }}</span>
+            </template>
+            <template #ellipsis-text>
+              <span data-test-id="lanDestinations-pagination-ellipsis"
+                >&hellip;</span
+              >
+            </template>
+            <template #next-text>
+              <span data-test-id="lanDestinations-pagination-nextPage"
+                >&rsaquo;</span
+              >
+            </template>
+            <template #last-text>
+              <span data-test-id="lanDestinations-pagination-lastPage"
+                >&raquo;</span
+              >
+            </template>
+          </b-pagination>
         </b-col>
       </b-row>
     </div>
 
-    <!-- Edit/Add Subscription Modal -->
+    <!-- Add/Edit Subscription Modal -->
     <b-modal
       id="subscription-modal"
+      data-test-id="lanDestinations-modal-subscription"
       :title="modalTitle"
       size="lg"
       @hidden="resetModal"
       @ok="handleModalOk"
     >
-      <b-form>
-        <!-- General Configuration Section -->
-        <div class="mb-4">
+      <b-form data-test-id="lanDestinations-container-subscriptionForm">
+        <b-row>
           <b-form-group
+            class="col-12 col-md-6"
+            data-test-id="lanDestinations-label-protocol"
             :label="$t('pageLanDestinations.protocol')"
             label-for="protocol"
           >
             <b-form-select
               id="protocol"
               v-model="form.protocol"
+              data-test-id="lanDestinations-select-protocol"
               :options="protocolOptions"
               required
             ></b-form-select>
@@ -181,21 +274,25 @@
 
           <b-form-group
             v-if="!isSmtpProtocol"
+            class="col-12 col-md-6"
+            data-test-id="lanDestinations-label-destinationUrl"
             :label="$t('pageLanDestinations.destinationUrl')"
             label-for="destination"
           >
             <b-form-input
               id="destination"
               v-model="form.destination"
+              data-test-id="lanDestinations-input-destination"
               required
             ></b-form-input>
           </b-form-group>
 
           <b-form-group
             v-if="isSnmpV1OrV2Protocol"
+            class="col-12 col-md-6"
+            data-test-id="lanDestinations-label-communityString"
             :label="$t('pageLanDestinations.communityString')"
             label-for="communityString"
-            class="field-width"
           >
             <b-form-select
               id="communityString"
@@ -213,25 +310,36 @@
 
           <b-form-group
             v-if="isSmtpProtocol || isSnmpV3Protocol"
+            class="col-12 col-md-6"
+            data-test-id="lanDestinations-label-username"
             :label="$t('pageLanDestinations.username')"
             label-for="username"
           >
             <b-form-select
               id="username"
               v-model="form.username"
+              data-test-id="lanDestinations-select-username"
               :options="usernameOptions"
               required
             ></b-form-select>
           </b-form-group>
-        </div>
+        </b-row>
       </b-form>
 
       <template #modal-footer="{ ok, cancel }">
-        <b-button variant="secondary" @click="cancel()">
+        <b-button
+          data-test-id="lanDestinations-button-cancel"
+          variant="secondary"
+          @click="cancel()"
+        >
           {{ $t('global.action.cancel') }}
         </b-button>
-        <b-button variant="primary" @click="ok()">
-          <icon-save class="mr-1" />
+        <b-button
+          data-test-id="lanDestinations-button-ok"
+          variant="primary"
+          @click="ok()"
+        >
+          <icon-save class="mr-1" data-test-id="lanDestinations-icon-save" />
           {{ $t('global.action.save') }}
         </b-button>
       </template>
@@ -240,8 +348,6 @@
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
-import TableRowAction from '@/components/Global/TableRowAction';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin';
@@ -251,18 +357,18 @@ import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
 import IconAdd from '@carbon/icons-vue/es/add/20';
 import IconSave from '@carbon/icons-vue/es/save/20';
 import IconEmail from '@carbon/icons-vue/es/email/20';
+import IconNetwork from '@carbon/icons-vue/es/network--3/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
 
 export default {
   name: 'LanDestinations',
   components: {
-    PageTitle,
-    TableRowAction,
     IconEdit,
     IconTrashcan,
     IconAdd,
     IconSave,
     IconEmail,
+    IconNetwork,
   },
   mixins: [BVToastMixin, LoadingBarMixin, VuelidateMixin],
   data() {
@@ -712,52 +818,4 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped>
-.info-box {
-  padding: 1rem;
-  background: var(--background-color);
-  border-radius: 4px;
-  border: 1px solid var(--border-color);
-
-  .info-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-    margin-bottom: 0.25rem;
-    letter-spacing: 0.5px;
-  }
-
-  .info-value {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 0.25rem;
-  }
-
-  .info-sublabel {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-  }
-}
-
-.table-section {
-  background: var(--background-color);
-  border-radius: 4px;
-  border: 1px solid var(--border-color);
-}
-
-.destination-url {
-  font-family: monospace;
-  font-size: 0.9rem;
-  color: var(--text-link);
-}
-
-h6 {
-  display: flex;
-  align-items: center;
-  color: var(--text-primary);
-  font-weight: 600;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--border-color);
-}
-</style>
+<style lang="scss" src="./LanDestinations.scss"></style>

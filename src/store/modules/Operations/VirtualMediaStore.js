@@ -82,8 +82,11 @@ const VirtualMediaStore = {
     slot0File: null,
     slot1File: null,
     emmcMemoryData: null,
+    sdMemoryData: null,
+    sdLocalMediaList: null,
     localMediaList: [],
     localMediaUploadInProgress: false,
+    localMediaRedirection: { image: '', medium: '' },
   },
   getters: {
     proxyDevices: (state) => state.proxyDevices,
@@ -103,6 +106,7 @@ const VirtualMediaStore = {
     slot0File: (state) => state.slot0File,
     slot1File: (state) => state.slot1File,
     localMediaUploadInProgress: (state) => state.localMediaUploadInProgress,
+    localMediaRedirection: (state) => state.localMediaRedirection,
   },
   mutations: {
     setProxyDevicesData: (state, deviceData) =>
@@ -131,9 +135,13 @@ const VirtualMediaStore = {
     setSlot0File: (state, file) => (state.slot0File = file),
     setSlot1File: (state, file) => (state.slot1File = file),
     setEmmcMemoryData: (state, data) => (state.emmcMemoryData = data),
+    setSDMemoryData: (state, data) => (state.sdMemoryData = data),
     setLocalMediaList: (state, data) => (state.localMediaList = data),
+    setSDLocalMediaList: (state, data) => (state.sdLocalMediaList = data),
     setLocalMediaUploadInProgress: (state, inProgress) =>
       (state.localMediaUploadInProgress = inProgress),
+    setLocalMediaRedirection: (state, redirection) =>
+      (state.localMediaRedirection = redirection),
   },
   actions: {
     async getData({ commit, state }) {
@@ -284,7 +292,7 @@ const VirtualMediaStore = {
         .catch((error) => {
           console.log('Mount image:', error);
           if (
-            error.response.status == 400 &&
+            error.response.status == 409 &&
             error.response.data.error.code.includes('ResourceAlreadyExists')
           ) {
             throw new Error(
@@ -357,19 +365,25 @@ const VirtualMediaStore = {
           throw new Error(i18n.t('pageVirtualMedia.toast.apiCallFailed'));
         }
         let localMediaPath = response.data?.Oem?.Ami?.LocalMedia;
-        let memoryData = localMediaPath?.Memory;
-        let redirectionImage = localMediaPath?.RedirectionImage;
+        let memoryData = localMediaPath?.EmmcMemory;
+        const redirectionImage = localMediaPath?.RedirectionImage || '';
+        const redirectionMedium = localMediaPath?.RedirectionMedium || '';
 
         if (!memoryData) {
-          memoryData = response.data?.LocalMedia?.Memory;
+          memoryData = response.data?.LocalMedia?.EmmcMemory;
         }
         if (!memoryData) {
           throw new Error(i18n.t('pageVirtualMedia.toast.memoryDataNotFound'));
         }
         commit('setEmmcMemoryData', memoryData);
+        commit('setLocalMediaRedirection', {
+          image: redirectionImage,
+          medium: redirectionMedium,
+        });
         return {
           Memory: memoryData,
-          RedirectionImage: redirectionImage || '',
+          RedirectionImage: redirectionImage,
+          RedirectionMedium: redirectionMedium,
         };
       } catch (error) {
         console.error('Error fetching memory data:', error);
@@ -377,9 +391,30 @@ const VirtualMediaStore = {
       }
     },
 
+    async getAvailableLocalMedia() {
+      const localMediaPath = '/redfish/v1/Systems/system/Oem/Ami/LocalMedia';
+      try {
+        const response = await api.get(localMediaPath);
+        const members = response.data.Members.map((member) =>
+          member['@odata.id'].replace(/\/+$/, ''),
+        );
+        return [
+          { type: 'emmc', path: `${localMediaPath}/Emmc` },
+          { type: 'sd', path: `${localMediaPath}/SD` },
+        ]
+          .filter((medium) => members.includes(medium.path))
+          .map((medium) => medium.type);
+      } catch (error) {
+        if (error.response?.status === 404) {
+          return [];
+        }
+        throw error;
+      }
+    },
+
     async getLocalMediaList({ commit }) {
       return await api
-        .get('/redfish/v1/Systems/system/Oem/Ami/LocalMedia')
+        .get('/redfish/v1/Systems/system/Oem/Ami/LocalMedia/Emmc/')
         .then((response) => {
           commit('setLocalMediaList', response.data);
           return response.data;
@@ -397,6 +432,7 @@ const VirtualMediaStore = {
               Accept: 'application/json',
               'Content-Type': 'application/octet-stream',
               'X-File-Name': file.name,
+              LocalMediaType: 'Emmc',
             },
             transformRequest: [(data) => data],
           },
@@ -421,9 +457,12 @@ const VirtualMediaStore = {
             WriteProtected: writeProtected,
           },
         )
-        .then(async () => {
-          await dispatch('getData');
-          await dispatch('getLocalMediaList');
+        .then(() => {
+          // Refresh in background so the caller can notify the user immediately.
+          Promise.all([
+            dispatch('getData'),
+            dispatch('getLocalMediaList'),
+          ]).catch((error) => console.log('Refresh after redirect:', error));
         })
         .catch((error) => {
           console.log('Start local media redirect:', error);
@@ -438,9 +477,12 @@ const VirtualMediaStore = {
         .post(
           '/redfish/v1/Systems/system/Actions/Oem/AmiVirtualMedia.LocalMediaStopRedirect',
         )
-        .then(async () => {
-          await dispatch('getData');
-          await dispatch('getLocalMediaList');
+        .then(() => {
+          // Refresh in background so the caller can notify the user immediately.
+          Promise.all([
+            dispatch('getData'),
+            dispatch('getLocalMediaList'),
+          ]).catch((error) => console.log('Refresh after stop:', error));
         })
         .catch((error) => {
           console.log('Stop local media redirect:', error);
@@ -459,12 +501,138 @@ const VirtualMediaStore = {
 
     async getImageDetails(_, imageName) {
       return await api
-        .get(`/redfish/v1/Systems/system/Oem/Ami/LocalMedia/${imageName}`)
+        .get(`/redfish/v1/Systems/system/Oem/Ami/LocalMedia/Emmc/${imageName}`)
         .then((response) => response.data)
         .catch((error) => {
           console.log('Get image details:', error);
           throw new Error(
             i18n.t('pageVirtualMedia.eMMC.errorLoadingImageDetails'),
+          );
+        });
+    },
+
+    async getSDMemoryData({ commit }) {
+      try {
+        const response = await api.get('/redfish/v1/Systems/system');
+        if (!response.data) {
+          throw new Error(i18n.t('pageVirtualMedia.toast.apiCallFailed'));
+        }
+        let localMediaPath = response.data?.Oem?.Ami?.LocalMedia;
+        let memoryData = localMediaPath?.SDMemory;
+        const redirectionImage = localMediaPath?.RedirectionImage || '';
+        const redirectionMedium = localMediaPath?.RedirectionMedium || '';
+
+        if (!memoryData) {
+          memoryData = response.data?.LocalMedia?.SDMemory;
+        }
+        if (!memoryData) {
+          throw new Error(i18n.t('pageVirtualMedia.toast.memoryDataNotFound'));
+        }
+        commit('setSDMemoryData', memoryData);
+        commit('setLocalMediaRedirection', {
+          image: redirectionImage,
+          medium: redirectionMedium,
+        });
+        return {
+          Memory: memoryData,
+          RedirectionImage: redirectionImage,
+          RedirectionMedium: redirectionMedium,
+        };
+      } catch (error) {
+        console.error('Error fetching memory data:', error);
+        throw error;
+      }
+    },
+
+    async getSDLocalMediaList({ commit }) {
+      return await api
+        .get('/redfish/v1/Systems/system/Oem/Ami/LocalMedia/SD/')
+        .then((response) => {
+          commit('setSDLocalMediaList', response.data);
+          return response.data;
+        });
+    },
+
+    async uploadSDMedia({ commit }, { file }) {
+      commit('setLocalMediaUploadInProgress', true);
+      try {
+        return await api.post(
+          '/redfish/v1/Systems/system/Actions/Oem/AmiVirtualMedia.LocalMediaUpload',
+          file,
+          {
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/octet-stream',
+              'X-File-Name': file.name,
+              LocalMediaType: 'SD',
+            },
+            transformRequest: [(data) => data],
+          },
+        );
+      } catch (error) {
+        console.log('Upload SD media:', error);
+        throw error;
+      } finally {
+        commit('setLocalMediaUploadInProgress', false);
+      }
+    },
+
+    async startSDLocalMediaRedirect(
+      { dispatch },
+      { localMedia, writeProtected },
+    ) {
+      return await api
+        .post(
+          '/redfish/v1/Systems/system/Actions/Oem/AmiVirtualMedia.LocalMediaRedirect',
+          {
+            LocalMedia: localMedia,
+            WriteProtected: writeProtected,
+          },
+        )
+        .then(async () => {
+          await dispatch('getData');
+          await dispatch('getSDLocalMediaList');
+        })
+        .catch((error) => {
+          console.log('Start SD local media redirect:', error);
+          throw new Error(
+            i18n.t('pageVirtualMedia.SD.errorStartingRedirection'),
+          );
+        });
+    },
+
+    async stopSDLocalMediaRedirect({ dispatch }) {
+      return await api
+        .post(
+          '/redfish/v1/Systems/system/Actions/Oem/AmiVirtualMedia.LocalMediaStopRedirect',
+        )
+        .then(async () => {
+          await dispatch('getData');
+          await dispatch('getSDLocalMediaList');
+        })
+        .catch((error) => {
+          console.log('Stop SD local media redirect:', error);
+          throw new Error(
+            i18n.t('pageVirtualMedia.SD.errorStoppingRedirection'),
+          );
+        });
+    },
+
+    async deleteSDMedia(_, odataId) {
+      return await api.delete(odataId).catch((error) => {
+        console.log('Delete SD media:', error);
+        throw new Error(i18n.t('pageVirtualMedia.SD.errorDeletingImage'));
+      });
+    },
+
+    async getSDImageDetails(_, imageName) {
+      return await api
+        .get(`/redfish/v1/Systems/system/Oem/Ami/LocalMedia/SD/${imageName}`)
+        .then((response) => response.data)
+        .catch((error) => {
+          console.log('Get SD image details:', error);
+          throw new Error(
+            i18n.t('pageVirtualMedia.SD.errorLoadingImageDetails'),
           );
         });
     },

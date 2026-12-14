@@ -1,14 +1,19 @@
 <template>
-  <div class="page-title">
-    <h1>{{ title }}</h1>
-    <p v-if="description">{{ description }}</p>
+  <div class="page-title" :data-test-id="testId('pageTitle-container-header')">
+    <h1 :data-test-id="testId('pageTitle-text-title')">{{ title }}</h1>
+    <p v-if="description" :data-test-id="testId('pageTitle-text-description')">
+      {{ description }}
+    </p>
   </div>
 </template>
 
 <script>
 import i18n from '@/i18n';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
+
 export default {
   name: 'PageTitle',
+  mixins: [DataTestIdMixin],
   props: {
     description: {
       type: String,
@@ -48,9 +53,9 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.page-title {
-  margin-bottom: $spacer * 2;
-}
+// .page-title {
+//   margin-bottom: $spacer * 2;
+// }
 p {
   max-width: 72ch;
 }

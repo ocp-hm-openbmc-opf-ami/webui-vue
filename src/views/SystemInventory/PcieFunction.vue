@@ -1,20 +1,57 @@
 <template>
-  <div>
-    <b-table
-      responsive="md"
-      hover
-      sticky-header
-      show-empty
-      :fields="pcieFunctionFields"
-      :items="pcieFunctionInfo"
-      :empty-text="$t('global.table.emptyMessage')"
-      head-variant="light"
-    ></b-table>
+  <div class="pcie-container" data-test-id="pcieFunction-container">
+    <!-- PCIe Function Table Card -->
+    <div
+      class="pcie-table card"
+      data-test-id="pcieFunction-card-pcieFunctionInfo"
+    >
+      <div
+        class="table-header"
+        data-test-id="pcieFunction-header-pcieFunctionInfo"
+      >
+        <div>
+          <span
+            class="table-title"
+            data-test-id="pcieFunction-title-pcieFunctionInfo"
+          >
+            <icon-info />
+            {{ $t('pageSystemInventory.pcieFunction.pcieFunctionInfo') }}
+          </span>
+        </div>
+      </div>
+      <div class="table-scroll-wrapper">
+        <b-table
+          data-test-id="pcieFunction-table-pcieFunctionInfo"
+          hover
+          show-empty
+          :busy="$store.getters['global/isLoadingCompleted']"
+          :fields="pcieFunctionFields"
+          :items="pcieFunctionInfo"
+          :empty-text="$t('global.table.emptyMessage')"
+          class="pcie-info-table"
+        >
+          <template #table-busy>
+            <div
+              class="text-center text-secondary my-2"
+              data-test-id="pcieFunction-text-tableBusy"
+            >
+              <b-spinner class="align-middle"></b-spinner>
+              <strong>{{ $t('global.status.loading') }}</strong>
+            </div>
+          </template>
+        </b-table>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
+import IconInfo from '@carbon/icons-vue/es/information/20';
+
 export default {
+  components: {
+    IconInfo,
+  },
   data() {
     return {
       pcieFunctionFields: [
@@ -68,3 +105,5 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" src="./SystemInventory.scss"></style>

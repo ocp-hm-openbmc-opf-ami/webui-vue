@@ -1,0 +1,720 @@
+// SMTP Settings Page Styles - Matching RADIUS Design Pattern
+
+.smtp-settings-container {
+  padding: 0;
+  background: #f7f8fa;
+  border-radius: 12px;
+}
+
+// Header Styles - Matching RADIUS exactly
+.smtp-header {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 1rem 1.5rem;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  h1 {
+    font-size: 1.2rem !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    color: #fff !important;
+    line-height: 1.2 !important;
+  }
+
+  .smtp-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+
+    .help-toggle-icon {
+      font-size: 1.1rem;
+      cursor: pointer;
+      opacity: 0.9;
+      margin-left: 0.5rem;
+      
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+
+  .smtp-subtitle {
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+    opacity: 0.95 !important;
+    color: #eaf2fa !important;
+    margin-left: 0 !important;
+    line-height: 1.4 !important;
+    margin-bottom: 0;
+  }
+}
+
+// Alert Styles
+.smtp-alert {
+  margin-bottom: 1.2rem;
+  
+  .alert {
+    border-radius: 10px;
+    font-size: 1rem;
+    padding: 0.8rem 1.2rem;
+  }
+}
+
+.smtp-settings-container {
+  .custom-select,
+  .custom-control-label,
+  .form-control {
+    color: #fff !important;
+    font-size: 0.9375rem !important;
+  }
+}
+
+// Card Styles - Matching RADIUS exactly
+.smtp-card {
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  margin-bottom: 1.5rem;
+
+  .smtp-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #4d6c82;
+    color: #ffffff;
+    padding: 0.5rem 0.75rem;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    min-height: 48px;
+
+    .smtp-card-title {
+      display: flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+
+      svg {
+        width: 1.125rem;
+        height: 1.125rem;
+        margin-right: 0.5rem;
+        fill: currentColor;
+      }
+    }
+
+    .smtp-switch {
+      margin-bottom: 0;
+
+      .custom-control-label {
+        color: #ffffff;
+        font-size: 0.9rem;
+        font-weight: 600;
+
+        &::before {
+          background-color: rgba(255, 255, 255, 0.2);
+          border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        &::after {
+          background-color: #ffffff;
+        }
+      }
+
+      .custom-control-input:checked ~ .custom-control-label::before {
+        background-color: #2d5c88;
+        border-color: #2d5c88;
+      }
+    }
+  }
+}
+
+// Section Styles - Matching RADIUS
+.smtp-section {
+  margin: 1rem;
+  padding-bottom: 0.5rem;
+  border-radius: 12px;
+  border-color: 1px solid #e2e2e2 !important;
+  box-shadow: 0 0 0 0.2rem rgba(226, 226, 226, 0.25);
+}
+
+// Row & Column Layout - Matching RADIUS exactly
+.smtp-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 0px 18px !important;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.smtp-col {
+  min-width: 0;
+  position: relative;
+
+  label,
+  .col-form-label,
+  ::v-deep label,
+  ::v-deep .col-form-label {
+    font-weight: 600 !important;
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+    color: #4d6c82 !important;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  input,
+  select,
+  .form-control,
+  ::v-deep input,
+  ::v-deep select,
+  ::v-deep .form-control,
+  ::v-deep .b-form-input {
+    width: 100%;
+    height: 40px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #222b45 !important;
+    background-color: #fff !important;
+    border: 1px solid #e5e9f2 !important;
+    border-radius: 8px !important;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+    &:focus {
+      border-color: #e5e9f2 !important;
+      outline: 0;
+      box-shadow: none !important;
+    }
+
+    &:disabled {
+      background-color: #e9ecef !important;
+      opacity: 1;
+      cursor: not-allowed;
+    }
+  }
+
+
+
+  // File Upload Styles - Matching RADIUS
+  ::v-deep .custom-file {
+    height: 40px;
+
+    .custom-file-input {
+      height: 40px;
+      cursor: pointer;
+
+      &:focus ~ .custom-file-label {
+        border-color: #2d5c88;
+        box-shadow: 0 0 0 0.2rem rgba(45, 92, 136, 0.25);
+      }
+
+      &:disabled ~ .custom-file-label {
+        background-color: #e9ecef;
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+    }
+
+    .custom-file-label {
+      height: 40px;
+      padding: 0.5rem 0.75rem;
+      line-height: 1.5;
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      color: #2d5c88;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+  }
+
+  ::v-deep .custom-file-label::after {
+    content: "Browse";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    display: block;
+    height: 100%;
+    padding: 0.375rem 0.75rem;
+    line-height: 1.5;
+    background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%);
+    color: #ffffff;
+    border-left: 1px solid #dee2e6;
+  }
+
+  ::v-deep .custom-file-input:disabled ~ .custom-file-label::after {
+    background-image: linear-gradient(90deg, #d99b51 0%, #cb2026 100%);
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .text-muted {
+    color: #6c757d !important;
+    font-size: 0.813rem;
+    margin-top: 0.25rem;
+  }
+
+  // Form Validation Styles
+  .b-form-invalid-feedback {
+    font-size: 0.92rem;
+    margin-top: 0.08rem;
+    color: #fc4a1a;
+  }
+
+  // Cancel Button for recipient emails
+  .cancel-btn {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    border: none;
+    background: transparent;
+    color: #dc3545;
+    cursor: pointer;
+
+    &:hover {
+      color: #bd2130;
+      background-color: rgba(220, 53, 69, 0.1);
+    }
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}
+
+// Form Group Positioning
+::v-deep .b-form-group {
+  position: relative;
+  margin-bottom: 0;
+
+  label,
+  .col-form-label {
+    font-weight: 500 !important;
+    color: #222b45 !important;
+  }
+}
+
+// Additional form control styles
+::v-deep .form-control {
+  color: #222b45 !important;
+  background-color: #fff !important;
+  border: 1px solid #e5e9f2 !important;
+  border-radius: 8px !important;
+
+  &:focus {
+    border-color: #e5e9f2 !important;
+    box-shadow: none !important;
+  }
+}
+
+// Checkbox/Switch Styles within sections - Matching RADIUS
+.smtp-section {
+  .custom-control {
+
+    .custom-control-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #2d5c88;
+      padding-left: 0.5rem;
+    }
+  }
+}
+
+// Button Styles for Add Recipient
+.btn-link {
+  color: #2d5c88;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  padding: 0.5rem 0;
+  display: inline-flex;
+  align-items: center;
+
+  &:hover {
+    color: #1a3a54;
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.25rem;
+  }
+}
+
+// Footer Styles - Matching RADIUS exactly
+.smtp-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 1.5rem;
+  background-color: #f8f9fa;
+  border-top: 1px solid #e2e2e2;
+  margin-top: 1rem;
+
+  .smtp-test-btn {
+    background-color: #d99b51;
+
+    &:hover:not(:disabled) {
+      background-color: #cb2026;
+    }
+  }
+}
+
+// Responsive Styles - Matching RADIUS breakpoints
+@media (max-width: 1200px) {
+  .smtp-header {
+    padding: 1.2rem;
+
+    h1 {
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      color: #fff !important;
+      line-height: 1.2 !important;
+    }
+
+    .smtp-title {
+      font-size: 1.2rem;
+    }
+
+    .smtp-subtitle {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+    }
+  }
+
+  .smtp-card {
+    padding: 0;
+  }
+
+  .smtp-row {
+    gap: 1rem;
+  }
+
+  .smtp-footer {
+    .smtp-save-btn,
+    .smtp-test-btn {
+      min-width: 100px;
+      padding: 0.5rem 0.75rem;
+    }
+  }
+}
+
+@media (max-width: 991px) {
+  .smtp-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .smtp-section {
+    margin: 0.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .smtp-header {
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 12px;
+
+    h1 {
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      color: #fff !important;
+      line-height: 1.2 !important;
+    }
+
+    .smtp-title {
+      font-size: 1.2rem;
+    }
+
+    .smtp-subtitle {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+    }
+  }
+
+  .smtp-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .smtp-col {
+    min-width: 100%;
+  }
+
+  .smtp-footer {
+    flex-direction: column;
+    gap: 0.75rem;
+
+    .smtp-save-btn,
+    .smtp-test-btn {
+      width: 100%;
+    }
+  }
+}
+
+.smtp-modal .modal-footer .btn.btn-primary {
+  background: linear-gradient(90deg, #d99b51 0%, #cb2026 100%) !important;
+  border: none;
+  color: #fff;
+}
+@media (max-width: 576px) {
+  .smtp-header {
+    h1 {
+      font-size: 1.2rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+      color: #fff !important;
+      line-height: 1.2 !important;
+    }
+
+    .smtp-title {
+      font-size: 1.2rem;
+      flex-direction: column;
+      align-items: flex-start;
+
+      .help-toggle-icon {
+        margin-left: 0;
+        margin-top: 0.25rem;
+      }
+    }
+
+    .smtp-subtitle {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      opacity: 0.95 !important;
+      color: #eaf2fa !important;
+      margin-left: 0 !important;
+      line-height: 1.4 !important;
+    }
+  }
+
+  .smtp-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem;
+
+    .smtp-card-title {
+      font-size: 0.95rem;
+    }
+
+    .smtp-switch {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+    }
+  }
+
+  .smtp-section {
+    margin: 0.5rem;
+  }
+
+  .smtp-col {
+    label {
+      font-size: 0.85rem;
+    }
+
+    input,
+    select {
+      font-size: 0.85rem;
+      height: 38px;
+    }
+  }
+}
+
+// Modal Send Alert Styles
+
+
+
+.smtp-modal {
+  .modal-header {
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    color: #fff;
+    border-bottom: none;
+    padding: 1.25rem 1.5rem;
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+
+      svg {
+        fill: #fff;
+      }
+
+      .help-toggle-icon {
+        font-size: 1rem;
+        cursor: pointer;
+        opacity: 0.9;
+        transition: opacity 0.2s ease;
+
+        &:hover {
+          opacity: 1;
+        }
+      }
+    }
+
+    .close {
+      color: #fff;
+      opacity: 0.8;
+      text-shadow: none;
+      font-size: 1.2rem;
+
+      &:hover {
+        opacity: 1;
+        color: #fff;
+      }
+    }
+  }
+
+  .modal-body {
+    padding: 1.5rem;
+    background: #f7f8fa;
+
+    .smtp-col {
+      width: 100%;
+      padding: 0 0.75rem;
+    }
+
+    .col-form-label {
+      font-weight: 500;
+      color: #222b45;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+      width: 100%;
+    }
+
+    .form-control,
+    textarea.form-control {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #e5e9f2;
+      background: #fff;
+      color: #222b45;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.9rem;
+
+      &:focus {
+        border-color: #466d89;
+        box-shadow: 0 0 0 0.2rem rgba(70, 109, 137, 0.15);
+        background: #fff;
+      }
+
+      &.is-invalid {
+        border-color: #dc3545;
+      }
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .b-icon.b-icon-question-circle {
+      color: #8898aa;
+      cursor: help;
+      font-size: 0.875rem;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: #466d89;
+      }
+    }
+  }
+
+  .modal-footer {
+    padding: 1rem 1.5rem;
+    background: #fff;
+    border-top: 1px solid #e5e9f2;
+
+    .btn {
+      padding: 0.5rem 1.25rem;
+      font-weight: 500;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      &.btn-secondary {
+        background: #f7f8fa;
+        border: 1px solid #d4d9e2;
+        color: #222b45;
+
+        &:hover {
+          background: #e5e9f2;
+          border-color: #c5ccd6;
+        }
+      }
+
+      &.btn-primary {
+        background: linear-gradient(135deg, #466d89 0%, #3b5d6b 100%);
+        border: none;
+        color: #fff;
+
+        svg {
+          fill: #fff;
+        }
+
+        &:hover {
+          background: linear-gradient(135deg, #3b5d6b 0%, #2f4a56 100%);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 8px rgba(70, 109, 137, 0.3);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
+    }
+  }
+}

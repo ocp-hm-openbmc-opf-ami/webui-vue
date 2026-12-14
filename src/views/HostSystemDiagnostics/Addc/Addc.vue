@@ -1,323 +1,525 @@
 <template>
   <b-container fluid="xl">
-    <page-title :description="$t('pageAddc.pageDescription')" />
-    <div class="form-background p-3">
-      <b-row>
-        <b-col md="9">
-          <alert :show="!hasAddcConfiguration" variant="warning" class="mb-3">
-            {{ $t('pageAddc.alert.serviceUnavailable1') }} <br />
-            {{ $t('pageAddc.alert.serviceUnavailable2') }}
-          </alert>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col sm="6">
-          <b-form-group
-            :label="$t('pageAddc.errorRecoveryMode.errorRecoveryModeTitle')"
-            label-for="errorRecoveryModeTitle"
-          >
-            <b-form-radio-group
-              v-model="form.recoveryMode"
-              stacked
-              :disabled="!hasAddcConfiguration"
+    <!-- Page Header -->
+    <div class="addc-header" data-test-id="addc-header-page">
+      <div class="addc-header-left">
+        <h1 data-test-id="addc-title-page">
+          {{ $t('appPageTitle.addc') }}
+          <b-icon-question-circle
+            v-b-tooltip.hover
+            :title="$t('pageAddc.helpToggle') || 'Toggle field help tooltips'"
+            class="help-toggle-icon ml-2"
+            font-scale="0.85"
+            data-test-id="addc-icon-helpToggle"
+            @click="showHelp = !showHelp"
+          />
+        </h1>
+        <p data-test-id="addc-text-pageDescription">
+          {{ $t('pageAddc.pageDescription') }}
+        </p>
+      </div>
+      <div class="addc-header-stats">
+        <div
+          class="stat-card-mini"
+          :class="items.length > 0 ? 'warning' : ''"
+          data-test-id="addc-statCard-crashDumpEntries"
+        >
+          <div class="stat-content">
+            <div
+              class="stat-value"
+              data-test-id="addc-value-crashDumpEntriesCount"
             >
-              <b-form-row>
-                <b-form-radio
-                  value="None"
-                  data-test-id="ncsi-autoFailOverMode"
-                  class="mr-2"
-                >
-                  {{ $t('pageAddc.errorRecoveryMode.none') }}
-                </b-form-radio>
-                <b-form-radio
-                  value="WarmReset"
-                  data-test-id="ncsi-manualSwitchMode"
-                  class="mr-2"
-                >
-                  {{ $t('pageAddc.errorRecoveryMode.warmReset') }}
-                </b-form-radio>
-                <b-form-radio
-                  value="ColdReset"
-                  data-test-id="ncsi-autoFailOverMode"
-                  class="mr-2"
-                >
-                  {{ $t('pageAddc.errorRecoveryMode.coldReset') }}
-                </b-form-radio>
-              </b-form-row>
-            </b-form-radio-group>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col sm="8" md="6" xl="12">
-          <b-form-group>
-            <b-form-row>
-              <b-form-checkbox
-                v-model="form.harvestUCode"
-                :disabled="!hasAddcConfiguration"
-              >
-                {{ $t('pageAddc.harvestUcode') }}
-              </b-form-checkbox>
-              <b-form-checkbox
-                v-model="form.harvestPPIN"
-                class="ml-3"
-                :disabled="!hasAddcConfiguration"
-              >
-                {{ $t('pageAddc.harvestPpin') }}
-              </b-form-checkbox>
-            </b-form-row>
-          </b-form-group>
-        </b-col>
-      </b-row>
-      <b-row class="mt-3">
-        <b-col sm="6" md="3">
-          <b-form-checkbox
-            v-model="form.mcaPollingEn"
-            :disabled="!hasAddcConfiguration"
-          >
-            {{ $t('pageAddc.mcaPolling') }}
-          </b-form-checkbox>
-        </b-col>
+              {{ items.length }}
+            </div>
+            <div
+              class="stat-label"
+              data-test-id="addc-label-crashDumpEntriesCount"
+            >
+              {{ $t('pageAddc.crashDumpEntries') || 'Crash Dumps' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuration Card -->
+    <div class="addc-card" data-test-id="addc-card-configuration">
+      <div class="addc-card-header" data-test-id="addc-header-configuration">
+        <icon-settings />
+        {{ $t('pageAddc.configurationTitle') || 'ADDC Configuration' }}
+      </div>
+      <div class="addc-card-body">
         <b-row>
-          <b-col sm="6" md="3">
-            <label for="periodInput">{{ $t('pageAddc.period') }}</label>
-          </b-col>
-          <b-col>
-            <b-form-input
-              id="periodInput"
-              v-model="form.mcaPollingPeriod"
-              type="text"
-              class="form-control"
-              style="width: 120px"
-              :disabled="!hasAddcConfiguration || !form.mcaPollingEn"
-              :state="getValidationState($v.form.mcaPollingPeriod)"
-              data-test-id="input-mcaPollingPeriod"
-              @input="$v.form.mcaPollingPeriod.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.mcaPollingPeriod.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template
-                v-if="
-                  $v.form.mcaPollingPeriod.required &&
-                  !$v.form.mcaPollingPeriod.pattern
-                "
-              >
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
+          <b-col md="9">
+            <alert
+              :show="!hasAddcConfiguration"
+              variant="warning"
+              class="mb-3"
+              data-test-id="addc-alert-serviceUnavailable"
+            >
+              {{ $t('pageAddc.alert.serviceUnavailable1') }} <br />
+              {{ $t('pageAddc.alert.serviceUnavailable2') }}
+            </alert>
           </b-col>
         </b-row>
-      </b-row>
-      <b-row class="mt-3">
-        <b-col sm="6" md="3">
-          <b-form-checkbox
-            v-model="form.dramCeccPollingEn"
-            :disabled="!hasAddcConfiguration"
-          >
-            {{ $t('pageAddc.dramCeccPolling') }}
-          </b-form-checkbox>
-        </b-col>
-        <b-row class="align-items-center">
-          <b-col sm="6" md="3">
-            <label for="periodInput">{{ $t('pageAddc.period') }}</label>
-          </b-col>
-          <b-col>
-            <b-form-input
-              id="periodInput"
-              v-model="form.dramCeccPollingPeriod"
-              type="text"
-              class="form-control"
-              style="width: 120px"
-              :disabled="!hasAddcConfiguration || !form.dramCeccPollingEn"
-              :state="getValidationState($v.form.dramCeccPollingPeriod)"
-              data-test-id="input-dramCeccPollingPeriod"
-              @input="$v.form.dramCeccPollingPeriod.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.dramCeccPollingPeriod.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template
-                v-if="
-                  $v.form.dramCeccPollingPeriod.required &&
-                  !$v.form.dramCeccPollingPeriod.pattern
-                "
+        <!-- Row 1: Error Recovery (col-6) | Harvest (col-4) | Retry (col-2) -->
+        <b-row class="polling-grid-row addc-top-row">
+          <!-- Error Recovery Mode — col-6 -->
+          <b-col cols="12" md="6" class="polling-grid-col">
+            <div
+              class="polling-card"
+              data-test-id="addc-card-errorRecoveryMode"
+            >
+              <div
+                class="polling-card-header"
+                data-test-id="addc-header-errorRecoveryMode"
               >
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-col>
-        </b-row>
-      </b-row>
-      <b-row class="mt-3">
-        <b-col sm="6" md="3">
-          <b-form-checkbox
-            v-model="form.pcieAerPollingEn"
-            :disabled="!hasAddcConfiguration"
-          >
-            {{ $t('pageAddc.PCIeAerPolling') }}
-          </b-form-checkbox>
-        </b-col>
-        <b-row>
-          <b-col sm="6" md="3">
-            <label for="periodInput">{{ $t('pageAddc.period') }}</label>
-          </b-col>
-          <b-col>
-            <b-form-input
-              id="periodInput"
-              v-model="form.pcieAerPollingPeriod"
-              type="text"
-              class="form-control"
-              style="width: 120px"
-              :disabled="!hasAddcConfiguration || !form.pcieAerPollingEn"
-              :state="getValidationState($v.form.pcieAerPollingPeriod)"
-              data-test-id="input-pcieAerPollingPeriod"
-              @input="$v.form.pcieAerPollingPeriod.$touch()"
-            />
-            <b-form-invalid-feedback role="alert">
-              <template v-if="!$v.form.pcieAerPollingPeriod.required">
-                {{ $t('global.form.fieldRequired') }}
-              </template>
-              <template
-                v-if="
-                  $v.form.pcieAerPollingPeriod.required &&
-                  !$v.form.pcieAerPollingPeriod.pattern
-                "
-              >
-                {{ $t('global.form.invalidFormat') }}
-              </template>
-            </b-form-invalid-feedback>
-          </b-col>
-        </b-row>
-      </b-row>
-      <b-row class="mt-3 p-3">
-        <b-row>
-          <b-col sm="6" md="3">
-            <label for="periodInput">{{ $t('pageAddc.retry') }}</label>
+                {{ $t('pageAddc.errorRecoveryMode.errorRecoveryModeTitle') }}
+                <b-icon-question-circle
+                  v-if="showHelp"
+                  v-b-tooltip.hover
+                  :title="$t('pageAddc.help.errorRecoveryMode')"
+                  class="field-help-icon ml-1"
+                  data-test-id="addc-icon-helpErrorRecoveryMode"
+                />
+              </div>
+              <div class="polling-card-body">
+                <b-form-radio-group
+                  v-model="form.recoveryMode"
+                  stacked
+                  :disabled="!hasAddcConfiguration"
+                  data-test-id="addc-radioGroup-recoveryMode"
+                >
+                  <b-form-radio
+                    value="None"
+                    class="mr-3"
+                    data-test-id="ncsi-autoFailOverMode"
+                  >
+                    {{ $t('pageAddc.errorRecoveryMode.none') }}
+                  </b-form-radio>
+                  <b-form-radio
+                    value="WarmReset"
+                    class="mr-3"
+                    data-test-id="ncsi-manualSwitchMode"
+                  >
+                    {{ $t('pageAddc.errorRecoveryMode.warmReset') }}
+                  </b-form-radio>
+                  <b-form-radio
+                    value="ColdReset"
+                    data-test-id="ncsi-autoFailOverMode-coldReset"
+                  >
+                    {{ $t('pageAddc.errorRecoveryMode.coldReset') }}
+                  </b-form-radio>
+                </b-form-radio-group>
+              </div>
+            </div>
           </b-col>
 
-          <b-col>
-            <b-form-group>
-              <b-form-input
-                id="retry"
-                v-model="form.retry"
-                :disabled="!hasAddcConfiguration"
-                :state="getValidationState($v.form.retry)"
-                data-test-id="input-retry"
-                class="form-control"
-                style="width: 120px"
-                @input="$v.form.retry.$touch()"
-              />
-              <b-form-invalid-feedback role="alert">
-                <template v-if="!$v.form.retry.required">
-                  {{ $t('global.form.fieldRequired') }}
-                </template>
-                <template
-                  v-if="$v.form.retry.required && !$v.form.retry.pattern"
-                >
-                  {{ $t('global.form.invalidFormat') }}
-                </template>
-              </b-form-invalid-feedback>
-            </b-form-group>
+          <!-- Harvest Options — col-4 -->
+          <b-col cols="12" md="4" class="polling-grid-col">
+            <div class="polling-card" data-test-id="addc-card-harvestOptions">
+              <div
+                class="polling-card-header"
+                data-test-id="addc-header-harvestOptions"
+              >
+                {{ $t('pageAddc.harvestOptions') || 'Harvest Options' }}
+                <b-icon-question-circle
+                  v-if="showHelp"
+                  v-b-tooltip.hover
+                  :title="$t('pageAddc.help.harvest')"
+                  class="field-help-icon ml-1"
+                  data-test-id="addc-icon-helpHarvest"
+                />
+              </div>
+              <div class="polling-card-body">
+                <div class="harvest-row">
+                  <b-form-checkbox
+                    v-model="form.harvestUCode"
+                    :disabled="!hasAddcConfiguration"
+                    data-test-id="addc-checkbox-harvestUCode"
+                  >
+                    {{ $t('pageAddc.harvestUcode') }}
+                  </b-form-checkbox>
+                  <b-form-checkbox
+                    v-model="form.harvestPPIN"
+                    :disabled="!hasAddcConfiguration"
+                    data-test-id="addc-checkbox-harvestPPIN"
+                  >
+                    {{ $t('pageAddc.harvestPpin') }}
+                  </b-form-checkbox>
+                </div>
+              </div>
+            </div>
           </b-col>
-          <b-col sm="6" md="3">
-            <b-button
-              type="submit"
-              variant="primary"
-              :disabled="isButtonDisable"
-              @click="onOk"
-            >
-              <icon-save />
-              {{ $t('global.action.save') }}
-            </b-button>
+
+          <!-- Retry — col-2 -->
+          <b-col cols="12" md="2" class="polling-grid-col">
+            <div class="polling-card" data-test-id="addc-card-retry">
+              <div class="polling-card-header" data-test-id="addc-label-retry">
+                {{ $t('pageAddc.retry') }}
+                <b-icon-question-circle
+                  v-if="showHelp"
+                  v-b-tooltip.hover
+                  :title="$t('pageAddc.help.retry')"
+                  class="field-help-icon ml-1"
+                  data-test-id="addc-icon-helpRetry"
+                />
+              </div>
+              <div class="polling-card-body">
+                <b-form-input
+                  id="retry"
+                  v-model="form.retry"
+                  type="text"
+                  size="sm"
+                  :state="getValidationState($v.form.retry)"
+                  data-test-id="input-retry"
+                />
+                <b-form-invalid-feedback
+                  role="alert"
+                  data-test-id="addc-text-retryInvalidFeedback"
+                >
+                  <template v-if="!$v.form.retry.required">
+                    {{ $t('global.form.fieldRequired') }}
+                  </template>
+                  <template
+                    v-else-if="$v.form.retry.required && !$v.form.retry.pattern"
+                  >
+                    {{ $t('global.form.invalidFormat') }}
+                  </template>
+                </b-form-invalid-feedback>
+              </div>
+            </div>
           </b-col>
         </b-row>
-      </b-row>
-      <b-row class="align-items-end">
-        <b-col xl="4">
+
+        <!-- Polling Configuration — 4|4|4 grid -->
+        <div
+          class="addc-polling-section"
+          data-test-id="addc-section-pollingConfiguration"
+        >
+          <div
+            class="addc-card-header"
+            data-test-id="addc-header-pollingConfiguration"
+          >
+            <icon-settings />
+            {{ $t('pageAddc.pollingConfiguration') || 'Polling Configuration' }}
+            <b-icon-question-circle
+              v-if="showHelp"
+              v-b-tooltip.hover
+              :title="$t('pageAddc.help.polling')"
+              class="field-help-icon ml-2"
+              data-test-id="addc-icon-helpPolling"
+            />
+          </div>
+
+          <b-row class="polling-grid-row">
+            <!-- MCA Polling — col-4 -->
+            <b-col cols="12" md="4" class="polling-grid-col">
+              <div class="polling-card" data-test-id="addc-card-mcaPolling">
+                <div class="polling-card-header">
+                  <b-form-checkbox
+                    v-model="form.mcaPollingEn"
+                    :disabled="!hasAddcConfiguration"
+                    data-test-id="addc-checkbox-mcaPollingEn"
+                    switch
+                  >
+                    {{ $t('pageAddc.mcaPolling') }}
+                  </b-form-checkbox>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageAddc.help.mcaPolling')"
+                    class="field-help-icon ml-1"
+                    data-test-id="addc-icon-helpMcaPolling"
+                  />
+                </div>
+                <div class="polling-card-body">
+                  <div class="polling-period-inline">
+                    <label
+                      class="period-label"
+                      for="mcaPollingPeriod"
+                      data-test-id="addc-label-mcaPollingPeriod"
+                    >
+                      {{ $t('pageAddc.period') }}
+                    </label>
+                    <b-form-input
+                      id="mcaPollingPeriod"
+                      v-model="form.mcaPollingPeriod"
+                      type="text"
+                      size="sm"
+                      :disabled="!hasAddcConfiguration || !form.mcaPollingEn"
+                      :state="getValidationState($v.form.mcaPollingPeriod)"
+                      data-test-id="input-mcaPollingPeriod"
+                    />
+                  </div>
+                  <b-form-invalid-feedback
+                    :state="getValidationState($v.form.mcaPollingPeriod)"
+                    role="alert"
+                    data-test-id="addc-text-mcaPollingPeriodInvalidFeedback"
+                  >
+                    <template v-if="!$v.form.mcaPollingPeriod.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template
+                      v-else-if="
+                        $v.form.mcaPollingPeriod.required &&
+                        !$v.form.mcaPollingPeriod.pattern
+                      "
+                    >
+                      {{ $t('global.form.invalidFormat') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </div>
+              </div>
+            </b-col>
+
+            <!-- DRAM CECC Polling — col-4 -->
+            <b-col cols="12" md="4" class="polling-grid-col">
+              <div
+                class="polling-card"
+                data-test-id="addc-card-dramCeccPolling"
+              >
+                <div class="polling-card-header">
+                  <b-form-checkbox
+                    v-model="form.dramCeccPollingEn"
+                    :disabled="!hasAddcConfiguration"
+                    data-test-id="addc-checkbox-dramCeccPollingEn"
+                    switch
+                  >
+                    {{ $t('pageAddc.dramCeccPolling') }}
+                  </b-form-checkbox>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageAddc.help.dramCeccPolling')"
+                    class="field-help-icon ml-1"
+                    data-test-id="addc-icon-helpDramCeccPolling"
+                  />
+                </div>
+                <div class="polling-card-body">
+                  <div class="polling-period-inline">
+                    <label
+                      class="period-label"
+                      for="dramCeccPollingPeriod"
+                      data-test-id="addc-label-dramCeccPollingPeriod"
+                    >
+                      {{ $t('pageAddc.period') }}
+                    </label>
+                    <b-form-input
+                      id="dramCeccPollingPeriod"
+                      v-model="form.dramCeccPollingPeriod"
+                      type="text"
+                      size="sm"
+                      :disabled="
+                        !hasAddcConfiguration || !form.dramCeccPollingEn
+                      "
+                      :state="getValidationState($v.form.dramCeccPollingPeriod)"
+                      data-test-id="input-dramCeccPollingPeriod"
+                    />
+                  </div>
+                  <b-form-invalid-feedback
+                    :state="getValidationState($v.form.dramCeccPollingPeriod)"
+                    role="alert"
+                    data-test-id="addc-text-dramCeccPollingPeriodInvalidFeedback"
+                  >
+                    <template v-if="!$v.form.dramCeccPollingPeriod.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template
+                      v-else-if="
+                        $v.form.dramCeccPollingPeriod.required &&
+                        !$v.form.dramCeccPollingPeriod.pattern
+                      "
+                    >
+                      {{ $t('global.form.invalidFormat') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </div>
+              </div>
+            </b-col>
+
+            <!-- PCIe AER Polling — col-4 -->
+            <b-col cols="12" md="4" class="polling-grid-col">
+              <div class="polling-card" data-test-id="addc-card-pcieAerPolling">
+                <div class="polling-card-header">
+                  <b-form-checkbox
+                    v-model="form.pcieAerPollingEn"
+                    :disabled="!hasAddcConfiguration"
+                    data-test-id="addc-checkbox-pcieAerPollingEn"
+                    switch
+                  >
+                    {{ $t('pageAddc.PCIeAerPolling') }}
+                  </b-form-checkbox>
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    :title="$t('pageAddc.help.pcieAerPolling')"
+                    class="field-help-icon ml-1"
+                    data-test-id="addc-icon-helpPcieAerPolling"
+                  />
+                </div>
+                <div class="polling-card-body">
+                  <div class="polling-period-inline">
+                    <label
+                      class="period-label"
+                      for="pcieAerPollingPeriod"
+                      data-test-id="addc-label-pcieAerPollingPeriod"
+                    >
+                      {{ $t('pageAddc.period') }}
+                    </label>
+                    <b-form-input
+                      id="pcieAerPollingPeriod"
+                      v-model="form.pcieAerPollingPeriod"
+                      type="text"
+                      size="sm"
+                      :disabled="
+                        !hasAddcConfiguration || !form.pcieAerPollingEn
+                      "
+                      :state="getValidationState($v.form.pcieAerPollingPeriod)"
+                      data-test-id="input-pcieAerPollingPeriod"
+                    />
+                  </div>
+                  <b-form-invalid-feedback
+                    :state="getValidationState($v.form.pcieAerPollingPeriod)"
+                    role="alert"
+                    data-test-id="addc-text-pcieAerPollingPeriodInvalidFeedback"
+                  >
+                    <template v-if="!$v.form.pcieAerPollingPeriod.required">
+                      {{ $t('global.form.fieldRequired') }}
+                    </template>
+                    <template
+                      v-else-if="
+                        $v.form.pcieAerPollingPeriod.required &&
+                        !$v.form.pcieAerPollingPeriod.pattern
+                      "
+                    >
+                      {{ $t('global.form.invalidFormat') }}
+                    </template>
+                  </b-form-invalid-feedback>
+                </div>
+              </div>
+            </b-col>
+          </b-row>
+        </div>
+        <div class="addc-save-row">
+          <b-button
+            data-test-id="addc-button-onOk"
+            variant="primary"
+            class="save-btn"
+            :disabled="isButtonDisable"
+            @click="onOk"
+          >
+            <icon-save />
+            {{ $t('global.action.save') }}
+          </b-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crash Dump Entries Table -->
+    <div class="addc-table-card" data-test-id="addc-card-crashDumpEntries">
+      <div
+        class="addc-table-header"
+        data-test-id="addc-header-crashDumpEntries"
+      >
+        <div
+          class="table-header-left"
+          data-test-id="addc-title-crashDumpEntries"
+        >
+          <icon-download />
+          {{ $t('pageAddc.crashDumpEntries') || 'Crash Dump Entries' }}
+        </div>
+        <div class="table-header-right">
           <search
             :placeholder="$t('pageSessions.table.searchSessions')"
             data-test-id="sessions-input-searchSessions"
             @change-search="onChangeSearchInput"
             @clear-search="onClearSearchInput"
           />
-        </b-col>
-        <b-col xl="2">
-          <table-cell-count
-            :filtered-items-count="filteredRows"
-            :total-number-of-cells="items.length"
-          ></table-cell-count>
-        </b-col>
-      </b-row>
-      <b-row>
-        <b-col xl="12">
-          <b-table
-            id="table-AutonomousCrashDump"
-            responsive="md"
-            no-select-on-click
-            hover
-            :fields="fields"
-            :items="items"
-            show-empty
-            :empty-text="$t('global.table.emptyMessage')"
-            :filter="searchFilter"
-            :per-page="perPage"
-            :current-page="currentPage"
-            @filtered="onFiltered"
-          >
-            <template #cell(actions)="{ item }">
-              <icon-download
-                :href="item.AdditionalDataURI"
-                target="_blank"
-                :title="$t('pageAddc.downloadTitle')"
-                @click="logEntriesDownload(item)"
-              ></icon-download>
-            </template>
-          </b-table>
-        </b-col>
-      </b-row>
-      <!-- Table pagination -->
-      <b-row>
-        <b-col sm="6">
-          <b-form-group
-            class="table-pagination-select"
-            :label="$t('global.table.itemsPerPage')"
-            label-for="pagination-items-per-page"
-          >
-            <b-form-select
-              id="pagination-items-per-page"
-              v-model="perPage"
-              :options="itemsPerPageOptions"
+        </div>
+      </div>
+      <div class="addc-table-body">
+        <b-table
+          id="table-AutonomousCrashDump"
+          responsive="md"
+          no-select-on-click
+          hover
+          :fields="fields"
+          :items="items"
+          show-empty
+          :empty-text="$t('global.table.emptyMessage')"
+          :filter="searchFilter"
+          :per-page="perPage"
+          :current-page="currentPage"
+          data-test-id="addc-table-crashDumpEntries"
+          @filtered="onFiltered"
+        >
+          <template #cell(actions)="{ item, index }">
+            <icon-download
+              :href="item.AdditionalDataURI"
+              target="_blank"
+              :title="$t('pageAddc.downloadTitle')"
+              :data-test-id="`addc-icon-downloadRow-${index}`"
+              @click="logEntriesDownload(item)"
             />
-          </b-form-group>
-        </b-col>
-        <b-col sm="6">
-          <b-pagination
-            v-model="currentPage"
-            first-number
-            last-number
-            :per-page="perPage"
-            :total-rows="getTotalRowCount(filteredRows)"
-            aria-controls="table-session-logs"
-            :limit="limit"
+          </template>
+        </b-table>
+      </div>
+      <div
+        v-if="items.length > 0"
+        class="addc-table-footer"
+        data-test-id="addc-container-tableFooter"
+      >
+        <b-form-group
+          class="mb-0"
+          :label="$t('global.table.itemsPerPage')"
+          label-for="pagination-items-per-page"
+          data-test-id="addc-group-itemsPerPage"
+        >
+          <b-form-select
+            id="pagination-items-per-page"
+            v-model="perPage"
+            data-test-id="addc-select-paginationItemsPerPage"
+            :options="itemsPerPageOptions"
           />
-        </b-col>
-      </b-row>
-      <!-- <b-row>
-        <b-col xl="12">
-          <b-button type="submit" variant="primary" @click="onClearLog">
-            {{ $t('pageAddc.clearlog') }}
-          </b-button>
-        </b-col>
-      </b-row> -->
+        </b-form-group>
+        <b-pagination
+          v-model="currentPage"
+          first-number
+          last-number
+          :per-page="getPaginationPerPage(filteredRows)"
+          :total-rows="getTotalRowCount(filteredRows)"
+          aria-controls="table-AutonomousCrashDump"
+          :limit="limit"
+          data-test-id="addc-pagination"
+        >
+          <template #first-text>
+            <span data-test-id="addc-pagination-firstPage">&laquo;</span>
+          </template>
+          <template #prev-text>
+            <span data-test-id="addc-pagination-prevPage">&lsaquo;</span>
+          </template>
+          <template #page="{ page }">
+            <span :data-test-id="`addc-pagination-page-${page}`">{{
+              page
+            }}</span>
+          </template>
+          <template #ellipsis-text>
+            <span data-test-id="addc-pagination-ellipsis">&hellip;</span>
+          </template>
+          <template #next-text>
+            <span data-test-id="addc-pagination-nextPage">&rsaquo;</span>
+          </template>
+          <template #last-text>
+            <span data-test-id="addc-pagination-lastPage">&raquo;</span>
+          </template>
+        </b-pagination>
+      </div>
     </div>
   </b-container>
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import { mapState } from 'vuex';
@@ -334,8 +536,8 @@ import BVPaginationMixin, {
 } from '@/components/Mixins/BVPaginationMixin';
 import Alert from '@/components/Global/Alert';
 import Search from '@/components/Global/Search';
-import TableCellCount from '@/components/Global/TableCellCount';
 import IconSave from '@carbon/icons-vue/es/save/20';
+import IconSettings from '@carbon/icons-vue/es/settings/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 
@@ -355,11 +557,10 @@ const getDefaultForm = () => ({
 export default {
   components: {
     Alert,
-    PageTitle,
     IconDownload,
     Search,
-    TableCellCount,
     IconSave,
+    IconSettings,
   },
   mixins: [
     LoadingBarMixin,
@@ -370,6 +571,7 @@ export default {
   ],
   data() {
     return {
+      showHelp: false,
       fields: [
         {
           key: 'Id',
@@ -479,6 +681,9 @@ export default {
     };
   },
   methods: {
+    getTotalRowCount(filteredRows) {
+      return filteredRows || 0;
+    },
     initADDCConfiguration() {
       if (!this.hasAddcConfiguration) {
         this.form = getDefaultForm();
@@ -541,6 +746,7 @@ export default {
         .dispatch('addc/setADDCConfiguration', addcSetValue)
         .then((success) => {
           this.successToast(success);
+          this.$v.$reset();
         })
         .catch(({ message }) => {
           this.errorToast(message);
@@ -619,9 +825,9 @@ export default {
     },
     validatePollingPeriod(value, isEnabled) {
       if (
-        isEnabled != false &&
-        (!(parseInt(value) > 0 && parseInt(value) < 100) ||
-          !/^[1-9][0-9]*$/.test(value))
+        isEnabled === true &&
+        (!(parseInt(value) >= 0 && parseInt(value) <= 100) ||
+          !/^(0|[1-9][0-9]*)$/.test(value))
       ) {
         return false;
       } else {
@@ -632,12 +838,14 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-.mb10 {
-  margin: 0 0 10px 0;
+@import './Addc.scss';
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
 }
-@media (max-width: 300px) {
-  .mb10 {
-    margin: 0 0 10px 0 !important;
-  }
+.fade-enter,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

@@ -1,154 +1,241 @@
 <template>
-  <b-modal id="modal-snmp" ref="modal" @hidden="resetForm">
+  <b-modal
+    id="modal-snmp"
+    ref="modal"
+    data-test-id="modalSnmp-modal-snmp"
+    @hidden="resetForm"
+  >
     <template #modal-title>
       <template v-if="snmpData">
         {{ $t('pageSnmp.addSubscrition') }}
+        <b-icon-question-circle
+          v-b-tooltip.click
+          data-test-id="modalSnmp-icon-helpToggle"
+          :title="$t('pageNodeManager.helpToggle')"
+          class="help-toggle-icon ml-2"
+          style="cursor: pointer; vertical-align: middle"
+          @click.stop="showHelp = !showHelp"
+        />
       </template>
       <template v-else>
+        <b-icon-question-circle
+          v-b-tooltip.click
+          data-test-id="modalSnmp-icon-helpToggleEdit"
+          :title="$t('pageNodeManager.helpToggle')"
+          class="help-toggle-icon ml-2"
+          style="cursor: pointer; vertical-align: middle"
+          @click.stop="showHelp = !showHelp"
+        />
         {{ $t('pageSnmp.editSubscrition') }}
       </template>
     </template>
     <b-form id="form-snmp" novalidate @submit.prevent="handleSubmit">
-      <b-container>
+      <b-container fluid>
         <b-row>
-          <b-col>
-            <b-row>
-              <b-form-group
-                :label="$t('pageSnmp.modal.protocol')"
-                label-for="protocol"
-                class="field-width"
+          <b-col cols="12" md="6">
+            <b-form-group
+              label-for="protocol"
+              data-test-id="modalSnmp-label-protocol"
+            >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageSnmp.modal.protocol') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalSnmp-icon-protocolHelp"
+                    :title="$t('pageSnmp.protocolHelperText')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
+              <b-form-select
+                id="protocol"
+                v-model="form.selectProtocol"
+                :options="protocolType"
+                data-test-id="snmp-select-protocol"
+                :disabled="!snmpData"
+                :state="getValidationState($v.form.selectProtocol)"
+                @input="$v.form.selectProtocol.$touch()"
               >
-                <b-form-select
-                  id="protocol"
-                  v-model="form.selectProtocol"
-                  :options="protocolType"
-                  data-test-id="snmp-select-protocol"
-                  :disabled="!snmpData"
-                  :state="getValidationState($v.form.selectProtocol)"
-                  @input="$v.form.selectProtocol.$touch()"
+                <template #first>
+                  <b-form-select-option :value="null" disabled>
+                    {{ $t('global.form.selectAnOption') }}
+                  </b-form-select-option>
+                </template>
+              </b-form-select>
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalSnmp-alert-protocolInvalid"
+              >
+                <template v-if="!$v.form.selectProtocol.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-form-group>
+          </b-col>
+          <b-col cols="12" md="6">
+            <b-form-group
+              label-for="subscriptionType"
+              data-test-id="modalSnmp-label-subscriptionType"
+            >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageSnmp.modal.subscriptionType') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalSnmp-icon-subscriptionTypeHelp"
+                    :title="$t('pageSnmp.subscriptionTypeHelperText')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
+              <b-form-select
+                id="subscriptionType"
+                v-model="form.selectSubscriptionType"
+                :options="subscriptionType"
+                data-test-id="snmp-select-subscriptionType"
+                :disabled="!snmpData"
+                :state="getValidationState($v.form.selectSubscriptionType)"
+                @input="$v.form.selectSubscriptionType.$touch()"
+              >
+                <template #first>
+                  <b-form-select-option :value="null" disabled>
+                    {{ $t('global.form.selectAnOption') }}
+                  </b-form-select-option>
+                </template>
+              </b-form-select>
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalSnmp-alert-subscriptionTypeInvalid"
+              >
+                <template v-if="!$v.form.selectSubscriptionType.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-form-group>
+          </b-col>
+        </b-row>
+        <b-row>
+          <b-col v-if="form.selectProtocol != 'SNMPv3'" cols="12" md="6">
+            <b-form-group
+              label-for="communityString"
+              data-test-id="modalSnmp-label-communityString"
+            >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageSnmp.modal.communityString') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalSnmp-icon-communityStringHelp"
+                    :title="$t('pageSnmp.communityStringHelperText')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
+              <b-form-select
+                id="communityString"
+                v-model="form.communityString"
+                :options="communityStringType"
+                data-test-id="snmp-select-communityString"
+                :disabled="!snmpData"
+                :state="getValidationState($v.form.communityString)"
+                @input="$v.form.communityString.$touch()"
+              >
+                <template #first>
+                  <b-form-select-option :value="null" disabled>
+                    {{ $t('global.form.selectAnOption') }}
+                  </b-form-select-option>
+                </template>
+              </b-form-select>
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalSnmp-alert-communityStringInvalid"
+              >
+                <template v-if="!$v.form.communityString.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-form-group>
+          </b-col>
+          <b-col cols="12" md="6">
+            <b-form-group
+              label-for="destination"
+              data-test-id="modalSnmp-label-destination"
+            >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageSnmp.modal.destination') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalSnmp-icon-destinationHelp"
+                    :title="$t('pageSnmp.destinationHelperText')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
+              <b-form-input
+                id="destination"
+                v-model="form.destination"
+                type="text"
+                :disabled="!snmpData"
+                data-test-id="snmp-input-destination"
+                :state="getValidationState($v.form.destination)"
+                @input="$v.form.destination.$touch()"
+              />
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="modalSnmp-alert-destinationInvalid"
+              >
+                <template v-if="!$v.form.destination.required">
+                  {{ $t('global.form.fieldRequired') }}
+                </template>
+                <template
+                  v-if="
+                    $v.form.destination.required && !$v.form.destination.pattern
+                  "
                 >
-                  <template #first>
-                    <b-form-select-option :value="null" disabled>
-                      {{ $t('global.form.selectAnOption') }}
-                    </b-form-select-option>
-                  </template>
-                </b-form-select>
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.selectProtocol.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-row>
-            <b-row>
-              <b-form-group
-                :label="$t('pageSnmp.modal.subscriptionType')"
-                label-for="subscriptionType"
-                class="field-width"
+                  {{ $t('global.form.invalidFormat') }}
+                </template>
+              </b-form-invalid-feedback>
+            </b-form-group>
+          </b-col>
+          <b-col v-if="form.selectProtocol === 'SNMPv3'" cols="12" md="6">
+            <b-form-group
+              label-for="bmcUser"
+              data-test-id="modalSnmp-label-bmcUser"
+            >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageSnmp.modal.bmcUser') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="modalSnmp-icon-bmcUserHelp"
+                    :title="$t('pageSnmp.bmcUserHelperText')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
+              <b-form-select
+                id="bmcUser"
+                v-model="form.bmcUser"
+                :options="bmcUsersOptions"
+                data-test-id="snmp-input-bmcUser"
+                :disabled="!snmpData"
+                :state="getValidationState($v.form.bmcUser)"
+                @input="$v.form.bmcUser.$touch()"
               >
-                <b-form-select
-                  id="subscriptionType"
-                  v-model="form.selectSubscriptionType"
-                  :options="subscriptionType"
-                  data-test-id="snmp-select-subscriptionType"
-                  :disabled="!snmpData"
-                  :state="getValidationState($v.form.selectSubscriptionType)"
-                  @input="$v.form.selectSubscriptionType.$touch()"
-                >
-                  <template #first>
-                    <b-form-select-option :value="null" disabled>
-                      {{ $t('global.form.selectAnOption') }}
-                    </b-form-select-option>
-                  </template>
-                </b-form-select>
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.selectSubscriptionType.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-row>
-            <b-row v-if="form.selectProtocol != 'SNMPv3'">
-              <b-form-group
-                :label="$t('pageSnmp.modal.communityString')"
-                label-for="protocol"
-                class="field-width"
-              >
-                <b-form-select
-                  id="protocol"
-                  v-model="form.communityString"
-                  :options="communityStringType"
-                  data-test-id="snmp-select-communityString"
-                  :disabled="!snmpData"
-                  :state="getValidationState($v.form.communityString)"
-                  @input="$v.form.communityString.$touch()"
-                >
-                  <template #first>
-                    <b-form-select-option :value="null" disabled>
-                      {{ $t('global.form.selectAnOption') }}
-                    </b-form-select-option>
-                  </template>
-                </b-form-select>
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.communityString.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-row>
-            <b-row>
-              <b-form-group
-                :label="$t('pageSnmp.modal.destination')"
-                label-for="destination"
-                class="field-width"
-              >
-                <b-form-input
-                  id="destination"
-                  v-model="form.destination"
-                  type="text"
-                  :disabled="!snmpData"
-                  data-test-id="snmp-input-destination"
-                  :state="getValidationState($v.form.destination)"
-                  @input="$v.form.destination.$touch()"
-                />
-                <b-form-invalid-feedback role="alert">
-                  <template v-if="!$v.form.destination.required">
-                    {{ $t('global.form.fieldRequired') }}
-                  </template>
-                  <template
-                    v-if="
-                      $v.form.destination.required &&
-                      !$v.form.destination.pattern
-                    "
-                  >
-                    {{ $t('global.form.invalidFormat') }}
-                  </template>
-                </b-form-invalid-feedback>
-              </b-form-group>
-            </b-row>
-            <b-row v-if="form.selectProtocol === 'SNMPv3'">
-              <b-form-group
-                :label="$t('pageSnmp.modal.bmcUser')"
-                label-for="bmcUser"
-                class="field-width"
-              >
-                <b-form-select
-                  id="bmcUser"
-                  v-model="form.bmcUser"
-                  :options="bmcUsersOptions"
-                  data-test-id="snmp-input-bmcUser"
-                  :disabled="!snmpData"
-                  :state="getValidationState($v.form.bmcUser)"
-                  @input="$v.form.bmcUser.$touch()"
-                >
-                  <template #first>
-                    <b-form-select-option :value="null" disabled>
-                      {{ $t('global.form.selectAnOption') }}
-                    </b-form-select-option>
-                  </template>
-                </b-form-select>
-              </b-form-group>
-            </b-row>
+                <template #first>
+                  <b-form-select-option :value="null" disabled>
+                    {{ $t('global.form.selectAnOption') }}
+                  </b-form-select-option>
+                </template>
+              </b-form-select>
+            </b-form-group>
           </b-col>
         </b-row>
       </b-container>
@@ -167,6 +254,7 @@
         data-test-id="userManagement-button-submit"
         type="submit"
         variant="primary"
+        :disabled="userPrivilege !== 'Administrator'"
         @click="onOk"
       >
         <template v-if="snmpData">
@@ -185,7 +273,7 @@
 <script>
 import { required, requiredIf } from 'vuelidate/lib/validators';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
-import { mapState } from 'vuex';
+import { mapState, mapGetters } from 'vuex';
 import IconSave from '@carbon/icons-vue/es/save/20';
 import IconCancel from '@carbon/icons-vue/es/rule--cancelled/20';
 import IconAdd from '@carbon/icons-vue/es/add--alt/20';
@@ -201,6 +289,7 @@ export default {
   },
   data() {
     return {
+      showHelp: false,
       form: {
         destination: '',
         selectSubscriptionType: null,
@@ -221,6 +310,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters('global', ['userPrivilege']),
     snmpData() {
       return this.snmp ? false : true;
     },
@@ -366,8 +456,6 @@ export default {
   },
 };
 </script>
-<style scoped>
-.field-width {
-  width: 220%;
-}
+<style lang="scss" scoped>
+@import './snmpSettings.scss';
 </style>

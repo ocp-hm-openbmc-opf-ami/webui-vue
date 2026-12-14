@@ -1,0 +1,182 @@
+// Power Restore Policy - Matching Design
+
+.power-restore-policy {
+  padding: 0;
+
+  // Page Header Banner
+  .page-header-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* justify-content: space-between; */
+    background: linear-gradient(90deg, #466d89 0%, #3b5d6b 100%);
+    border-radius: 16px;
+    margin: 1.5rem 0;
+    padding: 1rem 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+    .page-header-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .h1{
+      margin:0px;
+    }
+    .page-header-description {
+      font-size: 1rem;
+      opacity: 0.95;
+      margin: 0;
+      font-weight: 400;
+    }
+  }
+
+  // Content Wrapper
+  .content-wrapper {
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(70, 109, 137, 0.1);
+    overflow: hidden;
+  }
+
+  // Content Area
+  .content-area {
+    padding: 2rem 1rem;
+  }
+
+  // Form Section
+  .form-section {
+    margin-bottom: 2rem;
+    
+    .section-title {
+      background: #466d89;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      margin: -2rem -2rem 1.5rem -2rem;
+      padding: 1rem 2rem;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: none;
+      
+      &::before {
+        font-size: 1.1rem;
+      }
+    }
+  }
+
+
+
+  // Custom Radio Group Styling
+  .custom-radio-group {
+    ::v-deep .custom-radio {
+      margin-bottom: 1rem;
+      padding: 1rem 2rem;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      background: #f8f9fa;
+
+      &:hover {
+        background: #ffffff;
+        border-color: #466d89;
+        box-shadow: 0 2px 8px #466d89;
+      }
+      .custom-select, .custom-control-label, .form-control {
+        color: #466d89 !important;
+        font-size: 0.9375rem;
+      }
+
+      .custom-control-input:checked ~ .custom-control-label {
+        color: #466d89;
+        font-weight: 600;
+      }
+
+    }
+  }
+
+  // Responsive Design
+  @media (max-width: 768px) {
+    .page-header-banner {
+      padding: 1.5rem;
+      border-radius: 12px;
+      
+      .page-header-title {
+        font-size: 1.2rem;
+      }
+      
+      .page-header-description {
+        font-size: 1rem;
+      }
+    }
+
+    .content-area {
+      padding: 1.5rem;
+    }
+
+    .custom-radio-group {
+      ::v-deep .custom-radio {
+         margin-bottom: 1rem;
+        padding: 1rem 2rem;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        background: #f8f9fa;
+
+        .custom-control-label {
+          font-size: 0.9rem;
+        }
+      }
+    }
+    
+    .save-button-container {
+      .save-button {
+        width: 100%;
+        justify-content: center;
+        padding: 0.875rem 1.5rem;
+      }
+    }
+  }
+
+  @media (max-width: 576px) {
+    .page-header-banner {
+      padding: 1rem;
+      border-radius: 8px;
+      
+      .page-header-title {
+        font-size: 1.25rem;
+      }
+      
+      .page-header-description {
+        font-size: 0.9rem;
+      }
+    }
+
+    .content-area {
+      padding: 1rem;
+    }
+
+    .form-section {
+      .section-title {
+        font-size: 1.1rem;
+      }
+    }
+
+    .custom-radio-group {
+      ::v-deep .custom-radio {
+         margin-bottom: 1rem;
+        padding: 2rem 2rem;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        background: #f8f9fa;
+        .custom-control-label {
+          font-size: 0.875rem;
+        }
+      }
+    }
+  }
+}

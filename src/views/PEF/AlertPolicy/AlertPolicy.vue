@@ -1,122 +1,213 @@
 <template>
   <b-container fluid="xl">
-    <page-title :description="$t('pageAlertPolicy.pageDescription')" />
-
-    <!-- Alert Policy Table -->
-    <div class="table-section">
-      <b-table
-        responsive
-        hover
-        :busy="loading"
-        :fields="fields"
-        :items="policies"
-        :per-page="perPage"
-        :current-page="currentPage"
-        show-empty
-        :empty-text="$t('global.table.emptyMessage')"
+    <!-- Page Header -->
+    <div class="alert-policy-header" data-test-id="alertPolicy-header-page">
+      <h1 data-test-id="alertPolicy-title-page">
+        {{ $t('appPageTitle.alertPolicy') }}
+      </h1>
+      <p
+        class="header-description"
+        data-test-id="alertPolicy-text-pageDescription"
       >
-        <!-- Loading slot -->
-        <template #table-busy>
-          <div class="text-center my-2">
-            <b-spinner class="align-middle mr-2"></b-spinner>
-            <strong>{{ $t('global.status.loading') }}</strong>
-          </div>
-        </template>
+        {{ $t('pageAlertPolicy.pageDescription') }}
+      </p>
+    </div>
 
-        <!-- Alert Policy Group Number column -->
-        <template #cell(alertPolicyGroupNum)="data">
-          <span>{{ data.item.alertPolicyGroupNum }}</span>
-        </template>
-
-        <!-- Alert Policy ID column -->
-        <template #cell(Id)="data">
-          <span>{{ data.item.id }}</span>
-        </template>
-
-        <!-- Enable Alert column -->
-        <template #cell(enableAlert)="data">
-          <span>{{
-            data.item.enableAlert === 1
-              ? $t('global.status.enabled')
-              : $t('global.status.disabled')
-          }}</span>
-        </template>
-
-        <!-- Channel Number column -->
-        <template #cell(channelNo)="data">
-          <span>{{ getChannelName(data.item.channelNo) }}</span>
-        </template>
-
-        <!-- Destination Selection column -->
-        <template #cell(destinationSel)="data">
-          <span>{{ data.item.destinationSel }}</span>
-        </template>
-
-        <!-- Policy Action column -->
-        <template #cell(policyAction)="data">
-          <span>{{ getPolicyActionText(data.item.policyAction) }}</span>
-        </template>
-
-        <!-- Actions column -->
-        <template #cell(actions)="data">
-          <table-row-action
-            v-if="data.item.uri"
-            :value="data.item"
-            :title="$t('pageAlertPolicy.editPolicy')"
-            :enabled="!isButtonDisabled"
-            @click-table-action="onEditPolicy(data.item)"
+    <!-- Table Card -->
+    <div
+      class="alert-policy-card"
+      data-test-id="alertPolicy-card-alertPolicies"
+    >
+      <div
+        class="alert-policy-card-header"
+        data-test-id="alertPolicy-header-alertPolicies"
+      >
+        <div class="header-title">
+          <icon-policy data-test-id="alertPolicy-icon-alertPolicies" />
+          <h3 data-test-id="alertPolicy-title-alertPolicies">
+            {{ $t('pageAlertPolicy.alertPolicies') }}
+          </h3>
+        </div>
+      </div>
+      <div class="table-container-wrapper">
+        <div class="table-scroll-container">
+          <b-table
+            data-test-id="alertPolicy-table-policies"
+            responsive="md"
+            hover
+            show-empty
+            :busy="loading"
+            :fields="fields"
+            :items="policies"
+            :per-page="perPage"
+            :current-page="currentPage"
+            :empty-text="$t('global.table.emptyMessage')"
           >
-            <template #icon>
-              <icon-edit />
+            <template #table-busy>
+              <div
+                class="text-center my-2"
+                data-test-id="alertPolicy-container-tableBusy"
+              >
+                <b-spinner
+                  class="align-middle mr-2"
+                  data-test-id="alertPolicy-icon-loadingSpinner"
+                ></b-spinner>
+                <strong data-test-id="alertPolicy-text-loading">
+                  {{ $t('global.status.loading') }}
+                </strong>
+              </div>
             </template>
-          </table-row-action>
-          <table-row-action
-            v-if="data.item.uri"
-            :value="data.item"
-            :title="$t('pageAlertPolicy.deletePolicy')"
-            :enabled="!isButtonDisabled && data.item.enableAlert === 1"
-            @click-table-action="onDeletePolicy(data.item)"
-          >
-            <template #icon>
-              <icon-trashcan />
-            </template>
-          </table-row-action>
-        </template>
-      </b-table>
 
-      <!-- Pagination -->
-      <b-row>
+            <template #cell(alertPolicyGroupNum)="{ item, index }">
+              <span
+                :data-test-id="`alertPolicy-value-alertPolicyGroupNum-${index}`"
+              >
+                {{ item.alertPolicyGroupNum }}
+              </span>
+            </template>
+
+            <template #cell(Id)="{ item, index }">
+              <span :data-test-id="`alertPolicy-value-id-${index}`">
+                {{ item.id }}
+              </span>
+            </template>
+
+            <template #cell(enableAlert)="{ item, index }">
+              <span
+                class="status-badge"
+                :class="
+                  item.enableAlert === 1 ? 'badge-enabled' : 'badge-disabled'
+                "
+                :data-test-id="`alertPolicy-status-enableAlert-${index}`"
+              >
+                <span
+                  class="dot"
+                  :data-test-id="`alertPolicy-icon-enableAlertDot-${index}`"
+                  >●</span
+                >
+                {{
+                  item.enableAlert === 1
+                    ? $t('global.status.enabled')
+                    : $t('global.status.disabled')
+                }}
+              </span>
+            </template>
+
+            <template #cell(channelNo)="{ item, index }">
+              <span :data-test-id="`alertPolicy-value-channelNo-${index}`">
+                {{ getChannelName(item.channelNo) }}
+              </span>
+            </template>
+
+            <template #cell(destinationSel)="{ item, index }">
+              <span :data-test-id="`alertPolicy-value-destinationSel-${index}`">
+                {{ item.destinationSel }}
+              </span>
+            </template>
+
+            <template #cell(policyAction)="{ item, index }">
+              <span :data-test-id="`alertPolicy-value-policyAction-${index}`">
+                {{ getPolicyActionText(item.policyAction) }}
+              </span>
+            </template>
+
+            <template #cell(actions)="{ item, index }">
+              <div
+                class="table-row-actions"
+                :data-test-id="`alertPolicy-container-rowActions-${index}`"
+              >
+                <button
+                  v-if="item.uri"
+                  :data-test-id="`alertPolicy-button-onEditPolicy-${index}`"
+                  class="action-btn action-edit"
+                  :disabled="isButtonDisabled"
+                  :title="$t('pageAlertPolicy.editPolicy')"
+                  @click="onEditPolicy(item)"
+                >
+                  <icon-edit />
+                </button>
+                <button
+                  v-if="item.uri"
+                  :data-test-id="`alertPolicy-button-onDeletePolicy-${index}`"
+                  class="action-btn action-delete"
+                  :disabled="isButtonDisabled || item.enableAlert !== 1"
+                  :title="$t('pageAlertPolicy.deletePolicy')"
+                  @click="onDeletePolicy(item)"
+                >
+                  <icon-trashcan />
+                </button>
+              </div>
+            </template>
+          </b-table>
+        </div>
+      </div>
+      <b-row v-if="!loading && policies.length" class="px-3 pb-2">
         <b-col>
           <b-pagination
             v-model="currentPage"
+            data-test-id="alertPolicy-pagination"
             :total-rows="policies.length"
             :per-page="perPage"
             aria-controls="policies-table"
             first-number
             last-number
-          ></b-pagination>
+          >
+            <template #first-text>
+              <span data-test-id="alertPolicy-pagination-firstPage"
+                >&laquo;</span
+              >
+            </template>
+            <template #prev-text>
+              <span data-test-id="alertPolicy-pagination-prevPage"
+                >&lsaquo;</span
+              >
+            </template>
+            <template #page="{ page }">
+              <span :data-test-id="`alertPolicy-pagination-page-${page}`">{{
+                page
+              }}</span>
+            </template>
+            <template #ellipsis-text>
+              <span data-test-id="alertPolicy-pagination-ellipsis"
+                >&hellip;</span
+              >
+            </template>
+            <template #next-text>
+              <span data-test-id="alertPolicy-pagination-nextPage"
+                >&rsaquo;</span
+              >
+            </template>
+            <template #last-text>
+              <span data-test-id="alertPolicy-pagination-lastPage"
+                >&raquo;</span
+              >
+            </template>
+          </b-pagination>
         </b-col>
       </b-row>
     </div>
 
-    <!-- Edit/Add Policy Modal -->
+    <!-- Edit Policy Modal -->
     <b-modal
       id="policy-modal"
+      data-test-id="alertPolicy-modal-policy"
       :title="modalTitle"
       size="lg"
       @hidden="resetModal"
       @ok="handleModalOk"
     >
-      <b-form>
-        <!-- Policy Configuration Section -->
-        <div class="mb-4">
+      <b-form data-test-id="alertPolicy-container-policyForm">
+        <b-row>
           <b-form-group
+            class="col-12 col-md-6"
+            data-test-id="alertPolicy-label-alertPolicyGroupNum"
             :label="$t('pageAlertPolicy.alertPolicyGroupNum')"
             label-for="alert-group-num"
           >
             <b-form-input
               id="alert-group-num"
               v-model.number="form.alertPolicyGroupNum"
+              data-test-id="alertPolicy-input-alertGroupNum"
               type="number"
               min="1"
               max="15"
@@ -124,7 +215,10 @@
               required
               @input="$v.form.alertPolicyGroupNum.$touch()"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="alertPolicy-text-alertGroupNumInvalid"
+            >
               <template v-if="!$v.form.alertPolicyGroupNum.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -135,30 +229,39 @@
           </b-form-group>
 
           <b-form-group
+            class="col-12 col-md-6"
+            data-test-id="alertPolicy-label-enableAlert"
             :label="$t('pageAlertPolicy.enableAlert')"
             label-for="enable-alert"
           >
             <b-form-select
               id="enable-alert"
               v-model.number="form.enableAlert"
+              data-test-id="alertPolicy-select-enableAlert"
               :options="enableAlertOptions"
               required
             ></b-form-select>
           </b-form-group>
 
           <b-form-group
+            class="col-12 col-md-6"
+            data-test-id="alertPolicy-label-channelNo"
             :label="$t('pageAlertPolicy.channelNo')"
             label-for="channel-no"
           >
             <b-form-select
               id="channel-no"
               v-model.number="form.channelNo"
+              data-test-id="alertPolicy-select-channelNo"
               :options="channelOptions"
               :state="getValidationState($v.form.channelNo)"
               required
               @change="$v.form.channelNo.$touch()"
             ></b-form-select>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="alertPolicy-text-channelNoInvalid"
+            >
               <template v-if="!$v.form.channelNo.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -166,12 +269,15 @@
           </b-form-group>
 
           <b-form-group
+            class="col-12 col-md-6"
+            data-test-id="alertPolicy-label-destinationSel"
             :label="$t('pageAlertPolicy.destinationSel')"
             label-for="destination-sel"
           >
             <b-form-input
               id="destination-sel"
               v-model.number="form.destinationSel"
+              data-test-id="alertPolicy-input-destinationSel"
               type="number"
               min="0"
               max="15"
@@ -179,7 +285,10 @@
               required
               @input="$v.form.destinationSel.$touch()"
             ></b-form-input>
-            <b-form-invalid-feedback role="alert">
+            <b-form-invalid-feedback
+              role="alert"
+              data-test-id="alertPolicy-text-destinationSelInvalid"
+            >
               <template v-if="!$v.form.destinationSel.required">
                 {{ $t('global.form.fieldRequired') }}
               </template>
@@ -190,25 +299,36 @@
           </b-form-group>
 
           <b-form-group
+            class="col-12"
+            data-test-id="alertPolicy-label-policyAction"
             :label="$t('pageAlertPolicy.policyAction')"
             label-for="policy-action"
           >
             <b-form-select
               id="policy-action"
               v-model.number="form.policyAction"
+              data-test-id="alertPolicy-select-policyAction"
               :options="policyActionOptions"
               required
             ></b-form-select>
           </b-form-group>
-        </div>
+        </b-row>
       </b-form>
 
       <template #modal-footer="{ ok, cancel }">
-        <b-button variant="secondary" @click="cancel()">
+        <b-button
+          data-test-id="alertPolicy-button-cancel"
+          variant="secondary"
+          @click="cancel()"
+        >
           {{ $t('global.action.cancel') }}
         </b-button>
-        <b-button variant="primary" @click="ok()">
-          <icon-save class="mr-1" />
+        <b-button
+          data-test-id="alertPolicy-button-ok"
+          variant="primary"
+          @click="ok()"
+        >
+          <icon-save class="mr-1" data-test-id="alertPolicy-icon-save" />
           {{ $t('global.action.save') }}
         </b-button>
       </template>
@@ -217,8 +337,6 @@
 </template>
 
 <script>
-import PageTitle from '@/components/Global/PageTitle';
-import TableRowAction from '@/components/Global/TableRowAction';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
@@ -227,16 +345,16 @@ import { required } from 'vuelidate/lib/validators';
 import IconEdit from '@carbon/icons-vue/es/edit/20';
 import IconTrashcan from '@carbon/icons-vue/es/trash-can/20';
 import IconSave from '@carbon/icons-vue/es/save/20';
+import IconPolicy from '@carbon/icons-vue/es/rule/20';
 import { privilegesId } from '@/store/modules/GlobalStore';
 
 export default {
   name: 'AlertPolicy',
   components: {
-    PageTitle,
-    TableRowAction,
     IconEdit,
     IconTrashcan,
     IconSave,
+    IconPolicy,
   },
   mixins: [BVToastMixin, LoadingBarMixin, VuelidateMixin],
   data() {
@@ -314,11 +432,7 @@ export default {
   },
   computed: {
     ...mapState('alertPolicy', ['channelMappings', 'loading']),
-    ...mapGetters('alertPolicy', [
-      'policies',
-      'activePolicies',
-      'totalPolicies',
-    ]),
+    ...mapGetters('alertPolicy', ['policies']),
     ...mapGetters('global', ['userPrivilege']),
     channelOptions() {
       return this.channelMappings.map((mapping) => ({
@@ -471,56 +585,4 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped>
-.info-box {
-  padding: 1rem;
-  background: var(--background-color);
-  border-radius: 4px;
-  border: 1px solid var(--border-color);
-
-  .info-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-    margin-bottom: 0.25rem;
-    letter-spacing: 0.5px;
-  }
-
-  .info-value {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 0.25rem;
-  }
-
-  .info-sublabel {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-  }
-}
-
-.table-section {
-  background: var(--background-color);
-  border-radius: 4px;
-  border: 1px solid var(--border-color);
-
-  th {
-    background: var(--table-header-bg);
-    color: var(--table-header-color);
-    font-weight: 600;
-    border-bottom: 2px solid var(--border-color);
-  }
-
-  tr {
-    &:hover {
-      background-color: var(--table-hover-bg);
-    }
-  }
-
-  td {
-    vertical-align: middle;
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--border-color);
-  }
-}
-</style>
+<style lang="scss" src="./AlertPolicy.scss"></style>

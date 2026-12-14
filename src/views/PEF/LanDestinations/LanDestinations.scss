@@ -1,0 +1,205 @@
+// LAN Destinations page styles — AMI design language
+$card-header-gradient: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+$primary-teal: #416f89;
+$danger-red: #dc3545;
+$success-green: #28a745;
+$warning-orange: #fd7e14;
+
+// ── Page header ──────────────────────────────────────────────────────────────
+.lan-destinations-header {
+  background: $card-header-gradient;
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 1rem 1.5rem;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #fff;
+  }
+
+  .header-description {
+    font-size: 0.95rem;
+    opacity: 0.92;
+    margin: 0.25rem 0 0;
+    color: #eaf2fa;
+  }
+}
+
+// ── Main card ─────────────────────────────────────────────────────────────────
+.lan-destinations-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.15);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+
+  &:hover {
+    box-shadow: 0 16px 48px rgba(65, 111, 137, 0.28);
+  }
+}
+
+.lan-destinations-card-header {
+  background: $card-header-gradient;
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+  }
+
+  .interface-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    label {
+      color: #fff;
+      margin: 0;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      opacity: 0.9;
+      font-weight: 700;
+    }
+
+    .custom-select {
+      min-width: 180px;
+      height: 34px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    //   background-color: rgba(255, 255, 255, 0.12) !important;
+    //   color: #080808 !important;
+      border-radius: 6px !important;
+      box-shadow: none !important;
+
+      option {
+        color: #333;
+        background: #fff;
+      }
+
+      &:focus {
+        border-color: rgba(255, 255, 255, 0.7) !important;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2) !important;
+      }
+    }
+  }
+}
+
+// ── Status badge ─────────────────────────────────────────────────────────────
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+
+  &.badge-configured {
+    background: rgba(40, 167, 69, 0.12);
+    color: $success-green;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+  }
+
+  &.badge-not-configured {
+    background: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+    border: 1px solid rgba(108, 117, 125, 0.25);
+  }
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+.table-container-wrapper {
+  .table-scroll-container {
+    overflow-x: auto;
+  }
+}
+
+.destination-url {
+  font-family: monospace;
+  font-size: 0.875rem;
+  color: $primary-teal;
+  word-break: break-all;
+}
+
+// ── Action buttons — matches User Management ─────────────────────────────────
+.table-row-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.action-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &.action-edit {
+    border: 1px solid $primary-teal;
+    color: $primary-teal;
+
+    &:not(:disabled):hover {
+      background: $card-header-gradient;
+      color: #fff;
+    }
+  }
+
+  &.action-delete {
+    border: 1px solid $danger-red;
+    color: $danger-red;
+
+    &:not(:disabled):hover {
+      background: $danger-red;
+      color: #fff;
+    }
+  }
+
+  &.action-add {
+    border: 1px solid $success-green;
+    color: $success-green;
+
+    &:not(:disabled):hover {
+      background: $success-green;
+      color: #fff;
+    }
+  }
+
+  &.action-test {
+    border: 1px solid $warning-orange;
+    color: $warning-orange;
+
+    &:not(:disabled):hover {
+      background: $warning-orange;
+      color: #fff;
+    }
+  }
+}

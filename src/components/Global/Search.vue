@@ -1,9 +1,9 @@
 <template>
   <div class="search-global">
     <b-form-group
-      :label="$t('global.form.search')"
+      label=""
+      label-class="d-none"
       :label-for="`searchInput-${_uid}`"
-      label-class="invisible"
       class="mb-2"
     >
       <b-input-group size="md" class="align-items-center">
@@ -14,6 +14,7 @@
           :id="`searchInput-${_uid}`"
           ref="searchInput"
           v-model="filter"
+          :data-test-id="testId('search-input-searchInputUid')"
           class="search-input"
           type="text"
           :disabled="disabled"
@@ -24,6 +25,7 @@
         </b-form-input>
         <b-button
           v-if="filter && !disabled"
+          :data-test-id="testId('search-button-onClearSearch')"
           variant="link"
           class="btn-icon-only input-action-btn"
           :title="$t('global.ariaLabel.clearSearch')"
@@ -40,10 +42,12 @@
 <script>
 import IconSearch from '@carbon/icons-vue/es/search/16';
 import IconClose from '@carbon/icons-vue/es/close/20';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 export default {
   name: 'Search',
   components: { IconSearch, IconClose },
+  mixins: [DataTestIdMixin],
   props: {
     placeholder: {
       type: String,

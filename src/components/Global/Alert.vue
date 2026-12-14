@@ -4,6 +4,7 @@
     :variant="variant"
     :class="{ small }"
     :dismissible="dismissible"
+    :data-test-id="testId(`alert-banner-${variant || 'default'}`)"
   >
     <div
       v-if="
@@ -17,7 +18,7 @@
       <status-icon :status="variant" />
     </div>
     <div class="alert-content">
-      <div class="alert-msg">
+      <div class="alert-msg" :data-test-id="testId('alert-text-message')">
         <slot />
       </div>
     </div>
@@ -30,6 +31,7 @@
 <script>
 import StatusIcon from '@/components/Global/StatusIcon';
 import { BAlert } from 'bootstrap-vue';
+import DataTestIdMixin from '@/components/Mixins/DataTestIdMixin';
 
 export default {
   name: 'Alert',
@@ -37,6 +39,7 @@ export default {
     BAlert: BAlert,
     StatusIcon: StatusIcon,
   },
+  mixins: [DataTestIdMixin],
   props: {
     show: {
       type: Boolean,

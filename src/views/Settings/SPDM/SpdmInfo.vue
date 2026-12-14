@@ -3,19 +3,27 @@
     <b-row v-if="spdmInfo">
       <b-col>
         <b-table
+          data-test-id="spdmInfo-table-componentInfo"
           responsive
           striped
           :items="componentInfoItems"
           :fields="componentInfoFields"
           thead-class="d-none"
         >
-          <template #cell(value)="{ item }">
-            <span v-if="item.key === 'ComponentIntegrityEnabled'">
+          <template #cell(value)="{ item, index }">
+            <span
+              v-if="item.key === 'ComponentIntegrityEnabled'"
+              :data-test-id="`spdmInfo-value-${item.key}-${index}`"
+            >
               {{
                 item.value ? $t('global.action.yes') : $t('global.action.no')
               }}
             </span>
-            <span v-else>{{ item.value }}</span>
+            <span
+              v-else
+              :data-test-id="`spdmInfo-value-${item.key}-${index}`"
+              >{{ item.value }}</span
+            >
           </template>
         </b-table>
       </b-col>

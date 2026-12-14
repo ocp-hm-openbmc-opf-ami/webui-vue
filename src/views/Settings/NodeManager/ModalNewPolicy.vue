@@ -1,21 +1,50 @@
 <template>
-  <b-modal id="modal-new-policy" ref="modal" @hidden="resetForm">
+  <b-modal
+    id="modal-new-policy"
+    ref="modal"
+    data-test-id="newpolicy-modal-newPolicy"
+    size="lg"
+    modal-class="node-manager-modal redesigned"
+    @hidden="resetForm"
+  >
     <template #modal-title>
-      <template v-if="policiesData">
-        {{ $t('pageNodeManager.modal.createNewPolicy') }}
-      </template>
-      <template v-else>
-        {{ $t('pageNodeManager.modal.editPolicy') }}
-      </template>
+      <div class="modal-title-container d-flex align-items-center">
+        <template v-if="policiesData">
+          {{ $t('pageNodeManager.modal.createNewPolicy') }}
+        </template>
+        <template v-else>
+          {{ $t('pageNodeManager.modal.editPolicy') }}
+        </template>
+        <b-icon-question-circle
+          v-b-tooltip.click
+          data-test-id="newpolicy-icon-helpToggle"
+          :title="$t('pageNodeManager.helpToggle')"
+          class="help-toggle-icon ml-2"
+          style="cursor: pointer; vertical-align: middle"
+          @click.stop="showHelp = !showHelp"
+        />
+      </div>
     </template>
     <b-form id="form-new-policy" novalidate @submit.prevent="handleSubmit">
       <b-container>
         <b-row>
-          <b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.domain')"
               label-for="domain"
+              data-test-id="newpolicy-label-domain"
             >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.domain') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-domainHelp"
+                    :title="$t('pageNodeManager.domainNewPolicyHelp')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-select
                 id="domain"
                 v-model="form.domain"
@@ -31,21 +60,37 @@
                   </b-form-select-option>
                 </template>
               </b-form-select>
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-domainInvalid"
+              >
                 <template v-if="!$v.form.domain.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.policyId')"
               label-for="policyId"
+              data-test-id="newpolicy-label-policyId"
             >
-              <b-form-text id="newpolicy-help-block" class="text-wrap">
-                {{ $t('pageNodeManager.modal.policyIdHelpTest') }}
-                <br />
-                {{ $t('pageNodeManager.modal.policyIdHelpTest1') }}
-              </b-form-text>
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.policyId') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-policyIdHelp"
+                    :title="
+                      $t('pageNodeManager.modal.policyIdHelpTest') +
+                      '\n' +
+                      $t('pageNodeManager.modal.policyIdHelpTest1')
+                    "
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-input
                 id="policyId"
                 v-model="form.policyId"
@@ -56,7 +101,10 @@
                 :state="getValidationState($v.form.policyId)"
                 @input="$v.form.policyId.$touch()"
               />
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-policyIdInvalid"
+              >
                 <template v-if="!$v.form.policyId.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -65,15 +113,28 @@
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.componentId')"
               label-for="componentId"
+              data-test-id="newpolicy-label-componentId"
             >
-              <b-form-text id="newpolicy-help-block" class="text-wrap">
-                {{ $t('pageNodeManager.modal.componentIdHelpTest') }}
-                <br />
-                {{ $t('pageNodeManager.modal.componentIdHelpTest1') }}
-              </b-form-text>
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.componentId') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-componentIdHelp"
+                    :title="
+                      $t('pageNodeManager.modal.componentIdHelpTest') +
+                      '\n' +
+                      $t('pageNodeManager.modal.componentIdHelpTest1')
+                    "
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-input
                 id="componentId"
                 v-model="form.componentId"
@@ -83,7 +144,10 @@
                 :state="getValidationState($v.form.componentId)"
                 @input="$v.form.componentId.$touch()"
               />
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-componentIdInvalid"
+              >
                 <template v-if="!$v.form.componentId.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -92,13 +156,24 @@
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.policyLimit')"
               label-for="policyLimit"
+              data-test-id="newpolicy-label-policyLimit"
             >
-              <b-form-text id="newpolicy-help-block" class="text-wrap">
-                {{ $t('pageNodeManager.modal.policyLimitHelpTest') }}
-              </b-form-text>
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.policyLimit') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-policyLimitHelp"
+                    :title="$t('pageNodeManager.modal.policyLimitHelpTest')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-input
                 id="policyLimit"
                 v-model="form.policyLimit"
@@ -108,7 +183,10 @@
                 :state="getValidationState($v.form.policyLimit)"
                 @input="$v.form.policyLimit.$touch()"
               />
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-policyLimitInvalid"
+              >
                 <template v-if="!$v.form.policyLimit.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -117,10 +195,26 @@
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+        </b-row>
+        <b-row>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.limitException')"
               label-for="limitException"
+              data-test-id="newpolicy-label-limitException"
             >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.limitException') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-limitExceptionHelp"
+                    :title="$t('pageNodeManager.limitExceptionHelpTest')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-select
                 id="limitException"
                 v-model="form.limitException"
@@ -136,16 +230,33 @@
                   </b-form-select-option>
                 </template>
               </b-form-select>
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-limitExceptionInvalid"
+              >
                 <template v-if="!$v.form.limitException.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.state')"
               label-for="state"
+              data-test-id="newpolicy-label-state"
             >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.state') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-stateHelp"
+                    :title="$t('pageNodeManager.stateHelpTest')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-select
                 id="state"
                 v-model="form.state"
@@ -162,21 +273,33 @@
                   </b-form-select-option>
                 </template>
               </b-form-select>
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-stateInvalid"
+              >
                 <template v-if="!$v.form.state.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
           </b-col>
-          <b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.policyCorrectionTime')"
               label-for="policyCorrectionTime"
+              data-test-id="newpolicy-label-policyCorrectionTime"
             >
-              <b-form-text id="newpolicy-help-block" class="text-wrap">
-                {{ $t('pageNodeManager.modal.correctionTimeHelpTest') }}
-              </b-form-text>
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.policyCorrectionTime') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-policyCorrectionTimeHelp"
+                    :title="$t('pageNodeManager.modal.correctionTimeHelpTest')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-input
                 id="policyCorrectionTime"
                 v-model="form.policyCorrectionTime"
@@ -187,7 +310,10 @@
                 :state="getValidationState($v.form.policyCorrectionTime)"
                 @input="$v.form.policyCorrectionTime.$touch()"
               />
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-policyCorrectionTimeInvalid"
+              >
                 <template v-if="!$v.form.policyCorrectionTime.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -196,15 +322,28 @@
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.statisticsReportingPeriod')"
               label-for="statisticsReportingPeriod"
+              data-test-id="newpolicy-label-statisticsReportingPeriod"
             >
-              <b-form-text id="newpolicy-help-block" class="text-wrap">
-                {{
-                  $t('pageNodeManager.modal.statisticsReportingPeriodHelpTest')
-                }}
-              </b-form-text>
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.statisticsReportingPeriod') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-statisticsReportingPeriodHelp"
+                    :title="
+                      $t(
+                        'pageNodeManager.modal.statisticsReportingPeriodHelpTest',
+                      )
+                    "
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-input
                 id="statisticsReportingPeriod"
                 v-model="form.statisticsReportingPeriod"
@@ -214,7 +353,10 @@
                 :state="getValidationState($v.form.statisticsReportingPeriod)"
                 @input="$v.form.statisticsReportingPeriod.$touch()"
               />
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-statisticsReportingPeriodInvalid"
+              >
                 <template v-if="!$v.form.statisticsReportingPeriod.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -225,13 +367,26 @@
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+        </b-row>
+        <b-row>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.triggerLimit')"
               label-for="triggerLimit"
+              data-test-id="newpolicy-label-triggerLimit"
             >
-              <b-form-text id="newpolicy-help-block" class="text-wrap">
-                {{ $t('pageNodeManager.modal.triggerLimitHelpTest') }}
-              </b-form-text>
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.triggerLimit') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-triggerLimitHelp"
+                    :title="$t('pageNodeManager.modal.triggerLimitHelpTest')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-input
                 id="triggerLimit"
                 v-model="form.triggerLimit"
@@ -241,7 +396,10 @@
                 :state="getValidationState($v.form.triggerLimit)"
                 @input="$v.form.triggerLimit.$touch()"
               />
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-triggerLimitInvalid"
+              >
                 <template v-if="!$v.form.triggerLimit.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -250,10 +408,24 @@
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.triggerType')"
               label-for="triggerType"
+              data-test-id="newpolicy-label-triggerType"
             >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.triggerType') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-triggerTypeHelp"
+                    :title="$t('pageNodeManager.triggerTypeHelpTest')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-select
                 id="triggerType"
                 v-model="form.triggerType"
@@ -270,16 +442,33 @@
                   </b-form-select-option>
                 </template>
               </b-form-select>
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-triggerTypeInvalid"
+              >
                 <template v-if="!$v.form.triggerType.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.powerCorrectionType')"
               label-for="powerCorrectionType"
+              data-test-id="newpolicy-label-powerCorrectionType"
             >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.powerCorrectionType') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-powerCorrectionTypeHelp"
+                    :title="$t('pageNodeManager.powerCorrectionTypeHelpTest')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-select
                 id="powerCorrectionType"
                 v-model="form.powerCorrectionType"
@@ -295,16 +484,33 @@
                   </b-form-select-option>
                 </template>
               </b-form-select>
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-powerCorrectionTypeInvalid"
+              >
                 <template v-if="!$v.form.powerCorrectionType.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
               </b-form-invalid-feedback>
             </b-form-group>
+          </b-col>
+          <b-col cols="3" sm="12" md="12" lg="3" xl="3">
             <b-form-group
-              :label="$t('pageNodeManager.modal.policyStorage')"
               label-for="policyStorage"
+              data-test-id="newpolicy-label-policyStorage"
             >
+              <template #label>
+                <span class="label-row">
+                  {{ $t('pageNodeManager.modal.policyStorage') }}
+                  <b-icon-question-circle
+                    v-if="showHelp"
+                    v-b-tooltip.hover
+                    data-test-id="newpolicy-icon-policyStorageHelp"
+                    :title="$t('pageNodeManager.policyStorageHelpTest')"
+                    class="ml-1"
+                  />
+                </span>
+              </template>
               <b-form-select
                 id="policyStorage"
                 v-model="form.policyStorage"
@@ -320,7 +526,10 @@
                   </b-form-select-option>
                 </template>
               </b-form-select>
-              <b-form-invalid-feedback role="alert">
+              <b-form-invalid-feedback
+                role="alert"
+                data-test-id="newpolicy-alert-policyStorageInvalid"
+              >
                 <template v-if="!$v.form.policyStorage.required">
                   {{ $t('global.form.fieldRequired') }}
                 </template>
@@ -379,6 +588,7 @@ export default {
   },
   data() {
     return {
+      showHelp: false,
       statusType: [
         {
           value: 'Enabled',
@@ -801,3 +1011,4 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped src="./NodeManager.scss"></style>

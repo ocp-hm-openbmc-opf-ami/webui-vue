@@ -22,6 +22,8 @@ Example `.env.ibm`:
 ```
 NODE_ENV=production
 VUE_APP_ENV_NAME=ibm
+# Optional: enable Redfish API logger dev panel
+VUE_APP_ENABLE_REDFISH_LOGGER=false
 ```
 
 ## Store

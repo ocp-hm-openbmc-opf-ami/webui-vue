@@ -1,0 +1,176 @@
+// Alert Policy page styles — AMI design language
+$card-header-gradient: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+$primary-teal: #416f89;
+$danger-red: #dc3545;
+$warning-orange: #fd7e14;
+$success-green: #28a745;
+
+// ── Page header ──────────────────────────────────────────────────────────────
+.alert-policy-header {
+  background: $card-header-gradient;
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  padding: 1rem 1.5rem;
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.22);
+
+  h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #fff;
+  }
+
+  .header-description {
+    font-size: 0.95rem;
+    opacity: 0.92;
+    margin: 0.25rem 0 0;
+    color: #eaf2fa;
+  }
+}
+
+// ── Stats row ────────────────────────────────────────────────────────────────
+.alert-policy-stats {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+
+  .stat-card {
+    flex: 1;
+    min-width: 140px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 2px 12px rgba(65, 111, 137, 0.1);
+    border-left: 4px solid $primary-teal;
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: $primary-teal;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: #6c757d;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 0.25rem;
+    }
+
+    &.stat-active { border-left-color: $success-green; .stat-value { color: $success-green; } }
+    &.stat-total  { border-left-color: $primary-teal; }
+  }
+}
+
+// ── Card wrapper ─────────────────────────────────────────────────────────────
+.alert-policy-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(65, 111, 137, 0.15);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+
+  &:hover {
+    box-shadow: 0 16px 48px rgba(65, 111, 137, 0.28);
+  }
+}
+
+.alert-policy-card-header {
+  background: $card-header-gradient;
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+  }
+}
+
+// ── Enable status badge ───────────────────────────────────────────────────────
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+
+  &.badge-enabled {
+    background: rgba(40, 167, 69, 0.12);
+    color: $success-green;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+  }
+
+  &.badge-disabled {
+    background: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+    border: 1px solid rgba(108, 117, 125, 0.25);
+  }
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+.table-container-wrapper {
+  .table-scroll-container {
+    overflow-x: auto;
+  }
+}
+
+// ── Action buttons — matches User Management ─────────────────────────────────
+.table-row-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.action-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &.action-edit {
+    border: 1px solid $primary-teal;
+    color: $primary-teal;
+
+    &:not(:disabled):hover {
+      background: $card-header-gradient;
+      color: #fff;
+      border-color: $primary-teal;
+    }
+  }
+
+  &.action-delete {
+    border: 1px solid $danger-red;
+    color: $danger-red;
+
+    &:not(:disabled):hover {
+      background: $danger-red;
+      color: #fff;
+    }
+  }
+}

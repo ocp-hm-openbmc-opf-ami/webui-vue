@@ -1,40 +1,57 @@
 <template>
-  <div>
-    <b-row>
-      <b-col sm="3">
-        <b-form-group
-          :label="$t('gpgpu.fpga.fpgaDevices')"
-          label-for="fpgaProcessor"
+  <div class="component-content" data-test-id="fPGAProcessorTab-container">
+    <!-- FPGA Info Section -->
+    <div
+      class="gpgpu-table-container"
+      data-test-id="fPGAProcessorTab-section-fpga"
+    >
+      <div class="table-header">
+        <h3 class="table-title" data-test-id="fPGAProcessorTab-title-fpga">
+          <icon-fpga />
+          {{ $t('gpgpu.fpga.fpgaInterfaceFpgaContentTitle') }}
+        </h3>
+      </div>
+      <div class="table-scroll-wrapper">
+        <b-table
+          responsive="md"
+          hover
+          data-test-id="fPGAProcessorTab-table-fpga"
+          :fields="fpgainfofields"
+          :items="fpga_info"
+          :empty-text="$t('global.table.emptyMessage')"
+          show-empty
+          class="gpgpu-info-table auto_scroll"
+        ></b-table>
+      </div>
+    </div>
+
+    <!-- Processor Port Section -->
+    <div
+      class="gpgpu-table-container"
+      data-test-id="fPGAProcessorTab-section-processorPort"
+    >
+      <div class="table-header">
+        <h3
+          class="table-title"
+          data-test-id="fPGAProcessorTab-title-processorPort"
         >
-          <b-form-select
-            id="fpgaProcessor"
-            v-model="selectfpgaProcessorDevice"
-            :options="fpgaProcessorOptions"
-            data-test-id="fpgaProcessor-option"
-            @change="fpgaProcessorDeviceInfoChange"
-          ></b-form-select>
-        </b-form-group>
-      </b-col>
-    </b-row>
-    <h3>{{ $t('gpgpu.fpga.fpgaInterfaceFpgaContentTitle') }}</h3>
-    <b-table
-      responsive="md"
-      hover
-      :fields="fpgainfofields"
-      :items="fpga_info"
-      :empty-text="$t('global.table.emptyMessage')"
-      show-empty
-    ></b-table>
-    <h3>{{ $t('gpgpu.fpga.fpgaInterfaceProcessorPortContentTitle') }}</h3>
-    <b-table
-      responsive="md"
-      hover
-      :fields="fpgaPortInfofields"
-      :items="fpgaPortInfo"
-      :empty-text="$t('global.table.emptyMessage')"
-      show-empty
-      class="mb-0 auto_scroll"
-    ></b-table>
+          <icon-port />
+          {{ $t('gpgpu.fpga.fpgaInterfaceProcessorPortContentTitle') }}
+        </h3>
+      </div>
+      <div class="table-scroll-wrapper">
+        <b-table
+          responsive="md"
+          hover
+          data-test-id="fPGAProcessorTab-table-processorPort"
+          :fields="fpgaPortInfofields"
+          :items="fpgaPortInfo"
+          :empty-text="$t('global.table.emptyMessage')"
+          show-empty
+          class="gpgpu-info-table mb-0 auto_scroll"
+        ></b-table>
+      </div>
+    </div>
   </div>
 </template>
 <script>
@@ -42,7 +59,15 @@ import LoadingBarMixin from '@/components/Mixins/LoadingBarMixin';
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin';
 
+// Carbon Icons
+import IconFpga from '@carbon/icons-vue/es/chip/20';
+import IconPort from '@carbon/icons-vue/es/network--2/20';
+
 export default {
+  components: {
+    IconFpga,
+    IconPort,
+  },
   mixins: [LoadingBarMixin, BVToastMixin, VuelidateMixin],
   props: {
     processorInfo: {
@@ -102,6 +127,14 @@ export default {
     this.fpgaProcessorInfo = this.$store.getters['gpu/getFpgaProcessorData'];
   },
   methods: {
+    // Initialize dropdown options for parent component
+    initializeDropdownOptions() {
+      const fpgaProcessorInfo = this.$store.getters['gpu/getFpgaProcessorData'];
+      if (fpgaProcessorInfo && fpgaProcessorInfo.length > 0) {
+        this.fpgaProcessorOptionBind(fpgaProcessorInfo);
+      }
+    },
+
     //DropDown Change action
     fpgaProcessorDeviceInfoChange(selectedval) {
       this.startLoader();
@@ -217,6 +250,95 @@ export default {
 };
 </script>
 <style lang="scss">
+// Remove scoped to allow proper inheritance
+.component-content {
+  margin: 0;
+  padding: 0;
+
+  .gpgpu-table-container {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+    .table-header {
+      background: linear-gradient(90deg, #416f89 0%, #3b5d6b 100%);
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 3.5rem;
+
+      .table-title {
+        color: #fff;
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+
+        svg {
+          width: 1.25rem;
+          height: 1.25rem;
+          fill: currentColor;
+        }
+      }
+    }
+
+    .table-scroll-wrapper {
+      overflow-x: auto;
+
+      .gpgpu-info-table {
+        margin-bottom: 0;
+        font-size: 0.875rem;
+
+        &.auto_scroll {
+          overflow: auto;
+          box-shadow: 4px 6px 12px 0 rgba(0, 0, 0, 0.3);
+          background-color: white;
+        }
+
+        thead th {
+          background-color: #f8fafc;
+          border-bottom: 2px solid #e2e8f0;
+          font-weight: 600;
+          font-size: 0.8rem;
+          color: #374151;
+          white-space: nowrap;
+          text-transform: uppercase;
+          letter-spacing: 0.025em;
+          padding: 0.75rem 1rem;
+        }
+
+        tbody td {
+          padding: 0.75rem 1rem;
+          border-bottom: 1px solid #f1f5f9;
+          vertical-align: middle;
+          color: #4b5563;
+          font-size: 0.875rem;
+        }
+
+        tbody tr {
+          transition: background-color 0.15s ease;
+
+          &:hover {
+            background-color: #f8fafc;
+          }
+
+          &:last-child td {
+            border-bottom: none;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Maintain backward compatibility
 .auto_scroll {
   overflow: auto;
   box-shadow: 4px 6px 12px 0 rgba(0, 0, 0, 0.3);

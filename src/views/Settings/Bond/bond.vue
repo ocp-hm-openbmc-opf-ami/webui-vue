@@ -1,42 +1,76 @@
 <template>
-  <b-container fluid="xl">
-    <page-title />
-    <div v-if="interfacechecking">
-      <b-col xl="6" class="p0">
-        <b-alert show variant="warning">{{
-          $t('bond.BondWithSingleInterface')
-        }}</b-alert>
-      </b-col>
-    </div>
-    <div v-else>
-      <b-col xl="6" class="p0">
-        <b-alert v-if="sameBondSettings" show variant="warning">{{
-          $t('bond.sameBondSettings')
-        }}</b-alert>
-      </b-col>
-      <b-row class="align-items-end">
-        <b-col xl="6">
-          <b-form id="form-enableBond">
-            <b-row>
-              <b-col sm="6">
-                <b-form-group class="mb-3" :label="$t('bond.enableBonding')">
-                  <b-form-checkbox
-                    id="enableBonding"
-                    v-model="form.enableBonding"
-                    data-test-id="networkbond-enableBonding"
-                    :disabled="bondInterfaceOptions.length <= 1"
-                    switch
-                  >
-                  </b-form-checkbox>
-                </b-form-group>
-              </b-col>
-            </b-row>
-            <b-row>
-              <b-col sm="6">
-                <b-form-group
-                  :label="$t('bond.mitMonitorinms')"
-                  label-for="miiMonitorinms"
-                >
+  <div class="bond-card-container">
+    <div class="bond-card" data-test-id="bond-card-bond">
+      <div class="bond-card-header" data-test-id="bond-container-header">
+        <div class="header-left">
+          <h1 data-test-id="bond-text-title">
+            {{ $t('appPageTitle.Bond') || 'Network Bond' }}
+          </h1>
+        </div>
+        <div class="header-right">
+          <b-form-checkbox
+            id="enableBonding"
+            v-model="form.enableBonding"
+            data-test-id="networkbond-enableBonding"
+            :disabled="bondInterfaceOptions.length <= 1"
+            switch
+            class="header-switch"
+          >
+            <span class="switch-label" data-test-id="bond-label-enableBonding">
+              {{ $t('bond.enableBonding') }}
+              <b-icon-question-circle
+                v-if="showFieldHelp"
+                v-b-tooltip.hover
+                class="ml-1 align-middle"
+                :title="$t('bond.helpEnableBonding')"
+                data-test-id="bond-icon-helpEnableBonding"
+              />
+            </span>
+          </b-form-checkbox>
+        </div>
+      </div>
+      <div class="bond-card-body">
+        <div v-if="interfacechecking" class="bond-alert-row">
+          <b-alert
+            show
+            variant="warning"
+            data-test-id="bond-alert-bondWithSingleInterface"
+          >
+            {{ $t('bond.BondWithSingleInterface') }}
+          </b-alert>
+        </div>
+        <div v-else>
+          <div v-if="sameBondSettings" class="bond-alert-row">
+            <b-alert
+              show
+              variant="warning"
+              data-test-id="bond-alert-sameBondSettings"
+            >
+              {{ $t('bond.sameBondSettings') }}
+            </b-alert>
+          </div>
+          <form
+            id="form-enableBond"
+            data-test-id="bond-form-enableBond"
+            @submit.prevent="onSave"
+          >
+            <div class="bond-fields-layout">
+              <!-- Single row: MII Monitoring, Bond Interface & Save Button -->
+              <div class="bond-fields-row">
+                <div class="field">
+                  <label data-test-id="bond-label-mitMonitorinms">
+                    {{ $t('bond.mitMonitorinms') }}
+                    <b-icon-question-circle
+                      v-if="showFieldHelp"
+                      v-b-tooltip.hover
+                      class="ml-1 align-middle"
+                      :title="
+                        $t('bond.helpMitMonitorinms') ||
+                        'Set MII monitoring interval in ms.'
+                      "
+                      data-test-id="bond-icon-helpMitMonitorinms"
+                    />
+                  </label>
                   <b-form-input
                     id="miiMonitorinms"
                     v-model="form.miiMonitorinms"
@@ -45,7 +79,10 @@
                     :state="getValidationState($v.form.miiMonitorinms)"
                     :disabled="enabledinputfield"
                   />
-                  <b-form-invalid-feedback role="alert">
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="bond-text-miiMonitorinmsInvalid"
+                  >
                     <template v-if="!$v.form.miiMonitorinms.required">
                       {{ $t('global.form.fieldRequired') }}
                     </template>
@@ -58,54 +95,72 @@
                       {{ $t('bond.miiRangeRequired') }}
                     </template>
                   </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
-              <b-col sm="6">
-                <b-form-group
-                  :label="$t('bond.bondInterface')"
-                  label-for="protocol"
-                >
+                </div>
+                <div class="field">
+                  <label data-test-id="bond-label-bondInterface">
+                    {{ $t('bond.bondInterface') }}
+                    <b-icon-question-circle
+                      v-if="showFieldHelp"
+                      v-b-tooltip.hover
+                      class="ml-1 align-middle"
+                      :title="
+                        $t('bond.helpBondInterface') ||
+                        'Select the bond interface.'
+                      "
+                      data-test-id="bond-icon-helpBondInterface"
+                    />
+                  </label>
                   <b-form-select
                     id="protocol"
                     v-model="form.bondInterface"
-                    class="input"
+                    class="form-select"
                     :options="bondInterfaceOptions"
                     data-test-id="bondInterface-option"
                     :state="getValidationState($v.form.bondInterface)"
                     :disabled="!form.enableBonding"
-                    ><template #first>
+                  >
+                    <template #first>
                       <b-form-select-option :value="valuedefault" disabled>
                         {{ $t('global.form.selectAnOption') }}
                       </b-form-select-option>
-                    </template></b-form-select
+                    </template>
+                  </b-form-select>
+                  <b-form-invalid-feedback
+                    role="alert"
+                    data-test-id="bond-text-bondInterfaceInvalid"
                   >
-                  <b-form-invalid-feedback role="alert">
                     <template v-if="!$v.form.bondInterface.required">
                       {{ $t('global.form.fieldRequired') }}
                     </template>
                   </b-form-invalid-feedback>
-                </b-form-group>
-              </b-col>
-            </b-row>
-            <b-button
-              form="form-bond"
-              type="submit"
-              variant="primary"
-              :disabled="bondInterfaceOptions.length <= 1 || isButtonDisable"
-              @click="onSave"
-            >
-              <icon-save />
-              {{ $t('global.action.save') }}
-            </b-button>
-          </b-form>
-        </b-col>
-      </b-row>
+                </div>
+                <!-- Save button in the same row -->
+                <div class="field button-field">
+                  <label class="invisible-label">&nbsp;</label>
+                  <button
+                    data-test-id="bond-button-submit"
+                    type="submit"
+                    variant="primary"
+                    :disabled="
+                      bondInterfaceOptions.length <= 1 || isButtonDisable
+                    "
+                    class="bond-save-btn"
+                  >
+                    <icon-save />
+                    {{ $t('global.action.save') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
-  </b-container>
+  </div>
 </template>
+
 <script>
 import BVToastMixin from '@/components/Mixins/BVToastMixin';
-import PageTitle from '@/components/Global/PageTitle';
 import VuelidateMixin from '@/components/Mixins/VuelidateMixin.js';
 import LoadingBarMixin, { loading } from '@/components/Mixins/LoadingBarMixin';
 import { requiredIf } from 'vuelidate/lib/validators';
@@ -115,10 +170,15 @@ import { privilegesId } from '@/store/modules/GlobalStore';
 import { mapGetters } from 'vuex';
 export default {
   components: {
-    PageTitle,
     IconSave,
   },
   mixins: [LoadingBarMixin, VuelidateMixin, BVToastMixin],
+  props: {
+    showFieldHelp: {
+      type: Boolean,
+      default: false,
+    },
+  },
   data() {
     return {
       currentHostname: '',
@@ -310,8 +370,7 @@ export default {
   },
 };
 </script>
-<style scoped>
-.p0 {
-  padding: 0 !important;
-}
+
+<style lang="scss" scoped>
+@import './bond.module.scss';
 </style>
